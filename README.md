@@ -139,6 +139,10 @@ Cloudflare free plan limits (as published by Cloudflare, December 2026): 100,000
 - **ARNs without an email ID in AMFI data** cannot log in; they see a message asking them to contact the organiser.
 - **Right answers are shown after each game** and the same 100 words are reused, so scores will rise with repeated play. Time taken is the tie-breaker; consider rewarding on the first few games or on a fixed day's leaderboard.
 
+## Starting afresh
+
+After testing, or before a new event, the admin can clear everything: open the admin portal, scroll to "Start afresh" at the bottom and press "Delete all data". It asks for the word DELETE and the admin password, then removes every distributor record, every game, the history and the leaderboards. It cannot be undone, so download the lists first if a copy is needed. Distributors simply log in again with ARN and email ID afterwards.
+
 ## How scoring works
 
 - Crossword score = number of fully correct words out of 20. Squares correct is also recorded.

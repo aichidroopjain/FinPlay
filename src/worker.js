@@ -651,6 +651,21 @@ async function adminApi(request, env, url, action) {
       .bind(body.rewarded ? 1 : 0, String(body.note || '').slice(0, 200), digits).run();
     return json({ ok: true });
   }
+
+  // Start afresh: removes every distributor record and every game. Asks for the word DELETE and the
+  // admin password again, so that it cannot happen by a slip or from a browser left logged in.
+  if (action === 'reset' && request.method === 'POST') {
+    const body = await request.json().catch(() => ({}));
+    if (String(body.confirm || '').trim() !== 'DELETE') return fail('CONFIRM', 'Type the word DELETE in capital letters to confirm.');
+    const pwOk = (await hmac(env, 'pw.' + String(body.password || ''))) === (await hmac(env, 'pw.' + env.ADMIN_PASSWORD));
+    if (!pwOk) { await new Promise(r => setTimeout(r, 600)); return fail('PASSWORD', 'Wrong admin password. Nothing was deleted.', 403); }
+    const [games, people] = await DB.batch([
+      DB.prepare('SELECT COUNT(*) AS n FROM attempts'), DB.prepare('SELECT COUNT(*) AS n FROM distributors'),
+    ]);
+    await DB.batch([DB.prepare('DELETE FROM attempts'), DB.prepare('DELETE FROM distributors')]);
+    try { await DB.prepare("DELETE FROM sqlite_sequence WHERE name = 'attempts'").run(); } catch (e) { /* game numbers simply continue */ }
+    return json({ ok: true, games: games.results[0].n, distributors: people.results[0].n });
+  }
   return fail('NOT_FOUND', 'Unknown admin request.', 404);
 }
 

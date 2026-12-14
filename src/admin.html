@@ -60,6 +60,13 @@ tr.click{cursor:pointer} tr.click:hover{background:#F7FAFE}
 .modal .card{margin:20px 0;width:100%;max-width:720px}
 .modal table{min-width:0}
 .x{float:right;border:0;background:#EEF2F7;border-radius:8px;padding:6px 12px;font-weight:700}
+.zone{border-color:#F0C4BF;margin-bottom:40px}
+.zone h2{color:var(--bad)}
+.btn.red{background:var(--bad)}
+.btn.red:hover{background:#9E241B}
+.rs label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+.rs .field{width:100%}
+.msg.fine{background:var(--ok-bg);color:var(--ok)}
 @media (max-width:600px){.top b{display:none}.logo{height:30px}}
 </style>
 </head>
@@ -103,6 +110,13 @@ tr.click{cursor:pointer} tr.click:hover{background:#F7FAFE}
     </div>
     <div class="tablebox"><table id="table"></table><div class="empty" id="empty" hidden>Nothing to show for this selection yet.</div></div>
     <div class="pager"><button class="btn ghost" id="b-prev">Previous</button><span class="muted small" id="pageinfo"></span><button class="btn ghost" id="b-next">Next</button></div>
+
+    <div class="card zone">
+      <h2>Start afresh</h2>
+      <p class="muted small">Deletes every distributor record, every game, the history and the leaderboards, for example after testing and before the real event. This cannot be undone. Download the lists first if you want to keep a copy.</p>
+      <button class="btn red" id="b-reset" type="button">Delete all data</button>
+      <div class="msg fine" id="m-reset" hidden role="status"></div>
+    </div>
   </section>
 </main>
 
@@ -236,6 +250,35 @@ $('table').onclick = function(ev){
   }).catch(function(){});
 };
 $('b-close').onclick = function(){ $('modal').hidden = true; };
+
+// Start afresh: a second, deliberate step (the word DELETE plus the admin password) before anything is removed
+$('b-reset').onclick = function(){
+  $('m-reset').hidden = true;
+  api('overview').then(function(o){
+    var games = o.total.crossword.started + o.total.wordsearch.started;
+    $('detail').innerHTML = '<div class="rs"><h2>Delete all data and start afresh?</h2>' +
+      '<p>This will permanently delete <b>' + o.all.registered + ' distributor ' + (o.all.registered === 1 ? 'record' : 'records') + '</b> and <b>' + games + (games === 1 ? ' game' : ' games') + '</b>, including history, best scores, leaderboards and reward ticks. It cannot be undone.</p>' +
+      '<label for="a-rs-word">Type DELETE to confirm</label><input class="field" id="a-rs-word" autocomplete="off" autocapitalize="characters">' +
+      '<label for="a-rs-pw">Admin password</label><input class="field" id="a-rs-pw" type="password" autocomplete="current-password">' +
+      '<button class="btn red" id="a-rs-go" type="button" style="margin-top:16px;width:100%">Delete everything</button>' +
+      '<div class="msg" id="a-rs-msg" hidden role="alert"></div></div>';
+    $('modal').hidden = false;
+    document.getElementById('a-rs-word').focus();
+  }).catch(function(){});
+};
+$('detail').addEventListener('click', function(ev){
+  if(!ev.target.closest('#a-rs-go')) return;
+  var btn = document.getElementById('a-rs-go'), m = document.getElementById('a-rs-msg');
+  btn.disabled = true; m.hidden = true;
+  api('reset', {method:'POST', body:JSON.stringify({confirm:document.getElementById('a-rs-word').value, password:document.getElementById('a-rs-pw').value})}).then(function(res){
+    btn.disabled = false;
+    if(!res.ok){ m.hidden = false; m.textContent = res.message || 'Could not delete. Nothing was changed.'; return; }
+    $('modal').hidden = true;
+    $('m-reset').hidden = false;
+    $('m-reset').textContent = 'Done. Deleted ' + res.distributors + ' distributor ' + (res.distributors === 1 ? 'record' : 'records') + ' and ' + res.games + (res.games === 1 ? ' game' : ' games') + '. FinPlay is starting afresh.';
+    page = 1; refresh();
+  }).catch(function(){ btn.disabled = false; m.hidden = false; m.textContent = 'No connection. Nothing was changed.'; });
+});
 $('modal').onclick = function(ev){ if(ev.target === this) this.hidden = true; };
 
 if(token) enter();
