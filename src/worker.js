@@ -1,4 +1,4 @@
-// Financial Crossword for Mutual Fund Distributors - organised by The Excelist
+// FinPlay: financial games for Mutual Fund Distributors - organised by The Excelist
 // Two games: the Financial Crossword and the Financial Word Search.
 // Server: Cloudflare Worker + D1 database.
 //   /            player portal          /admin        admin portal
@@ -120,7 +120,7 @@ async function amfiLookup(digits) {
     // AMFI stores short numbers with leading zeros (e.g. 0123) and returns the exact match first.
     const res = await fetch(AMFI_URL + encodeURIComponent(digits.padStart(4, '0')) + '&pageSize=50', {
       signal: ctl.signal,
-      headers: { accept: 'application/json', 'user-agent': 'Mozilla/5.0 (FinancialCrossword; The Excelist)' },
+      headers: { accept: 'application/json', 'user-agent': 'Mozilla/5.0 (FinPlay; The Excelist)' },
     });
     if (!res.ok) throw new Error('AMFI HTTP ' + res.status);
     const data = await res.json();
@@ -556,5 +556,5 @@ function csvOut(name, header, rows) {
   };
   const text = '﻿' + [header, ...rows].map(r => r.map(cell).join(',')).join('\r\n');
   return new Response(text, { headers: { ...CORS, 'content-type': 'text/csv; charset=utf-8',
-    'content-disposition': `attachment; filename="financial-crossword-${name}.csv"`, 'cache-control': 'no-store' } });
+    'content-disposition': `attachment; filename="finplay-${name}.csv"`, 'cache-control': 'no-store' } });
 }

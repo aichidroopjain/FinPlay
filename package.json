@@ -1,14 +1,14 @@
 {
-  "name": "financial-crossword",
+  "name": "finplay",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Financial Crossword for Mutual Fund Distributors - organised by The Excelist",
+  "description": "FinPlay: Financial Crossword and Word Search for Mutual Fund Distributors - organised by The Excelist",
   "scripts": {
     "build": "node build.mjs",
     "dev": "node build.mjs && wrangler dev",
-    "db:local": "wrangler d1 execute financial-crossword --local --file=schema.sql",
-    "db:remote": "wrangler d1 execute financial-crossword --remote --file=schema.sql",
+    "db:local": "wrangler d1 execute finplay --local --file=schema.sql",
+    "db:remote": "wrangler d1 execute finplay --remote --file=schema.sql",
     "deploy": "node build.mjs && wrangler deploy"
   },
   "devDependencies": {

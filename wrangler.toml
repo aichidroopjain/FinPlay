@@ -1,4 +1,4 @@
-name = "financial-crossword"
+name = "finplay"
 main = "dist/worker.js"
 compatibility_date = "2025-06-01"
 
@@ -15,5 +15,5 @@ AMFI_CACHE_DAYS = "30"  # how long AMFI details are remembered before fetching a
 
 [[d1_databases]]
 binding = "DB"
-database_name = "financial-crossword"
+database_name = "finplay"
 database_id = "PASTE-YOUR-D1-DATABASE-ID-HERE"

@@ -1,4 +1,4 @@
--- Financial Crossword + Word Search database (Cloudflare D1). Run this once.
+-- FinPlay (Financial Crossword + Word Search) database (Cloudflare D1). Run this once.
 
 CREATE TABLE IF NOT EXISTS distributors (
   arn          TEXT PRIMARY KEY,      -- ARN digits, e.g. 123456

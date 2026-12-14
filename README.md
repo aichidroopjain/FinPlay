@@ -1,6 +1,6 @@
-# Financial Crossword and Word Search for Mutual Fund Distributors
+# FinPlay
 
-Organised by The Excelist. Two online games on mutual fund distribution, sharing one login, one word directory and one admin portal:
+Financial Crossword and Word Search for Mutual Fund Distributors, organised by The Excelist. Two online games on mutual fund distribution, sharing one login, one word directory and one admin portal:
 
 - **Financial Crossword:** 10 Across + 10 Down clues.
 - **Financial Word Search:** a 12 x 12 letter grid hiding 15 words, written across or down only, with 15 clues below the grid. The player reads a clue, works out the word and drags over it in the grid (or taps its first and last letter).
@@ -41,13 +41,13 @@ The Excelist website is HTML-only, and this game needs a server for three things
 Menu names on the Cloudflare dashboard change from time to time; look for the nearest match.
 
 1. **Create a free Cloudflare account** at dash.cloudflare.com.
-2. **Create the database.** Storage & Databases > D1 SQL Database > Create. Name it `financial-crossword`. Open its Console, paste everything from `schema.sql`, and run it. (If the console accepts only one statement at a time, run each `CREATE ...;` block separately.)
-3. **Create the Worker.** Workers & Pages > Create > start with "Hello World". Name it `financial-crossword` and deploy. Then choose Edit code, delete what is there, paste the full contents of `dist/worker.js`, and Deploy.
-4. **Connect the database.** In the Worker: Settings > Bindings > Add > D1 database. Variable name must be exactly `DB`. Select `financial-crossword`.
+2. **Create the database.** Storage & Databases > D1 SQL Database > Create. Name it `finplay`. Open its Console, paste everything from `schema.sql`, and run it. (If the console accepts only one statement at a time, run each `CREATE ...;` block separately.)
+3. **Create the Worker.** Workers & Pages > Create > start with "Hello World". Name it `finplay` and deploy. Then choose Edit code, delete what is there, paste the full contents of `dist/worker.js`, and Deploy.
+4. **Connect the database.** In the Worker: Settings > Bindings > Add > D1 database. Variable name must be exactly `DB`. Select `finplay`.
 5. **Set the passwords.** Settings > Variables and Secrets > Add, type "Secret":
    - `ADMIN_PASSWORD` : your admin portal password (make it long).
    - `SECRET` : any long random text (used to seal game tokens; never shown to anyone).
-6. **Open the game** at the address Cloudflare shows (like `https://financial-crossword.YOURNAME.workers.dev`). Admin portal is the same address followed by `/admin`.
+6. **Open the game** at the address Cloudflare shows (like `https://finplay.YOURNAME.workers.dev`). Admin portal is the same address followed by `/admin`.
 
 ### Deploying from GitHub instead of pasting (optional)
 

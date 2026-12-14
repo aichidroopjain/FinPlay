@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#004AAD">
-<title>Financial Crossword and Word Search | The Excelist</title>
+<title>FinPlay | The Excelist</title>
 <style>
 :root{
   --navy:#004AAD; --navy-d:#00337A; --sky:#51ADE5; --ink:#0B1F3A; --muted:#5B6B82;
@@ -151,8 +151,8 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:18px 14px 26p
   <!-- 1. ARN login -->
   <section class="card" id="s-login">
     <p class="kicker">For Mutual Fund Distributors</p>
-    <h1>Financial Crossword and Word Search</h1>
-    <p class="muted">Two games on mutual fund distribution: a crossword with 10 Across and 10 Down clues, and a word search with 15 hidden words. You get a brand-new puzzle every time you play.</p>
+    <h1>FinPlay</h1>
+    <p class="muted">Two games on mutual fund distribution: the Financial Crossword with 10 Across and 10 Down clues, and the Financial Word Search with 15 hidden words. You get a brand-new puzzle every time you play.</p>
     <form id="f-login" autocomplete="off" novalidate>
       <label for="arn">Enter your ARN number</label>
       <div class="arnbox"><span>ARN-</span><input id="arn" inputmode="numeric" pattern="[0-9]*" maxlength="9" placeholder="e.g. 123456" required></div>
@@ -298,7 +298,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:18px 14px 26p
   </div>
 </div>
 
-<footer>Organised by The Excelist Learning Solutions Pvt. Ltd.<br>Distributor details are read from the public AMFI ARN search. This game is for learning and engagement only.</footer>
+<footer>FinPlay is organised by The Excelist Learning Solutions Pvt. Ltd.<br>Distributor details are read from the public AMFI ARN search. This game is for learning and engagement only.</footer>
 
 <script>
 (function(){
@@ -823,9 +823,9 @@ function shareUrl(){ return window.FX_SHARE_URL || (location.origin + location.p
 function shareMessage(){
   var s = lastShare, all = s.correct === s.total;
   var did = s.ws
-    ? (all ? 'I found all ' + s.total + ' hidden words in the Financial Word Search' : 'I found ' + s.correct + ' of ' + s.total + ' hidden words in the Financial Word Search')
-    : (all ? 'I solved all ' + s.total + ' words of the Financial Crossword' : 'I solved ' + s.correct + ' of ' + s.total + ' words of the Financial Crossword');
-  return did + ' by The Excelist in ' + mmss(s.timeSec) + '. Mutual fund distributors, can you beat my ' + (all ? 'time' : 'score') + '?\nPlay here: ' + shareUrl() + '\n#MutualFunds #MFD #TheExcelist';
+    ? (all ? 'I found all ' + s.total + ' hidden words in the Financial Word Search on FinPlay' : 'I found ' + s.correct + ' of ' + s.total + ' hidden words in the Financial Word Search on FinPlay')
+    : (all ? 'I solved all ' + s.total + ' words of the Financial Crossword on FinPlay' : 'I solved ' + s.correct + ' of ' + s.total + ' words of the Financial Crossword on FinPlay');
+  return did + ' by The Excelist in ' + mmss(s.timeSec) + '. Mutual fund distributors, can you beat my ' + (all ? 'time' : 'score') + '?\nPlay here: ' + shareUrl() + '\n#FinPlay #MutualFunds #MFD #TheExcelist';
 }
 // a square picture of the result, for Instagram, WhatsApp Status and the like
 function shareCard(){
@@ -838,10 +838,11 @@ function shareCard(){
   var logo = $('who').parentNode.querySelector('.logo');
   try{ if(logo && logo.naturalWidth){ var w = 560, h = w * logo.naturalHeight / logo.naturalWidth; x.drawImage(logo, 540 - w/2, 110, w, h); } }catch(e){}
   x.textAlign = 'center';
-  x.fillStyle = '#004AAD'; font(46, true); x.fillText(s.ws ? 'FINANCIAL WORD SEARCH' : 'FINANCIAL CROSSWORD', 540, 348);
+  x.fillStyle = '#0B1F3A'; font(64, true); x.fillText('FinPlay', 540, 318);
+  x.fillStyle = '#004AAD'; font(38, true); x.fillText(s.ws ? 'FINANCIAL WORD SEARCH' : 'FINANCIAL CROSSWORD', 540, 372);
   if(all){
-    x.fillStyle = '#FFD452'; x.fillRect(300, 380, 480, 64);
-    x.fillStyle = '#0B1F3A'; font(34, true); x.fillText(s.ws ? 'ALL WORDS FOUND' : 'ALL WORDS SOLVED', 540, 424);
+    x.fillStyle = '#FFD452'; x.fillRect(310, 396, 460, 58);
+    x.fillStyle = '#0B1F3A'; font(32, true); x.fillText(s.ws ? 'ALL WORDS FOUND' : 'ALL WORDS SOLVED', 540, 436);
   }
   x.fillStyle = '#004AAD'; font(230, true); x.fillText(s.correct + '/' + s.total, 540, 650);
   x.fillStyle = '#5B6B82'; font(44, false); x.fillText(s.ws ? 'words found' : 'words correct', 540, 716);
@@ -876,7 +877,7 @@ function canShareFile(){
   try{ return !!(shareBlob && navigator.share && navigator.canShare && navigator.canShare({files:[new File([shareBlob], 'result.png', {type:'image/png'})]})); }catch(e){ return false; }
 }
 function sharePicture(){
-  var file = new File([shareBlob], 'financial-game-result.png', {type:'image/png'});
+  var file = new File([shareBlob], 'finplay-result.png', {type:'image/png'});
   navigator.share({files:[file], text:$('sh-text').value}).catch(function(){});
 }
 $('b-share').addEventListener('click', function(){
@@ -901,7 +902,7 @@ $('sh-ig').addEventListener('click', function(){
 $('sh-native').addEventListener('click', function(){ if(canShareFile()) sharePicture(); });
 $('sh-save').addEventListener('click', function(){
   if(!shareBlob){ shareNote('Press and hold the picture to save it.'); return; }
-  var a = document.createElement('a'); a.href = URL.createObjectURL(shareBlob); a.download = 'financial-game-result.png';
+  var a = document.createElement('a'); a.href = URL.createObjectURL(shareBlob); a.download = 'finplay-result.png';
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 3000);
 });
 

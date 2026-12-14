@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Admin | Financial Crossword and Word Search | The Excelist</title>
+<title>Admin | FinPlay | The Excelist</title>
 <style>
 :root{--navy:#004AAD;--navy-d:#00337A;--sky:#51ADE5;--ink:#0B1F3A;--muted:#5B6B82;--bg:#F2F6FC;--line:#D3DEEE;--hl:#D9E9FB;--ok:#157F47;--ok-bg:#DDF3E6;--bad:#BF2F25;--bad-bg:#FBE3E0}
 *{box-sizing:border-box}
@@ -64,7 +64,7 @@ tr.click{cursor:pointer} tr.click:hover{background:#F7FAFE}
 <body>
 <header class="top"><div class="wrap">
   <img class="logo" src="__LOGO__" alt="The Excelist">
-  <div><b>Financial Games - Admin</b> <button class="btn ghost" id="b-logout" hidden style="margin-left:10px;padding:6px 12px">Log out</button></div>
+  <div><b>FinPlay - Admin</b> <button class="btn ghost" id="b-logout" hidden style="margin-left:10px;padding:6px 12px">Log out</button></div>
 </div></header>
 
 <main class="wrap">
@@ -212,7 +212,7 @@ $('auto').onchange = function(){ clearInterval(autoTimer); if(this.checked) auto
 $('b-csv').onclick = function(){
   api(query(['format=csv', 'size=20000']), {raw:true}).then(function(res){ return res.blob(); }).then(function(blob){
     var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-    a.download = 'financial-' + (tab !== 'players' && $('game').value ? $('game').value + '-' : 'games-') + tab + ($('period').value === 'day' ? '-' + $('date').value : '-all') + '.csv';
+    a.download = 'finplay-' + (tab !== 'players' && $('game').value ? $('game').value + '-' : 'games-') + tab + ($('period').value === 'day' ? '-' + $('date').value : '-all') + '.csv';
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
   }).catch(function(){});
 };

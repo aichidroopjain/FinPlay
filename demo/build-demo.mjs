@@ -108,8 +108,8 @@ const page = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Financial Crossword - Demo</title>
-<meta name="claude:search" content="Clickable demo of two games for mutual fund distributors by The Excelist: a financial crossword and a 12 by 12 word search with 15 clues. Switch between the player portal, where you log in with a sample ARN and its registered email ID, see your past games, play either game and see the right answers, and the admin portal with leaderboards, all games and onboarded distributors. Blue and white, mobile friendly, uses made-up sample data only.">
+<title>FinPlay - Demo</title>
+<meta name="claude:search" content="Clickable demo of FinPlay, two games for mutual fund distributors by The Excelist: a financial crossword and a 12 by 12 word search with 15 clues. Switch between the player portal, where you log in with a sample ARN and its registered email ID, see your past games, play either game and see the right answers, and the admin portal with leaderboards, all games and onboarded distributors. Blue and white, mobile friendly, uses made-up sample data only.">
 <style>
 /* Demo shell: a slim bar on top, then the real player page or the real admin page below it. */
 body{margin:0;background:#F2F6FC;color:#0B1F3A;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
