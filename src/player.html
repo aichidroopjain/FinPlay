@@ -189,6 +189,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:18px 14px 26p
       <li>The timer starts as soon as the puzzle opens. You are ranked on correct words first, then on time taken.</li>
       <li>After you submit, the right answers are shown. Every game is saved under "Your games".</li>
     </ul>
+    <div class="msg info" id="c-nosave" hidden>Games are not being saved yet, so your history and the leaderboard stay empty. Organiser: FinPlay's own database has to be added once (README, Option A, step 1).</div>
     <button class="btn" id="b-start">Play Financial Crossword</button>
     <button class="btn" id="b-startws" style="margin-top:10px">Play Word Search</button>
     <div class="msg" id="m-confirm" hidden role="alert"></div>
@@ -348,7 +349,7 @@ $('f-login').addEventListener('submit', function(ev){
   setBusy($('b-login'), true, 'Checking with AMFI records');
   post('/api/lookup', {arn:arn, email:email}).then(function(res){
     setBusy($('b-login'), false);
-    if(res.ok){ SESSION = res.session; dashboard(res.d, res.games); return; }
+    if(res.ok){ SESSION = res.session; dashboard(res.d, res.games, res.saving); return; }
     msg('m-login', res.message || 'Could not fetch details. Please try again.');
     if(res.code === 'AMFI_DOWN' && res.manual) $('f-manual').hidden = false;
   });
@@ -358,11 +359,12 @@ $('f-manual').addEventListener('submit', function(ev){
   setBusy($('b-manual'), true, 'Please wait');
   post('/api/manual', {arn:$('arn').value, name:$('mn').value, mobile:$('mm').value, email:$('em').value}).then(function(res){
     setBusy($('b-manual'), false);
-    if(res.ok){ msg('m-login',''); SESSION = res.session; dashboard(res.d, res.games); } else msg('m-login', res.message || 'Please check your details.');
+    if(res.ok){ msg('m-login',''); SESSION = res.session; dashboard(res.d, res.games, res.saving); } else msg('m-login', res.message || 'Please check your details.');
   });
 });
-function dashboard(d, games){
+function dashboard(d, games, saving){
   D = d;
+  $('c-nosave').hidden = saving !== false;
   $('c-name').textContent = d.name || ('ARN-' + d.arn);
   $('c-arn').textContent = 'ARN-' + d.arn;
   $('c-mobile').textContent = d.mobile || '-';
@@ -400,7 +402,7 @@ function openDashboard(btn, msgId){
   setBusy(btn, true, 'Loading your games');
   post('/api/history', {arn:D.arn, session:SESSION}).then(function(res){
     setBusy(btn, false);
-    if(res.ok) dashboard(res.d, res.games); else if(res.code === 'LOGIN') logout(); else msg(msgId, res.message || 'Could not load. Please try again.');
+    if(res.ok) dashboard(res.d, res.games, res.saving); else if(res.code === 'LOGIN') logout(); else msg(msgId, res.message || 'Could not load. Please try again.');
   });
 }
 $('hist').addEventListener('click', function(ev){
@@ -908,7 +910,7 @@ $('sh-save').addEventListener('click', function(){
 
 /* ---------------- resume an unfinished game after a refresh ---------------- */
 var saved = load();
-if(saved && saved.puzzle && saved.attemptId && Date.now() - saved.t0 < 6*3600*1000){ S = saved; if(S.game === 'ws') openWS(); else { S.game = 'cw'; openGame(); } }
+if(saved && saved.puzzle && saved.token && Date.now() - saved.t0 < 6*3600*1000){ S = saved; if(S.game === 'ws') openWS(); else { S.game = 'cw'; openGame(); } }
 else { store(null); show('s-login'); }
 })();
 </script>

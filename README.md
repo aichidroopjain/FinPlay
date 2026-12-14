@@ -55,7 +55,11 @@ Menu names on the Vercel dashboard change from time to time; look for the neares
 3. **Redeploy** (Deployments > the latest one > Redeploy) so the new settings are picked up.
 4. **Open the game** at your Vercel address. The admin portal is the same address followed by `/admin`.
 
-If the game says "The database is not connected yet", step 1 or step 3 is missing.
+**Before the database is added, the game runs in play-only mode.** The ARN and email ID are checked with AMFI and both games can be played, but nothing is saved: no history, no leaderboard and no admin data. The dashboard shows a notice saying so. Steps 1 to 3 switch saving on.
+
+The two are different things:
+- **AMFI's data** is where FinPlay looks up an ARN. It is read through AMFI's own link, `https://www.amfiindia.com/api/distributor-agent?strOpt=ALL&search=[ARN]&page=1&pageSize=10`, every time a new distributor logs in. Nothing has to be set up for it.
+- **FinPlay's own database** (Turso on Vercel) is where FinPlay writes who played, their games, scores and history. AMFI's data cannot be written to, so this has to be added once.
 
 Notes for Vercel:
 - The optional settings listed further below are also added under Environment Variables.

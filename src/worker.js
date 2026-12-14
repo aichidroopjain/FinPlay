@@ -7,7 +7,9 @@ import { generate, encode, decode, finish, letterGrid } from './crossword.js';
 import { generateWS, encodeWS, decodeWS, wsMark, WS_SIZE } from './wordsearch.js';
 import { WORDS, POOL, PLAYER_HTML, ADMIN_HTML } from './generated.js';
 
+// AMFI's distributor search: ...?strOpt=ALL&search=[ARN]&page=1&pageSize=10
 const AMFI_URL = 'https://www.amfiindia.com/api/distributor-agent?strOpt=ALL&search=';
+const AMFI_PAGE = '&page=1&pageSize=10';
 const CORS = {
   'access-control-allow-origin': '*',
   'access-control-allow-methods': 'GET,POST,OPTIONS',
@@ -34,7 +36,12 @@ export default {
       if (request.method === 'GET' && path === '/') return html(PLAYER_HTML);
       if (request.method === 'GET' && path === '/admin') return html(ADMIN_HTML);
       if (!path.startsWith('/api/')) return new Response('Not found', { status: 404 });
-      if (!env.DB) return fail('SETUP', 'FinPlay setup is not finished: its own database (where players, games and scores are saved) has not been added yet. This is not an AMFI problem. Organiser: see README, Option A, step 1.', 500);
+      if (!env.DB) {
+        if (path.startsWith('/api/admin/')) return fail('SETUP', NO_STORE, 500);
+        if (request.method !== 'POST') return fail('METHOD', 'Use POST.', 405);
+        return await playOnlyApi(env, path, await request.json().catch(() => ({})));
+      }
+      if (!(env.SECRET || env.ADMIN_PASSWORD || env.TURSO_AUTH_TOKEN)) return fail('SETUP', 'FinPlay setup is not finished: add the SECRET setting (see README).', 500);
 
       if (path.startsWith('/api/admin/')) return await adminApi(request, env, url, path.slice(11));
       if (request.method !== 'POST') return fail('METHOD', 'Use POST.', 405);
@@ -56,7 +63,7 @@ export default {
 /* ------------------------------------------------------------------ helpers */
 
 async function hmac(env, text) {
-  const secret = env.SECRET || env.ADMIN_PASSWORD || 'change-me';
+  const secret = env.SECRET || env.ADMIN_PASSWORD || env.TURSO_AUTH_TOKEN || 'finplay-play-only';
   const k = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const sig = await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(text));
   return [...new Uint8Array(sig)].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -118,7 +125,7 @@ async function amfiLookup(digits) {
   const timer = setTimeout(() => ctl.abort(), 8000);
   try {
     // AMFI stores short numbers with leading zeros (e.g. 0123) and returns the exact match first.
-    const res = await fetch(AMFI_URL + encodeURIComponent(digits.padStart(4, '0')) + '&pageSize=50', {
+    const res = await fetch(AMFI_URL + encodeURIComponent(digits.padStart(4, '0')) + AMFI_PAGE, {
       signal: ctl.signal,
       headers: { accept: 'application/json', 'user-agent': 'Mozilla/5.0 (FinPlay; The Excelist)' },
     });
@@ -133,6 +140,17 @@ async function amfiLookup(digits) {
 
 // Finds the distributor in our database, refreshing from AMFI when needed.
 // Returns {row} or {code:'NOT_FOUND'|'AMFI_DOWN'}.
+// The fields FinPlay keeps from an AMFI record.
+function amfiRow(digits, rec) {
+  return {
+    arn: digits, source: 'amfi',
+    name: String(rec.ARNHolderName || '').replace(/\s+/g, ' ').trim(), email: String(rec.Email || '').trim(),
+    mobile: String(rec.TelephoneNumber_O || '').trim(), mobile_alt: String(rec.TelephoneNumber_R || '').trim(),
+    city: String(rec.City || '').trim(), pin: String(rec.Pin || '').trim(), address: String(rec.Address || '').replace(/["\s]+/g, ' ').trim(),
+    valid_from: rec.ARNValidFrom || null, valid_till: rec.ARNValidTill || null, kyd: String(rec.KYDCompliant || '').trim(),
+  };
+}
+
 async function resolveDistributor(env, digits, force) {
   const row = await env.DB.prepare('SELECT * FROM distributors WHERE arn = ?').bind(digits).first();
   const cacheDays = parseInt(env.AMFI_CACHE_DAYS || '30', 10);
@@ -142,12 +160,8 @@ async function resolveDistributor(env, digits, force) {
   try { rec = await amfiLookup(digits); } catch (e) { down = true; console.error('AMFI lookup failed:', e && e.message); }
   if (rec) {
     const now = nowIso();
-    const v = [
-      String(rec.ARNHolderName || '').replace(/\s+/g, ' ').trim(), String(rec.Email || '').trim(),
-      String(rec.TelephoneNumber_O || '').trim(), String(rec.TelephoneNumber_R || '').trim(),
-      String(rec.City || '').trim(), String(rec.Pin || '').trim(), String(rec.Address || '').replace(/["\s]+/g, ' ').trim(),
-      rec.ARNValidFrom || null, rec.ARNValidTill || null, String(rec.KYDCompliant || '').trim(),
-    ];
+    const r = amfiRow(digits, rec);
+    const v = [r.name, r.email, r.mobile, r.mobile_alt, r.city, r.pin, r.address, r.valid_from, r.valid_till, r.kyd];
     await env.DB.prepare(
       `INSERT INTO distributors (arn, name, email, mobile, mobile_alt, city, pin, address, valid_from, valid_till, kyd, source, fetched_at)
        VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 'amfi', ?12)
@@ -362,7 +376,7 @@ async function apiSubmit(env, body) {
 
 // What the player sees after submitting (and when reopening an old game from history).
 async function resultBody(env, a, timeSec, s) {
-  const d = await env.DB.prepare('SELECT plays, best_correct, best_time, ws_plays, ws_best, ws_time FROM distributors WHERE arn = ?').bind(a.arn).first() || {};
+  const d = env.DB ? (await env.DB.prepare('SELECT plays, best_correct, best_time, ws_plays, ws_best, ws_time FROM distributors WHERE arn = ?').bind(a.arn).first() || {}) : {};
   const reveal = flag(env, 'REVEAL_ANSWERS', '1');
   if (a.game === 'wordsearch') {
     return {
@@ -380,6 +394,76 @@ async function resultBody(env, a, timeSec, s) {
       answer: reveal || e.ok ? e.answer : undefined })),
     plays: d.plays || 1, bestCorrect: d.plays ? d.best_correct : s.correctWords, bestTime: d.plays ? d.best_time : timeSec,
   };
+}
+
+/* ------------------------------------------------- play-only mode (no database added yet) */
+// AMFI login and both games work; nothing is saved, so there is no history, leaderboard or admin data.
+
+const NO_STORE = 'FinPlay\'s own database has not been added yet, so games are not being saved and the admin portal has nothing to show. The AMFI check is working. Organiser: see README, Option A, step 1.';
+const b64 = s => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64 = s => decodeURIComponent(escape(atob(String(s).replace(/-/g, '+').replace(/_/g, '/'))));
+
+async function playOnlyApi(env, path, body) {
+  const digits = cleanArn(body.arn);
+  const relogin = () => fail('LOGIN', 'Please log in again with your ARN and email ID.', 401);
+
+  if (path === '/api/lookup') {
+    const email = String(body.email || '').trim().slice(0, 120);
+    if (!digits) return fail('BAD_ARN', 'Please enter your ARN number (digits only).');
+    if (!validEmail(email)) return fail('BAD_EMAIL', 'Please enter the email ID registered with your ARN.');
+    let rec;
+    try { rec = await amfiLookup(digits); } catch (e) {
+      console.error('AMFI lookup failed:', e && e.message);
+      return json({ ok: false, code: 'AMFI_DOWN', manual: false, message: 'AMFI records could not be reached right now. Please try again in a minute.' }, 503);
+    }
+    if (!rec) return fail('NOT_FOUND', `ARN-${digits} was not found in AMFI records. Please check the number.`, 404);
+    const row = amfiRow(digits, rec);
+    if (!row.email) return fail('NO_EMAIL', `AMFI records have no email ID for ARN-${digits}, so it cannot be verified. Please contact the organiser.`, 403);
+    if (!sameEmail(row.email, email)) return fail('EMAIL', `This email ID does not match AMFI records for ARN-${digits}. Please enter the email ID registered with your ARN.`, 403);
+    return json({ ok: true, d: publicProfile(env, row), session: await sessionToken(env, digits), games: [], saving: false });
+  }
+
+  if (path === '/api/history') {
+    if (!(await hasSession(env, digits, body.session))) return relogin();
+    let row = { arn: digits, source: 'amfi' };
+    try { const rec = await amfiLookup(digits); if (rec) row = amfiRow(digits, rec); } catch (e) { /* show the dashboard anyway */ }
+    return json({ ok: true, d: publicProfile(env, row), games: [], saving: false });
+  }
+
+  if (path === '/api/start') {
+    if (!(await hasSession(env, digits, body.session))) return relogin();
+    const game = body.game === 'wordsearch' ? 'wordsearch' : 'crossword';
+    let layoutStr;
+    if (game === 'wordsearch') {
+      const ws = generateWS(WORDS, null, 60);
+      if (!ws) return fail('BUSY', 'Could not prepare a new puzzle. Please try again.', 503);
+      layoutStr = encodeWS(ws);
+    } else {
+      const fresh = generate(WORDS, null, 8);
+      layoutStr = fresh ? encode(fresh) : POOL[Math.floor(Math.random() * POOL.length)];
+    }
+    // nothing is stored, so the puzzle and its start time travel inside a sealed token
+    const pack = b64(JSON.stringify({ a: digits, g: game, l: layoutStr, t: Date.now() }));
+    const token = pack + '.' + (await hmac(env, 'play.' + pack)).slice(0, 32);
+    return json({ ok: true, attemptId: 0, token, game, saving: false,
+      puzzle: game === 'wordsearch' ? wordSearchForPlayer(layoutStr, token) : puzzleForPlayer(layoutStr) });
+  }
+
+  if (path === '/api/submit') {
+    const [pack, sig] = String(body.token || '').split('.');
+    if (!pack || !sig || sig !== (await hmac(env, 'play.' + pack)).slice(0, 32)) return fail('BAD', 'This game could not be verified. Please start a new one.', 403);
+    let p; try { p = JSON.parse(unb64(pack)); } catch (e) { return fail('BAD', 'This game could not be verified. Please start a new one.', 403); }
+    const ws = p.g === 'wordsearch';
+    const answers = ws
+      ? (Array.isArray(body.found) ? body.found : []).slice(0, 80).map(f => ({ r: Number(f && f.r) | 0, c: Number(f && f.c) | 0, d: f && f.d === 'D' ? 'D' : 'A', len: Number(f && f.len) | 0 }))
+      : (Array.isArray(body.fills) ? body.fills.slice(0, 40).map(x => String(x).slice(0, 40)) : []);
+    const timeSec = Math.max(1, Math.round((Date.now() - Number(p.t)) / 1000));
+    const out = await resultBody(env, { arn: p.a, game: p.g }, timeSec, ws ? scoreWS(p.l, answers) : score(p.l, answers));
+    return json({ ...out, saving: false });
+  }
+
+  if (path === '/api/review' || path === '/api/manual') return fail('SETUP', NO_STORE, 500);
+  return fail('NOT_FOUND', 'Unknown request.', 404);
 }
 
 // The player's dashboard: profile and past games.

@@ -1,7 +1,7 @@
 // Runs the game on this computer for testing, the same way Vercel runs it.   npm run local
 // Uses a database file (local.db) unless TURSO_DATABASE_URL is set. Open http://localhost:8787
 import http from 'node:http';
-process.env.TURSO_DATABASE_URL ||= 'file:local.db';
+if (process.env.FINPLAY_NO_DATABASE !== '1') process.env.TURSO_DATABASE_URL ||= 'file:local.db';   // FINPLAY_NO_DATABASE=1 tries the play-only mode
 process.env.ADMIN_PASSWORD ||= 'local-admin';
 process.env.SECRET ||= 'local-secret';
 const { default: app } = await import('../api/index.js');
