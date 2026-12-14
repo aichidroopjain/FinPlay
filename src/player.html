@@ -53,13 +53,60 @@ label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
 .facts b{text-align:right;word-break:break-word;font-weight:600}
 .rules{margin:14px 0 0;padding-left:18px;font-size:14px;color:var(--muted)}
 .rules li{margin:3px 0}
-.h3{margin:18px 0 6px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--navy)}
-.hist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);max-height:264px;overflow:auto}
-.hist li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
-.hist .when{flex:1;min-width:0;color:var(--muted);font-variant-numeric:tabular-nums;font-size:13px;line-height:1.3}
+.dash{max-width:760px;margin:16px auto 8px}
+.hero{position:relative;overflow:hidden;color:#fff;border-radius:18px;padding:18px;background:linear-gradient(135deg,#0056C7 0%,#004AAD 45%,#0A2A5E 100%);box-shadow:0 12px 28px rgba(0,50,120,.24)}
+.hero::before{content:"";position:absolute;right:-70px;top:-90px;width:240px;height:240px;border-radius:50%;background:rgba(81,173,229,.28)}
+.hero::after{content:"";position:absolute;left:-50px;bottom:-110px;width:200px;height:200px;border-radius:50%;background:rgba(255,212,82,.14)}
+.hero-top{position:relative;z-index:1;display:flex;align-items:center;gap:12px}
+.avatar{flex:none;width:52px;height:52px;border-radius:14px;background:#fff;color:var(--navy);font-weight:800;font-size:20px;letter-spacing:.02em;display:flex;align-items:center;justify-content:center}
+.hero-id{flex:1;min-width:0}
+.hero-hi{margin:0;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.hero h2{margin:2px 0;font-size:21px;line-height:1.2;color:#fff;overflow-wrap:anywhere}
+.hero-sub{margin:0;font-size:13.5px;opacity:.92}
+.hero-sub span + span::before{content:"\00B7";margin:0 6px}
+.hero-out{flex:none;align-self:flex-start;border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700;white-space:nowrap}
+.hero-out:hover{background:rgba(255,255,255,.14)}
+.hero-stats{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.hero-stats div{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 6px;text-align:center;min-width:0}
+.hero-stats b{display:block;font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+.hero-stats span{display:block;font-size:11.5px;opacity:.9;margin-top:4px}
+.hero-stats i{display:block;font-style:normal;font-size:11px;opacity:.75;margin-top:1px}
+.dash .msg{margin-top:14px}
+.dash-h{margin:22px 2px 10px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--navy)}
+.games{display:grid;gap:12px;grid-template-columns:1fr}
+.gcard{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 6px 20px rgba(0,50,120,.07);display:flex}
+.gart{flex:none;width:112px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#DCEAFB,#F4F9FF);padding:10px}
+.gcard.ws .gart{background:linear-gradient(135deg,#D8EEFB,#F2FAFF)}
+.gart svg{width:100%;height:auto;max-height:104px;display:block}
+.gbody{flex:1;min-width:0;padding:14px 14px 16px;display:flex;flex-direction:column;gap:6px}
+.gbody h4{margin:0;font-size:18px;line-height:1.2}
+.gbody p{margin:0;font-size:14px;color:var(--muted);flex:1}
+.gmeta{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+.gmeta span{font-size:12px;font-weight:700;color:var(--navy-d);background:var(--hl);border-radius:99px;padding:3px 9px}
+.gbody .btn{margin-top:10px;padding:12px 14px}
+@media (min-width:640px){
+  .games{grid-template-columns:1fr 1fr}
+  .gcard{flex-direction:column}
+  .gart{width:auto;height:128px}
+  .gart svg{width:auto;height:100%;max-height:none}
+  .hero{padding:22px}
+  .hero h2{font-size:24px}
+}
+.fold{background:#fff;border:1px solid var(--line);border-radius:12px;margin-top:12px;padding:0 14px}
+.fold summary{cursor:pointer;font-weight:700;padding:12px 0;color:var(--ink)}
+.fold[open]{padding-bottom:12px}
+.fold .rules{margin-top:0}
+.fold .facts{margin-top:0}
+.hist{list-style:none;margin:0;padding:2px 14px;background:#fff;border:1px solid var(--line);border-radius:14px;max-height:330px;overflow:auto}
+.hist li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.hist li:last-child{border-bottom:0}
+.hist .gi{flex:none;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:11.5px;letter-spacing:.04em;color:#fff;background:var(--navy)}
+.hist .gi.ws{background:var(--sky);color:var(--ink)}
+.hist .when{flex:1;min-width:0;color:var(--muted);font-variant-numeric:tabular-nums;font-size:12.5px;line-height:1.3}
 .hist .when em{display:block;font-style:normal;font-weight:700;color:var(--ink);font-size:14px}
-.hist b{font-variant-numeric:tabular-nums;white-space:nowrap}
-.hist .t{color:var(--muted);font-variant-numeric:tabular-nums;width:44px;text-align:right}
+.hist .sc{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;padding:3px 9px;border-radius:99px;background:var(--hl);color:var(--navy-d)}
+.hist .sc.full{background:#FFE08A;color:#4D3900}
+.hist .t{color:var(--muted);font-variant-numeric:tabular-nums;width:42px;text-align:right}
 .hist button{border:1.5px solid var(--navy);background:#fff;color:var(--navy);border-radius:8px;padding:5px 10px;font-weight:700;font-size:13px;white-space:nowrap}
 .hist .ns{color:var(--muted);font-size:13px;white-space:nowrap}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--bad-bg);color:var(--bad);margin-left:6px;vertical-align:middle}
@@ -157,9 +204,8 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:18px 14px 26p
       <label for="arn">Enter your ARN number</label>
       <div class="arnbox"><span>ARN-</span><input id="arn" inputmode="numeric" pattern="[0-9]*" maxlength="9" placeholder="e.g. 123456" aria-describedby="arn-help" required></div>
       <p class="small muted" id="arn-help" style="margin:6px 0 0">Type only the number, for example 5 for ARN-5 or 123456 for ARN-123456.</p>
-      <label for="em">Email ID registered with your ARN</label>
+      <label for="em">Registered Email ID</label>
       <input class="field" id="em" type="email" inputmode="email" maxlength="120" autocomplete="email" placeholder="As per AMFI records" required>
-      <p class="small muted" style="margin:8px 0 0">Your ARN and email ID are checked against AMFI records.</p>
       <button class="btn" id="b-login" type="submit">Continue</button>
     </form>
     <div class="msg" id="m-login" hidden role="alert"></div>
@@ -172,33 +218,72 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:18px 14px 26p
     </form>
   </section>
 
-  <!-- 2. Dashboard: details, past games, start -->
-  <section class="card" id="s-confirm" hidden>
-    <h2 id="c-name"></h2>
-    <ul class="facts">
-      <li><span>ARN</span><b id="c-arn"></b></li>
-      <li><span>Mobile</span><b id="c-mobile"></b></li>
-      <li><span>Email</span><b id="c-email"></b></li>
-      <li><span>City</span><b id="c-city"></b></li>
-      <li><span>ARN valid till</span><b id="c-valid"></b></li>
-      <li id="c-bestrow" hidden><span>Crossword best</span><b id="c-best"></b></li>
-      <li id="c-wsrow" hidden><span>Word Search best</span><b id="c-wsbest"></b></li>
-    </ul>
-    <ul class="rules">
-      <li>Crossword: tap a square and type. Tap the same square again to switch between Across and Down.</li>
-      <li>Word Search: read the clue, then drag over the word in the grid. Words run across or down.</li>
-      <li>The timer starts as soon as the puzzle opens. You are ranked on correct words first, then on time taken.</li>
-      <li>After you submit, the right answers are shown. Every game is saved under "Your games".</li>
-    </ul>
+  <!-- 2. Dashboard: welcome, the two games, past games -->
+  <section class="dash" id="s-confirm" hidden>
+    <div class="hero">
+      <div class="hero-top">
+        <div class="avatar" id="c-avatar" aria-hidden="true"></div>
+        <div class="hero-id">
+          <p class="hero-hi">Welcome to FinPlay</p>
+          <h2 id="c-name"></h2>
+          <p class="hero-sub"><span id="c-arn"></span><span id="c-city"></span></p>
+        </div>
+        <button class="hero-out" id="b-notme" type="button">Log out</button>
+      </div>
+      <div class="hero-stats">
+        <div><b id="c-total">0</b><span>Games played</span><i>&nbsp;</i></div>
+        <div><b id="c-best">-</b><span>Crossword best</span><i id="c-besttime">Not played yet</i></div>
+        <div><b id="c-wsbest">-</b><span>Word Search best</span><i id="c-wstime">Not played yet</i></div>
+      </div>
+    </div>
+
     <div class="msg info" id="c-nosave" hidden>Games are not being saved yet, so your history and the leaderboard stay empty. Organiser: FinPlay's own database has to be added once (README, Option A, step 1).</div>
-    <button class="btn" id="b-start">Play Financial Crossword</button>
-    <button class="btn" id="b-startws" style="margin-top:10px">Play Word Search</button>
     <div class="msg" id="m-confirm" hidden role="alert"></div>
+
+    <h3 class="dash-h">Choose your game</h3>
+    <div class="games">
+      <article class="gcard">
+        <div class="gart" aria-hidden="true"><svg viewBox="0 0 120 100" role="img" aria-label=""><rect x="16" y="14" width="22" height="22" fill="#FFD452" stroke="#0B1F3A" stroke-width="1.6"/><text x="18.5" y="21" font-size="6" fill="#5B6B82">1</text><text x="27.0" y="30.5" font-size="13" font-weight="700" text-anchor="middle" fill="#0B1F3A">F</text><rect x="38" y="14" width="22" height="22" fill="#D9E9FB" stroke="#0B1F3A" stroke-width="1.6"/><text x="49.0" y="30.5" font-size="13" font-weight="700" text-anchor="middle" fill="#0B1F3A">U</text><rect x="60" y="14" width="22" height="22" fill="#D9E9FB" stroke="#0B1F3A" stroke-width="1.6"/><text x="62.5" y="21" font-size="6" fill="#5B6B82">2</text><text x="71.0" y="30.5" font-size="13" font-weight="700" text-anchor="middle" fill="#0B1F3A">N</text><rect x="82" y="14" width="22" height="22" fill="#D9E9FB" stroke="#0B1F3A" stroke-width="1.6"/><text x="93.0" y="30.5" font-size="13" font-weight="700" text-anchor="middle" fill="#0B1F3A">D</text><rect x="60" y="36" width="22" height="22" fill="#fff" stroke="#0B1F3A" stroke-width="1.6"/><text x="71.0" y="52.5" font-size="13" font-weight="700" text-anchor="middle" fill="#0B1F3A">A</text><rect x="60" y="58" width="22" height="22" fill="#fff" stroke="#0B1F3A" stroke-width="1.6"/><text x="71.0" y="74.5" font-size="13" font-weight="700" text-anchor="middle" fill="#0B1F3A">V</text><rect x="16" y="58" width="22" height="22" fill="#fff" stroke="#0B1F3A" stroke-width="1.6"/><text x="18.5" y="65" font-size="6" fill="#5B6B82">3</text><text x="27.0" y="74.5" font-size="13" font-weight="700" text-anchor="middle" fill="#0B1F3A">S</text><rect x="38" y="58" width="22" height="22" fill="#fff" stroke="#0B1F3A" stroke-width="1.6"/><text x="49.0" y="74.5" font-size="13" font-weight="700" text-anchor="middle" fill="#0B1F3A">I</text></svg></div>
+        <div class="gbody">
+          <h4>Financial Crossword</h4>
+          <p>10 Across and 10 Down clues on mutual fund distribution. Type the answers into the grid.</p>
+          <div class="gmeta"><span>20 words</span><span>New puzzle every time</span></div>
+          <button class="btn" id="b-start">Play Crossword</button>
+        </div>
+      </article>
+      <article class="gcard ws">
+        <div class="gart" aria-hidden="true"><svg viewBox="0 0 120 120" role="img" aria-label=""><rect x="6" y="6" width="108" height="108" rx="8" fill="#fff" stroke="#0B1F3A" stroke-width="1.6"/><rect x="11" y="11" width="18" height="98" rx="9" fill="#004AAD" opacity=".16"/><rect x="31" y="11" width="58" height="18" rx="9" fill="#FFD452" opacity=".85"/><rect x="31" y="31" width="58" height="18" rx="9" fill="#51ADE5" opacity=".5"/><text x="20.0" y="24.5" font-size="12" font-weight="700" text-anchor="middle" fill="#0B1F3A">T</text><text x="40.0" y="24.5" font-size="12" font-weight="700" text-anchor="middle" fill="#0B1F3A">S</text><text x="60.0" y="24.5" font-size="12" font-weight="700" text-anchor="middle" fill="#0B1F3A">I</text><text x="80.0" y="24.5" font-size="12" font-weight="700" text-anchor="middle" fill="#0B1F3A">P</text><text x="100.0" y="24.5" font-size="12" font-weight="700" text-anchor="middle" fill="#0B1F3A">K</text><text x="20.0" y="44.5" font-size="12" font-weight="700" text-anchor="middle" fill="#0B1F3A">R</text><text x="40.0" y="44.5" font-size="12" font-weight="700" text-anchor="middle" fill="#0B1F3A">N</text><text x="60.0" y="44.5" font-size="12" font-weight="700" text-anchor="middle" fill="#0B1F3A">A</text><text x="80.0" y="44.5" font-size="12" font-weight="700" text-anchor="middle" fill="#0B1F3A">V</text><text x="100.0" y="44.5" font-size="12" font-weight="700" text-anchor="middle" fill="#0B1F3A">Q</text><text x="20.0" y="64.5" font-size="12" font-weight="700" text-anchor="middle" fill="#0B1F3A">A</text><text x="40.0" y="64.5" font-size="12" font-weight="700" text-anchor="middle" fill="#0B1F3A">E</text><text x="60.0" y="64.5" font-size="12" font-weight="700" text-anchor="middle" fill="#0B1F3A">T</text><text x="80.0" y="64.5" font-size="12" font-weight="700" text-anchor="middle" fill="#0B1F3A">F</text><text x="100.0" y="64.5" font-size="12" font-weight="700" text-anchor="middle" fill="#0B1F3A">M</text><text x="20.0" y="84.5" font-size="12" font-weight="700" text-anchor="middle" fill="#0B1F3A">I</text><text x="40.0" y="84.5" font-size="12" font-weight="700" text-anchor="middle" fill="#0B1F3A">X</text><text x="60.0" y="84.5" font-size="12" font-weight="700" text-anchor="middle" fill="#0B1F3A">W</text><text x="80.0" y="84.5" font-size="12" font-weight="700" text-anchor="middle" fill="#0B1F3A">O</text><text x="100.0" y="84.5" font-size="12" font-weight="700" text-anchor="middle" fill="#0B1F3A">B</text><text x="20.0" y="104.5" font-size="12" font-weight="700" text-anchor="middle" fill="#0B1F3A">L</text><text x="40.0" y="104.5" font-size="12" font-weight="700" text-anchor="middle" fill="#0B1F3A">U</text><text x="60.0" y="104.5" font-size="12" font-weight="700" text-anchor="middle" fill="#0B1F3A">D</text><text x="80.0" y="104.5" font-size="12" font-weight="700" text-anchor="middle" fill="#0B1F3A">H</text><text x="100.0" y="104.5" font-size="12" font-weight="700" text-anchor="middle" fill="#0B1F3A">G</text></svg></div>
+        <div class="gbody">
+          <h4>Financial Word Search</h4>
+          <p>15 words hidden in a 12 x 12 grid. Read the clue, then find and mark the word.</p>
+          <div class="gmeta"><span>15 words</span><span>New puzzle every time</span></div>
+          <button class="btn" id="b-startws">Play Word Search</button>
+        </div>
+      </article>
+    </div>
+
     <div id="hist-box" hidden>
-      <h3 class="h3">Your games</h3>
+      <h3 class="dash-h">Your games</h3>
       <ul class="hist" id="hist"></ul>
     </div>
-    <button class="btn ghost" id="b-notme" style="margin-top:16px">Log out</button>
+
+    <details class="fold">
+      <summary>How to play</summary>
+      <ul class="rules">
+        <li>Crossword: tap a square and type. Tap the same square again to switch between Across and Down.</li>
+        <li>Word Search: read the clue, then drag over the word in the grid. Words run across or down.</li>
+        <li>The timer starts as soon as the puzzle opens. You are ranked on correct words first, then on time taken.</li>
+        <li>After you submit, the right answers are shown. Every game is saved under "Your games".</li>
+      </ul>
+    </details>
+    <details class="fold">
+      <summary>My registered details</summary>
+      <ul class="facts">
+        <li><span>Mobile</span><b id="c-mobile"></b></li>
+        <li><span>Email</span><b id="c-email"></b></li>
+        <li><span>ARN valid till</span><b id="c-valid"></b></li>
+      </ul>
+    </details>
   </section>
 
   <!-- 3. Game -->
@@ -336,6 +421,7 @@ function setBusy(btn, on, label){
 }
 function mmss(sec){ sec = Math.max(0, Math.round(sec)); var m = Math.floor(sec/60), s = sec%60; return (m<10?'0':'')+m+':'+(s<10?'0':'')+s; }
 function fmtWhen(iso){ var d = new Date(Date.parse(iso) + 19800000).toISOString(); return d.slice(8,10)+'-'+d.slice(5,7)+'-'+d.slice(0,4)+' '+d.slice(11,16); }
+function fmtShort(iso){ var d = new Date(Date.parse(iso) + 19800000).toISOString(); return (+d.slice(8,10)) + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+d.slice(5,7) - 1] + ', ' + d.slice(11,16); }
 function fmtDate(d){ if(!d) return '-'; var p = d.split('-'); return p.length===3 ? p[2]+'-'+p[1]+'-'+p[0] : d; }
 
 /* ---------------- login ---------------- */
@@ -366,25 +452,32 @@ $('f-manual').addEventListener('submit', function(ev){
 function dashboard(d, games, saving){
   D = d;
   $('c-nosave').hidden = saving !== false;
-  $('c-name').textContent = d.name || ('ARN-' + d.arn);
+  var name = d.name || ('ARN-' + d.arn);
+  $('c-name').textContent = name;
+  var parts = name.replace(/[^A-Za-z ]/g, ' ').trim().split(/\s+/);
+  $('c-avatar').textContent = ((parts[0] || 'F').charAt(0) + (parts[1] || '').charAt(0)).toUpperCase();
   $('c-arn').textContent = 'ARN-' + d.arn;
+  $('c-city').textContent = d.city || ''; $('c-city').hidden = !d.city;
   $('c-mobile').textContent = d.mobile || '-';
   $('c-email').textContent = d.email || '-';
-  $('c-city').textContent = d.city || '-';
   $('c-valid').textContent = fmtDate(d.validTill);
   if(d.expired){ var t = document.createElement('span'); t.className = 'tag'; t.textContent = 'Expired'; $('c-valid').appendChild(t); }
-  $('c-wsrow').hidden = !d.wsPlays;
-  if(d.wsPlays) $('c-wsbest').textContent = d.wsBest + ' / 15 in ' + mmss(d.wsTime) + ' (' + d.wsPlays + (d.wsPlays===1?' game':' games') + ')';
-  $('c-bestrow').hidden = !d.plays;
-  if(d.plays) $('c-best').textContent = d.bestCorrect + ' / 20 in ' + mmss(d.bestTime) + ' (' + d.plays + (d.plays===1?' game':' games') + ')';
+  // the three numbers in the welcome panel
+  var plays = d.plays || 0, wsPlays = d.wsPlays || 0;
+  $('c-total').textContent = plays + wsPlays;
+  $('c-best').textContent = plays ? d.bestCorrect + '/20' : '-';
+  $('c-besttime').textContent = plays ? 'in ' + mmss(d.bestTime) : 'Not played yet';
+  $('c-wsbest').textContent = wsPlays ? d.wsBest + '/15' : '-';
+  $('c-wstime').textContent = wsPlays ? 'in ' + mmss(d.wsTime) : 'Not played yet';
   // past games, newest first
   var list = $('hist'); list.innerHTML = '';
   (games || []).forEach(function(g){
-    var li = document.createElement('li');
-    var w = document.createElement('span'); w.className = 'when'; var gm = document.createElement('em'); gm.textContent = g.game === 'wordsearch' ? 'Word Search' : 'Crossword'; w.appendChild(gm); w.appendChild(document.createTextNode(fmtWhen(g.at))); li.appendChild(w);
+    var ws = g.game === 'wordsearch', li = document.createElement('li');
+    var ic = document.createElement('span'); ic.className = 'gi' + (ws ? ' ws' : ''); ic.textContent = ws ? 'WS' : 'CW'; ic.setAttribute('aria-hidden', 'true'); li.appendChild(ic);
+    var w = document.createElement('span'); w.className = 'when'; var gm = document.createElement('em'); gm.textContent = ws ? 'Word Search' : 'Crossword'; w.appendChild(gm); w.appendChild(document.createTextNode(fmtShort(g.at))); li.appendChild(w);
     if(g.submitted){
-      var b = document.createElement('b'); b.textContent = g.correct + '/' + g.total; li.appendChild(b);
-      var t = document.createElement('span'); t.className = 't'; t.textContent = mmss(g.timeSec); li.appendChild(t);
+      var b = document.createElement('b'); b.className = 'sc' + (g.correct === g.total ? ' full' : ''); b.textContent = g.correct + '/' + g.total; li.appendChild(b);
+      var tm = document.createElement('span'); tm.className = 't'; tm.textContent = mmss(g.timeSec); li.appendChild(tm);
       var v = document.createElement('button'); v.type = 'button'; v.textContent = 'View'; v.dataset.id = g.id; v.setAttribute('aria-label', 'View answers of the game played on ' + fmtWhen(g.at)); li.appendChild(v);
     } else {
       var n = document.createElement('span'); n.className = 'ns'; n.textContent = 'Not submitted'; li.appendChild(n);
@@ -392,10 +485,11 @@ function dashboard(d, games, saving){
     list.appendChild(li);
   });
   $('hist-box').hidden = !(games && games.length);
-  $('who').hidden = false; $('who').innerHTML = ''; var nb = document.createElement('b'); nb.textContent = d.name || ''; $('who').appendChild(nb); $('who').appendChild(document.createTextNode('ARN-' + d.arn));
+  $('who').hidden = true;          // the welcome panel already shows the name
   msg('m-confirm','');
   show('s-confirm');
 }
+function showWho(){ if(!D) return; $('who').hidden = false; $('who').innerHTML = ''; var nb = document.createElement('b'); nb.textContent = D.name || ''; $('who').appendChild(nb); $('who').appendChild(document.createTextNode('ARN-' + D.arn)); }
 function logout(){ D = null; S = null; SESSION = null; $('who').hidden = true; $('arn').value = ''; $('em').value = ''; msg('m-login',''); show('s-login'); }
 // reopen the dashboard with fresh history
 function openDashboard(btn, msgId){
@@ -735,6 +829,7 @@ function showResultWS(res, p, playedAt){
   var total = res.totalWords;
   lastShare = {ws:true, correct:res.correctWords, total:total, timeSec:res.timeSec};
   $('r-kicker').textContent = playedAt ? ('Word Search played on ' + fmtWhen(playedAt)) : 'Word Search submitted';
+  showWho();
   $('r-score').textContent = res.correctWords;
   $('r-total').textContent = '/ ' + total + ' words found';
   $('r-time').textContent = mmss(res.timeSec);
@@ -800,6 +895,7 @@ function showResult(res, p, fills, playedAt){
   $('r-kicker').textContent = playedAt ? ('Crossword played on ' + fmtWhen(playedAt)) : 'Crossword submitted';
   $('r-cells-l').textContent = 'Squares correct'; $('r-hA').textContent = 'Across'; $('r-colD').hidden = false; $('r-clues').classList.remove('one');
   $('rgrid').className = 'grid'; $('b-again').textContent = 'Play a new crossword';
+  showWho();
   $('r-score').textContent = res.correctWords;
   $('r-total').textContent = '/ ' + res.totalWords + ' words correct';
   $('r-time').textContent = mmss(res.timeSec);
