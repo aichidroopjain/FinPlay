@@ -60,6 +60,10 @@ Once this repository is on GitHub, Cloudflare can build and publish it by itself
 
 Keep the repository private: `data/words.json` holds every answer. Passwords are never stored in the repository; `.gitignore` keeps local test passwords out.
 
+### If this repository is connected to Vercel
+
+Vercel can show only the demo (`demo/index.html`, made-up sample data). `vercel.json` tells Vercel to serve that folder, which is why a Vercel deployment opens the demo. The real game cannot run on Vercel as it is written: the ARN check against AMFI, the database, the history and the admin portal all live in the Cloudflare program (`src/worker.js` with the D1 database). Publish the real game on Cloudflare using the steps above.
+
 ### Optional settings (Settings > Variables and Secrets, type "Text")
 
 | Name | Default | Meaning |
