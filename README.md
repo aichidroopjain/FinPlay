@@ -21,22 +21,48 @@ How it works:
 | `/` | Player portal |
 | `/admin` | Admin portal (password protected) |
 
-## Why it runs on Cloudflare
+## Where it runs
 
-The Excelist website is HTML-only, and this game needs a server for three things: the database, the admin portal, and the AMFI lookup (AMFI's API does not allow a web page to call it directly from the browser). With up to 5,000 distributors playing at once, a Google Sheet or ordinary shared hosting would not cope. Cloudflare Workers + the D1 database handles that load, has a free plan, and needs no change to your present hosting. Your website only needs a link or button pointing to the game.
+The game needs a server for three things: the database, the admin portal, and the AMFI lookup (AMFI's API does not allow a web page to call it directly from the browser). GitHub stores the code but cannot run it. This repository is ready for two hosts, and both publish straight from GitHub:
+
+- **Vercel with a Turso database** (option A below). Every push to this repository goes live by itself.
+- **Cloudflare Workers with a D1 database** (option B below).
+
+The same server code (`src/worker.js`) runs on both.
 
 ## Files in this package
 
 | File | Purpose |
 |---|---|
-| `dist/worker.js` | The complete, ready-to-use program (server + both portals + logo + words). This one file is what you upload. |
-| `schema.sql` | Creates the two database tables. Run once. |
+| `api/index.js`, `vercel.json` | Vercel entry point and settings (option A). |
+| `src/db-libsql.js` | Connects the server to a Turso database on Vercel and creates the tables on first use. |
+| `dist/worker.js` | The complete program as one file, for pasting into Cloudflare (option B). |
+| `schema.sql` | The two database tables. On Vercel they are created automatically; on Cloudflare run it once. |
 | `data/words.json` | The 100 words and clues. Edit this to change the directory. |
 | `src/` | Source code (server, crossword engine, word search engine, player page, admin page). |
-| `tools/generate.mjs`, `build.mjs` | Rebuild `dist/worker.js` after you change words or pages. |
-| `wrangler.toml`, `package.json` | For developers who prefer the command line. |
+| `tools/generate.mjs`, `build.mjs` | Rebuild after you change words or pages (Vercel does this by itself on every push). |
+| `tools/local-server.mjs` | Runs the game on your own computer for testing: `npm install`, then `npm run local`. |
+| `wrangler.toml`, `package.json` | Settings for Cloudflare and for the build. |
 
-## Setup without any coding (about 15 minutes)
+## Option A: Vercel (this repository is already connected)
+
+Menu names on the Vercel dashboard change from time to time; look for the nearest match.
+
+1. **Add the database.** In your Vercel project open Storage, choose Turso (from the Marketplace), create a database and connect it to this project. Pick the region closest to India if you are asked. Vercel then adds two settings by itself: `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`. The tables are created automatically the first time the game is opened.
+2. **Set the passwords.** Project Settings > Environment Variables, add:
+   - `ADMIN_PASSWORD` : your admin portal password (make it long).
+   - `SECRET` : any long random text (used to seal logins and game tokens; never shown to anyone).
+3. **Redeploy** (Deployments > the latest one > Redeploy) so the new settings are picked up.
+4. **Open the game** at your Vercel address. The admin portal is the same address followed by `/admin`.
+
+If the game says "The database is not connected yet", step 1 or step 3 is missing.
+
+Notes for Vercel:
+- The optional settings listed further below are also added under Environment Variables.
+- `vercel.json` runs the game from Vercel's Mumbai region (`bom1`) so that it is close to players and to AMFI.
+- Vercel's free Hobby plan is for personal, non-commercial use. Check with Vercel which plan FinPlay needs.
+
+## Option B: Cloudflare, without any coding (about 15 minutes)
 
 Menu names on the Cloudflare dashboard change from time to time; look for the nearest match.
 
@@ -60,11 +86,7 @@ Once this repository is on GitHub, Cloudflare can build and publish it by itself
 
 Keep the repository private: `data/words.json` holds every answer. Passwords are never stored in the repository; `.gitignore` keeps local test passwords out.
 
-### If this repository is connected to Vercel
-
-Vercel can show only the demo (`demo/index.html`, made-up sample data). `vercel.json` tells Vercel to serve that folder, which is why a Vercel deployment opens the demo. The real game cannot run on Vercel as it is written: the ARN check against AMFI, the database, the history and the admin portal all live in the Cloudflare program (`src/worker.js` with the D1 database). Publish the real game on Cloudflare using the steps above.
-
-### Optional settings (Settings > Variables and Secrets, type "Text")
+### Optional settings (Vercel: Environment Variables. Cloudflare: Settings > Variables and Secrets, type "Text")
 
 | Name | Default | Meaning |
 |---|---|---|
@@ -88,11 +110,13 @@ Vercel can show only the demo (`demo/index.html`, made-up sample data). `vercel.
 
 1. Edit `data/words.json`. Both games use this one list. Each line is `["WORD", "Clue"]`. Words: capital letters A-Z only, no spaces, 3 to 13 letters (the word search uses words of up to 12 letters). Keep a mix of short and long words; at least about 60 words are needed for good variety.
 2. On a computer with Node.js: `npm install`, then `npm run build`.
-3. Paste the new `dist/worker.js` into the Worker (step 3 above) and deploy.
+3. On Vercel: commit the change to GitHub and it goes live by itself. On Cloudflare: paste the new `dist/worker.js` into the Worker and deploy.
 
 The number of letters, e.g. "(7)", is added to each clue automatically.
 
 ## Capacity and cost
+
+On Vercel, the limits are those of your Vercel plan and of the Turso database plan; check both before a large event. The Vercel route has been tested on a development machine with 150 simultaneous games, not on Vercel itself at 5,000 players.
 
 Cloudflare free plan limits (as published by Cloudflare, December 2026): 100,000 requests per day, 10 ms of processing per request, and for D1 5 million rows read and 100,000 rows written per day. One complete game (either type) uses about 4 requests and roughly 10 database row-writes, so the free plan covers about 10,000 games a day in total. For an event with 5,000 distributors who may each play several times, switch to the Workers Paid plan (US$5 per month) for that month; it removes the daily caps.
 
@@ -101,7 +125,7 @@ Cloudflare free plan limits (as published by Cloudflare, December 2026): 100,000
 - **Word Search on a phone:** the grid does not scroll the page while a finger is on it (so that dragging selects letters). Players scroll by touching the clue area.
 - **Word Search ticks:** a found word is ticked on the phone instantly using a fingerprint of its position, and verified by the server at submission. This keeps the game fast for thousands of players; a technically skilled person could work the positions out from those fingerprints, so treat Word Search scores like any open-book quiz.
 
-- **AMFI from Cloudflare.** The ARN lookup was tested from the development machine. After deployment, try 3 or 4 real ARNs once to confirm AMFI also answers requests coming from Cloudflare. Every ARN already fetched is remembered for 30 days, so those distributors can still log in if AMFI is slow. A new ARN cannot log in while AMFI is unreachable unless you switch on `ALLOW_MANUAL`.
+- **AMFI from the live host.** The ARN lookup was tested from the development machine. After deployment, try 3 or 4 real ARNs once to confirm AMFI also answers requests coming from Vercel or Cloudflare. Every ARN already fetched is remembered for 30 days, so those distributors can still log in if AMFI is slow. A new ARN cannot log in while AMFI is unreachable unless you switch on `ALLOW_MANUAL`.
 - **Trial run.** Do a small trial with 20 to 30 people before the main event.
 - **Identity.** Login needs the ARN and the email ID exactly as in AMFI data. AMFI's public ARN search also shows that email ID, so this stops casual misuse but not a determined person. If rewards are valuable, verify the winner (for example ARN card or the registered mobile) before handing over the reward.
 - **ARNs without an email ID in AMFI data** cannot log in; they see a message asking them to contact the organiser.
@@ -116,7 +140,3 @@ Cloudflare free plan limits (as published by Cloudflare, December 2026): 100,000
 - All attempts are saved. A game that was opened but never submitted shows as "Not submitted".
 - If the page is refreshed or the phone locks mid-game, the same crossword reopens with the answers typed so far.
 - A login stays valid for 24 hours on that phone; after that the distributor logs in again.
-
-## Demo
-
-`demo/index.html` is a single page that shows both portals with made-up data (25 sample distributors). It needs no server and can be put on any HTML-only website.

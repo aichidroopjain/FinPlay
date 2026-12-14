@@ -1,6 +1,6 @@
 // FinPlay: financial games for Mutual Fund Distributors - organised by The Excelist
 // Two games: the Financial Crossword and the Financial Word Search.
-// Server: Cloudflare Worker + D1 database.
+// Server: runs on Vercel (api/index.js, Turso database) or as a Cloudflare Worker (D1 database).
 //   /            player portal          /admin        admin portal
 //   /api/...     player API             /api/admin/.. admin API (password protected)
 import { generate, encode, decode, finish, letterGrid } from './crossword.js';
@@ -34,7 +34,7 @@ export default {
       if (request.method === 'GET' && path === '/') return html(PLAYER_HTML);
       if (request.method === 'GET' && path === '/admin') return html(ADMIN_HTML);
       if (!path.startsWith('/api/')) return new Response('Not found', { status: 404 });
-      if (!env.DB) return fail('SETUP', 'Database is not connected. Add the D1 binding named DB.', 500);
+      if (!env.DB) return fail('SETUP', 'The database is not connected yet. Please follow the setup guide (README).', 500);
 
       if (path.startsWith('/api/admin/')) return await adminApi(request, env, url, path.slice(11));
       if (request.method !== 'POST') return fail('METHOD', 'Use POST.', 405);

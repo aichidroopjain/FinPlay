@@ -1,4 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "outputDirectory": "demo"
+  "outputDirectory": "public",
+  "regions": ["bom1"],
+  "rewrites": [{ "source": "/(.*)", "destination": "/api" }]
 }

@@ -8,6 +8,9 @@ node_modules/
 
 # made again by "npm run build"
 build/
-src/generated.js
+
+# local test database
+local.db*
+.vercel
 
 .DS_Store

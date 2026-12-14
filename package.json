@@ -9,10 +9,17 @@
     "dev": "node build.mjs && wrangler dev",
     "db:local": "wrangler d1 execute finplay --local --file=schema.sql",
     "db:remote": "wrangler d1 execute finplay --remote --file=schema.sql",
-    "deploy": "node build.mjs && wrangler deploy"
+    "deploy": "node build.mjs && wrangler deploy",
+    "local": "node build.mjs && node tools/local-server.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.25.0",
     "wrangler": "^4.0.0"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.15.0"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }
