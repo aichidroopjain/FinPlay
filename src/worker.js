@@ -34,7 +34,7 @@ export default {
       if (request.method === 'GET' && path === '/') return html(PLAYER_HTML);
       if (request.method === 'GET' && path === '/admin') return html(ADMIN_HTML);
       if (!path.startsWith('/api/')) return new Response('Not found', { status: 404 });
-      if (!env.DB) return fail('SETUP', 'The database is not connected yet. Please follow the setup guide (README).', 500);
+      if (!env.DB) return fail('SETUP', 'FinPlay setup is not finished: its own database (where players, games and scores are saved) has not been added yet. This is not an AMFI problem. Organiser: see README, Option A, step 1.', 500);
 
       if (path.startsWith('/api/admin/')) return await adminApi(request, env, url, path.slice(11));
       if (request.method !== 'POST') return fail('METHOD', 'Use POST.', 405);
