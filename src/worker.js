@@ -119,27 +119,47 @@ function publicProfile(env, row) {
   };
 }
 
-// Asks AMFI for one ARN. Returns the record, null (ARN not found) or throws (AMFI not reachable).
-async function amfiLookup(digits) {
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 8000);
-  try {
-    // AMFI stores short numbers with leading zeros (e.g. 0123) and returns the exact match first.
-    const res = await fetch(AMFI_URL + encodeURIComponent(digits.padStart(4, '0')) + AMFI_PAGE, {
-      signal: ctl.signal,
-      headers: { accept: 'application/json', 'user-agent': 'Mozilla/5.0 (FinPlay; The Excelist)' },
-    });
-    if (!res.ok) throw new Error('AMFI HTTP ' + res.status);
-    const data = await res.json();
-    if (!data || !Array.isArray(data.data)) throw new Error('AMFI unexpected reply');
-    return data.data.find(r => cleanArn(r.ARN) === digits) || null;
-  } finally {
-    clearTimeout(timer);
+// One search on AMFI's link. Returns the list of matches, or throws if AMFI does not answer properly.
+// AMFI refuses requests for a while when too many arrive together (HTTP 429): one more try after a pause.
+async function amfiSearch(text) {
+  for (let attempt = 0; ; attempt++) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 6000);
+    try {
+      const res = await fetch(AMFI_URL + encodeURIComponent(text) + AMFI_PAGE, {
+        signal: ctl.signal,
+        headers: { accept: 'application/json', 'user-agent': 'Mozilla/5.0 (FinPlay; The Excelist)' },
+      });
+      if (res.status === 429 && attempt === 0) { await new Promise(r => setTimeout(r, 1500)); continue; }
+      if (!res.ok) throw new Error('AMFI HTTP ' + res.status);
+      const data = await res.json();
+      if (!data || !Array.isArray(data.data)) throw new Error('AMFI unexpected reply');
+      return data.data;
+    } finally {
+      clearTimeout(timer);
+    }
   }
 }
 
-// Finds the distributor in our database, refreshing from AMFI when needed.
-// Returns {row} or {code:'NOT_FOUND'|'AMFI_DOWN'}.
+// Asks AMFI for one ARN, from ARN-1 upwards. Returns the record, null (ARN not found) or throws (AMFI not reachable).
+// AMFI writes small ARN numbers in two ways: as they are ("10", "99", "100") or filled to four digits
+// with zeros ("0005", "0123", "0500"), so both spellings are searched. A search for one single digit is
+// refused by AMFI, so ARN-1 to ARN-9 are searched in the four-digit spelling only. The exact match comes first.
+async function amfiLookup(digits) {
+  const spellings = digits.length >= 4 ? [digits] : digits.length >= 2 ? [digits, digits.padStart(4, '0')] : [digits.padStart(4, '0')];
+  let answered = false, problem = null;
+  for (const text of spellings) {
+    try {
+      const list = await amfiSearch(text);
+      answered = true;
+      const hit = list.find(r => cleanArn(r.ARN) === digits);
+      if (hit) return hit;
+    } catch (err) { problem = err; }
+  }
+  if (!answered) throw problem;
+  return null;
+}
+
 // The fields FinPlay keeps from an AMFI record.
 function amfiRow(digits, rec) {
   return {

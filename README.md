@@ -126,6 +126,10 @@ Cloudflare free plan limits (as published by Cloudflare, December 2026): 100,000
 
 ## Before the event: please check
 
+- **AMFI limits how fast it can be searched.** During testing AMFI started refusing searches ("429 Too Many Requests") after roughly 40 searches in 20 seconds from one address. FinPlay waits and tries once more, and with the database added every ARN is searched only once and then remembered. At a large event, many first-time logins in the same minute can still be refused for a short while; the player sees "AMFI records could not be reached right now" and can try again. Ask participants to log in once before the event day if possible.
+- **Small ARN numbers.** Any ARN from ARN-1 upwards can be typed. AMFI writes small numbers in two ways ("10" and "0005"), and FinPlay searches both. An ARN that is not in AMFI's current list (for example ARN-1 at the time of testing) is reported as not found.
+- **ARNs with no email ID in AMFI** (for example ARN-123 at the time of testing) cannot be verified and cannot log in.
+
 - **Word Search on a phone:** the grid does not scroll the page while a finger is on it (so that dragging selects letters). Players scroll by touching the clue area.
 - **Word Search ticks:** a found word is ticked on the phone instantly using a fingerprint of its position, and verified by the server at submission. This keeps the game fast for thousands of players; a technically skilled person could work the positions out from those fingerprints, so treat Word Search scores like any open-book quiz.
 

@@ -155,7 +155,8 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:18px 14px 26p
     <p class="muted">Two games on mutual fund distribution: the Financial Crossword with 10 Across and 10 Down clues, and the Financial Word Search with 15 hidden words. You get a brand-new puzzle every time you play.</p>
     <form id="f-login" autocomplete="off" novalidate>
       <label for="arn">Enter your ARN number</label>
-      <div class="arnbox"><span>ARN-</span><input id="arn" inputmode="numeric" pattern="[0-9]*" maxlength="9" placeholder="e.g. 123456" required></div>
+      <div class="arnbox"><span>ARN-</span><input id="arn" inputmode="numeric" pattern="[0-9]*" maxlength="9" placeholder="e.g. 123456" aria-describedby="arn-help" required></div>
+      <p class="small muted" id="arn-help" style="margin:6px 0 0">Type only the number, for example 5 for ARN-5 or 123456 for ARN-123456.</p>
       <label for="em">Email ID registered with your ARN</label>
       <input class="field" id="em" type="email" inputmode="email" maxlength="120" autocomplete="email" placeholder="As per AMFI records" required>
       <p class="small muted" style="margin:8px 0 0">Your ARN and email ID are checked against AMFI records.</p>
