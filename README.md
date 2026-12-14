@@ -139,15 +139,12 @@ Cloudflare free plan limits (as published by Cloudflare, December 2026): 100,000
 - **ARNs without an email ID in AMFI data** cannot log in; they see a message asking them to contact the organiser.
 - **Right answers are shown after each game** and the same 100 words are reused, so scores will rise with repeated play. Time taken is the tie-breaker; consider rewarding on the first few games or on a fixed day's leaderboard.
 
-## Starting afresh
-
-After testing, or before a new event, the admin can clear everything: open the admin portal, scroll to "Start afresh" at the bottom and press "Delete all data". It asks for the word DELETE and the admin password, then removes every distributor record, every game, the history and the leaderboards. It cannot be undone, so download the lists first if a copy is needed. Distributors simply log in again with ARN and email ID afterwards.
-
 ## How scoring works
 
 - Crossword score = number of fully correct words out of 20. Squares correct is also recorded.
 - Word Search score = number of hidden words found out of 15. The server checks every found word again at submission.
 - Time = from the moment the crossword opens to the moment of submission, measured on the server.
+- The admin leaderboard opens on "All games" and "All time": an overall leaderboard that adds each ARN's best crossword (of 20) and best word search (of 15) into a total out of 35, ranked on that total and then on the combined time. Choosing one game in the Game filter shows that game's own leaderboard.
 - Each game has its own leaderboard = each ARN's best game in that game: more correct words first; if equal, less time; if still equal, whoever achieved it earlier.
 - All attempts are saved. A game that was opened but never submitted shows as "Not submitted".
 - If the page is refreshed or the phone locks mid-game, the same crossword reopens with the answers typed so far.

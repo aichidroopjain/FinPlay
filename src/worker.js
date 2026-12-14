@@ -153,16 +153,16 @@ async function amfiSearch(text) {
 // refused by AMFI, so ARN-1 to ARN-9 are searched in the four-digit spelling only. The exact match comes first.
 async function amfiLookup(digits) {
   const spellings = digits.length >= 4 ? [digits] : digits.length >= 2 ? [digits, digits.padStart(4, '0')] : [digits.padStart(4, '0')];
-  let answered = false, problem = null;
+  let problem = null;
   for (const text of spellings) {
     try {
       const list = await amfiSearch(text);
-      answered = true;
       const hit = list.find(r => cleanArn(r.ARN) === digits);
       if (hit) return hit;
     } catch (err) { problem = err; }
   }
-  if (!answered) throw problem;
+  // "not found" is said only when AMFI answered every spelling; if any search failed, AMFI may simply be busy
+  if (problem) throw problem;
   return null;
 }
 
@@ -580,9 +580,42 @@ async function adminApi(request, env, url, action) {
     return json({ ok: true, today: todayIst(), all: all.results[0], total: split(total.results), day: split(today.results), players: players.results[0].players });
   }
 
+  if (action === 'leaderboard' && !game) {
+    // Overall leaderboard (both games): each ARN's best crossword plus best word search.
+    // Ranked on the combined score (out of 35), then on the combined time of those two games.
+    const best = day
+      ? `SELECT arn,
+           MAX(CASE WHEN game = 'crossword' THEN correct_words END) AS cw, MAX(CASE WHEN game = 'crossword' THEN time_sec END) AS cw_time,
+           MAX(CASE WHEN game = 'wordsearch' THEN correct_words END) AS ws, MAX(CASE WHEN game = 'wordsearch' THEN time_sec END) AS ws_time,
+           SUM(correct_words) AS correct, SUM(time_sec) AS time_sec, MAX(submitted_at) AS at, SUM(plays) AS plays
+         FROM (SELECT arn, game, correct_words, time_sec, submitted_at,
+                 ROW_NUMBER() OVER (PARTITION BY arn, game ORDER BY correct_words DESC, time_sec ASC) AS rn,
+                 COUNT(*) OVER (PARTITION BY arn, game) AS plays
+               FROM attempts WHERE status = 'submitted' AND started_at >= ?1 AND started_at < ?2)
+         WHERE rn = 1 GROUP BY arn`
+      : `SELECT arn,
+           CASE WHEN plays > 0 THEN best_correct END AS cw, CASE WHEN plays > 0 THEN best_time END AS cw_time,
+           CASE WHEN ws_plays > 0 THEN ws_best END AS ws, CASE WHEN ws_plays > 0 THEN ws_time END AS ws_time,
+           (CASE WHEN plays > 0 THEN best_correct ELSE 0 END) + (CASE WHEN ws_plays > 0 THEN ws_best ELSE 0 END) AS correct,
+           (CASE WHEN plays > 0 THEN COALESCE(best_time, 0) ELSE 0 END) + (CASE WHEN ws_plays > 0 THEN COALESCE(ws_time, 0) ELSE 0 END) AS time_sec,
+           MAX(COALESCE(best_at, ''), COALESCE(ws_at, '')) AS at, plays + ws_plays AS plays
+         FROM distributors WHERE (plays > 0 OR ws_plays > 0) AND ?1 = ?1 AND ?2 = ?2`;
+    const sql = `SELECT * FROM (
+        SELECT b.arn, b.cw, b.cw_time, b.ws, b.ws_time, b.correct, b.time_sec, b.at, b.plays,
+          d.name, d.city, d.mobile, d.email, d.source, d.rewarded, d.reward_note,
+          ROW_NUMBER() OVER (ORDER BY b.correct DESC, b.time_sec ASC, b.at ASC) AS rank
+        FROM (${best}) b JOIN distributors d ON d.arn = b.arn)
+      WHERE (?3 = '' OR name LIKE ?4 OR arn LIKE ?4 OR city LIKE ?4) ORDER BY rank LIMIT ?5 OFFSET ?6`;
+    const b = day || ['', ''];
+    const rows = (await DB.prepare(sql).bind(b[0], b[1], q, like, size, off).all()).results;
+    if (csv) return csvOut('overall-leaderboard' + (day ? '-' + date : ''), ['Rank', 'ARN', 'Name', 'City', 'Mobile', 'Email', 'Crossword best (of 20)', 'Crossword time (sec)', 'Word Search best (of 15)', 'Word Search time (sec)', 'Total (of 35)', 'Total time (sec)', 'Games played', 'Last best at (IST)', 'ARN source', 'Rewarded', 'Reward note'],
+      rows.map(r => [r.rank, 'ARN-' + r.arn, r.name, r.city, r.mobile, r.email, r.cw, r.cw_time, r.ws, r.ws_time, r.correct, r.time_sec, r.plays, ist(r.at), r.source, r.rewarded ? 'Yes' : 'No', r.reward_note]));
+    return json({ ok: true, rows, page, size, game: '', total: 35 });
+  }
+
   if (action === 'leaderboard') {
-    // one leaderboard per game. Best attempt per ARN: most correct words first, then the fastest time
-    const lbGame = game || 'crossword';
+    // one game only. Best attempt per ARN: most correct words first, then the fastest time
+    const lbGame = game;
     const total = lbGame === 'wordsearch' ? 15 : 20;
     const k = lbGame === 'wordsearch' ? { plays: 'ws_plays', best: 'ws_best', time: 'ws_time', at: 'ws_at' } : { plays: 'plays', best: 'best_correct', time: 'best_time', at: 'best_at' };
     const best = day
@@ -650,21 +683,6 @@ async function adminApi(request, env, url, action) {
     await DB.prepare('UPDATE distributors SET rewarded = ?, reward_note = ? WHERE arn = ?')
       .bind(body.rewarded ? 1 : 0, String(body.note || '').slice(0, 200), digits).run();
     return json({ ok: true });
-  }
-
-  // Start afresh: removes every distributor record and every game. Asks for the word DELETE and the
-  // admin password again, so that it cannot happen by a slip or from a browser left logged in.
-  if (action === 'reset' && request.method === 'POST') {
-    const body = await request.json().catch(() => ({}));
-    if (String(body.confirm || '').trim() !== 'DELETE') return fail('CONFIRM', 'Type the word DELETE in capital letters to confirm.');
-    const pwOk = (await hmac(env, 'pw.' + String(body.password || ''))) === (await hmac(env, 'pw.' + env.ADMIN_PASSWORD));
-    if (!pwOk) { await new Promise(r => setTimeout(r, 600)); return fail('PASSWORD', 'Wrong admin password. Nothing was deleted.', 403); }
-    const [games, people] = await DB.batch([
-      DB.prepare('SELECT COUNT(*) AS n FROM attempts'), DB.prepare('SELECT COUNT(*) AS n FROM distributors'),
-    ]);
-    await DB.batch([DB.prepare('DELETE FROM attempts'), DB.prepare('DELETE FROM distributors')]);
-    try { await DB.prepare("DELETE FROM sqlite_sequence WHERE name = 'attempts'").run(); } catch (e) { /* game numbers simply continue */ }
-    return json({ ok: true, games: games.results[0].n, distributors: people.results[0].n });
   }
   return fail('NOT_FOUND', 'Unknown admin request.', 404);
 }
