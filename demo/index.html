@@ -1,0 +1,1946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Financial Crossword - Demo</title>
+<meta name="claude:search" content="Clickable demo of two games for mutual fund distributors by The Excelist: a financial crossword and a 12 by 12 word search with 15 clues. Switch between the player portal, where you log in with a sample ARN and its registered email ID, see your past games, play either game and see the right answers, and the admin portal with leaderboards, all games and onboarded distributors. Blue and white, mobile friendly, uses made-up sample data only.">
+<style>
+/* Demo shell: a slim bar on top, then the real player page or the real admin page below it. */
+body{margin:0;background:#F2F6FC;color:#0B1F3A;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.demobar{background:#0B1F3A;color:#fff;padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:13px}
+.demobar .tag{background:#FFD452;color:#0B1F3A;font-weight:800;letter-spacing:.1em;border-radius:6px;padding:2px 8px;font-size:12px}
+.demobar .note{flex:1 1 220px;opacity:.9;line-height:1.3}
+.seg{display:flex;border:1.5px solid #51ADE5;border-radius:9px;overflow:hidden}
+.seg button{border:0;background:transparent;color:#fff;font:inherit;font-weight:700;padding:7px 14px;cursor:pointer}
+.seg button.on{background:#51ADE5;color:#0B1F3A}
+.seg button:focus-visible{outline:3px solid #FFD452;outline-offset:-3px}
+</style>
+<div class="demobar">
+  <span class="tag">DEMO</span>
+  <span class="note">Sample data only: 25 made-up distributors. Nothing is saved and AMFI is not contacted.</span>
+  <div class="seg" role="tablist" aria-label="Choose portal">
+    <button id="v-player" class="on" role="tab">Player portal</button>
+    <button id="v-admin" role="tab">Admin portal</button>
+  </div>
+</div>
+<style>#P{
+  --navy:#004AAD; --navy-d:#00337A; --sky:#51ADE5; --ink:#0B1F3A; --muted:#5B6B82;
+  --bg:#F2F6FC; --card:#fff; --line:#D3DEEE; --hl:#D9E9FB; --cur:#FFD452;
+  --ok:#157F47; --ok-bg:#DDF3E6; --bad:#BF2F25; --bad-bg:#FBE3E0;
+}
+#P *{box-sizing:border-box}
+#P{display:block;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+#P button,#P input,#P textarea{font:inherit;color:inherit}
+#P button{cursor:pointer}
+#P [hidden]{display:none!important}
+#P .wrap{max-width:980px;margin:0 auto;padding:0 14px}
+#P .top{background:#fff;border-bottom:3px solid var(--navy)}
+#P .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px}
+#P .logo{height:38px;width:auto;display:block}
+#P .who{font-size:13px;text-align:right;line-height:1.25;color:var(--muted);min-width:0}
+#P .who b{display:block;color:var(--ink);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+#P.playing .logo{height:28px}
+#P.playing .top .wrap{min-height:44px}
+#P .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 18px;margin:18px auto;max-width:460px;box-shadow:0 6px 22px rgba(0,50,120,.07)}
+#P .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--navy);font-weight:700;margin:0 0 4px}
+#P h1{font-size:28px;line-height:1.15;margin:0 0 8px;letter-spacing:-.01em;text-wrap:balance}
+#P h2{font-size:20px;margin:0 0 10px}
+#P p{margin:0 0 12px}
+#P .muted{color:var(--muted)}
+#P .small{font-size:13px}
+#P label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+#P .arnbox{display:flex;border:2px solid var(--navy);border-radius:10px;overflow:hidden;background:#fff}
+#P .arnbox span{background:var(--navy);color:#fff;font-weight:700;padding:0 14px;display:flex;align-items:center;letter-spacing:.04em}
+#P .arnbox input{flex:1;min-width:0;border:0;outline:0;padding:13px 12px;font-size:20px;font-weight:600;letter-spacing:.06em}
+#P .field{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:12px;outline:0;background:#fff}
+#P .field:focus{border-color:var(--navy)}
+#P .btn{display:block;width:100%;border:0;border-radius:10px;background:var(--navy);color:#fff;font-weight:700;padding:14px 16px;margin-top:16px;font-size:16px}
+#P .btn:hover{background:var(--navy-d)}
+#P .btn:disabled{opacity:.55;cursor:default}
+#P .btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--navy);margin-top:10px}
+#P .btn.small{display:inline-block;width:auto;padding:8px 14px;margin:0;font-size:14px}
+#P :focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+#P .msg{margin-top:12px;padding:10px 12px;border-radius:10px;font-size:14px;background:var(--bad-bg);color:var(--bad)}
+#P .msg.info{background:var(--hl);color:var(--navy-d)}
+#P .facts{list-style:none;margin:6px 0 0;padding:0;border-top:1px solid var(--line)}
+#P .facts li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+#P .facts span{color:var(--muted);flex:none}
+#P .facts b{text-align:right;word-break:break-word;font-weight:600}
+#P .rules{margin:14px 0 0;padding-left:18px;font-size:14px;color:var(--muted)}
+#P .rules li{margin:3px 0}
+#P .h3{margin:18px 0 6px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--navy)}
+#P .hist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);max-height:264px;overflow:auto}
+#P .hist li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+#P .hist .when{flex:1;min-width:0;color:var(--muted);font-variant-numeric:tabular-nums;font-size:13px;line-height:1.3}
+#P .hist .when em{display:block;font-style:normal;font-weight:700;color:var(--ink);font-size:14px}
+#P .hist b{font-variant-numeric:tabular-nums;white-space:nowrap}
+#P .hist .t{color:var(--muted);font-variant-numeric:tabular-nums;width:44px;text-align:right}
+#P .hist button{border:1.5px solid var(--navy);background:#fff;color:var(--navy);border-radius:8px;padding:5px 10px;font-weight:700;font-size:13px;white-space:nowrap}
+#P .hist .ns{color:var(--muted);font-size:13px;white-space:nowrap}
+#P .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--bad-bg);color:var(--bad);margin-left:6px;vertical-align:middle}
+#P .bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;display:flex;align-items:center;gap:10px}
+#P .stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:13px;color:var(--muted);line-height:1.2}
+#P .stat b{display:block;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+#P .bar .btn{margin:0 0 0 auto;width:auto;padding:10px 18px}
+#P .play{display:grid;gap:16px;grid-template-columns:1fr}
+#P .gridbox{display:flex;justify-content:center}
+#P .grid{position:relative;display:grid;gap:0;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#P .cell{position:relative;background:#fff;border:1.5px solid var(--ink);margin:-.75px;display:flex;align-items:center;justify-content:center;font-weight:700;text-transform:uppercase;cursor:pointer;line-height:1;padding:0;border-radius:0}
+#P .cell i{position:absolute;top:1px;left:2px;font-style:normal;font-weight:600;font-size:.36em;color:var(--muted);line-height:1}
+#P .cell.hl{background:var(--hl)}
+#P .cell.cur{background:var(--cur);z-index:1}
+#P .cell.right{background:var(--ok-bg);color:var(--ok)}
+#P .cell.wrong{background:var(--bad-bg);color:var(--bad)}
+#P .grid.ws{touch-action:none;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden;background:#fff}
+#P .grid.ws .cell{border:0;margin:0;cursor:pointer;box-shadow:inset 0 0 0 .5px #D6E0EF}
+#P .cell.found{background:#CFE6FB;color:var(--navy-d)}
+#P .cell.sel{background:var(--cur)}
+#P .cell.badsel{background:var(--bad-bg);color:var(--bad)}
+#P .wshelp{margin:0 0 10px;font-size:13.5px;color:var(--muted)}
+#P .clues{display:grid;grid-template-columns:1fr;gap:6px 22px}
+#P .clues.one li{cursor:default}
+#P .clues h3{margin:8px 0 4px;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--navy)}
+#P .clues ol{list-style:none;margin:0;padding:0}
+#P .clues li{display:flex;gap:8px;padding:7px 8px;border-radius:8px;font-size:14.5px;cursor:pointer;line-height:1.35}
+#P .clues li b{flex:none;width:22px;text-align:right;color:var(--navy)}
+#P .clues li.on{background:var(--hl)}
+#P .clues li.filled .t{color:var(--muted)}
+#P .clues li.filled b::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--sky);margin-left:3px;vertical-align:middle}
+#P .clues li .mark{flex:none;font-weight:700;margin-left:auto;padding-left:6px}
+#P .clues li.ok .mark{color:var(--ok)}
+#P .clues li.no .mark{color:var(--bad)}
+#P .clues li .ans{display:block;font-weight:700;letter-spacing:.08em;font-size:13px;margin-top:2px;color:var(--ok)}
+#P .clues li .typed{display:block;font-size:12.5px;color:var(--bad);letter-spacing:.06em}
+#P .dock{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fff;border-top:2px solid var(--navy);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px rgba(0,40,100,.12)}
+#P .cluebar{display:flex;align-items:stretch;gap:6px;max-width:640px;margin:0 auto}
+#P .cluebar button{flex:none;width:40px;border:0;border-radius:8px;background:var(--hl);color:var(--navy);font-size:22px;font-weight:700;line-height:1}
+#P .cluebar div{flex:1;min-width:0;font-size:14px;line-height:1.3;display:flex;align-items:center;min-height:44px;padding:2px 4px}
+#P .cluebar div b{color:var(--navy);margin-right:6px;flex:none}
+#P .kb{max-width:640px;margin:6px auto 0;display:grid;gap:5px}
+#P .kb .row{display:flex;gap:4px;justify-content:center}
+#P .kb button{flex:1 1 0;max-width:58px;height:42px;border:0;border-radius:7px;background:#E7EEF8;font-weight:700;font-size:17px;padding:0;color:var(--ink);touch-action:manipulation}
+#P .kb button:active{background:var(--sky);color:#fff}
+#P .kb button.wide{flex:1.6 1 0;max-width:90px;background:var(--navy);color:#fff;font-size:14px}
+@media (hover:hover) and (pointer:fine){#P .kb{display:none}
+ }
+@media (min-width:860px){#P .play{grid-template-columns:auto 1fr;align-items:start}
+#P .clues{grid-template-columns:1fr 1fr}
+#P .clues.one{grid-template-columns:1fr}
+
+}
+#P .score{display:flex;align-items:baseline;gap:8px;justify-content:center;margin:6px 0 2px}
+#P .score b{font-size:64px;line-height:1;color:var(--navy);letter-spacing:-.02em}
+#P .score span{font-size:22px;color:var(--muted);font-weight:600}
+#P .center{text-align:center}
+#P .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}
+#P .trio .stat{text-align:center}
+#P .modal{position:fixed;inset:0;z-index:30;background:rgba(8,25,55,.55);display:flex;align-items:center;justify-content:center;padding:18px}
+#P .modal .card{margin:0;width:100%;max-width:380px}
+#P #share{align-items:flex-start;overflow:auto}
+#P #share .card{margin:auto;max-width:420px}
+#P .btn.share{background:var(--sky);color:var(--ink);margin-top:10px}
+#P .btn.share:hover{background:#3C9BD6}
+#P .shimg{display:block;width:100%;max-width:300px;height:auto;margin:4px auto 12px;border-radius:12px;border:1px solid var(--line)}
+#P .shtext{width:100%;resize:vertical;font-size:14px;line-height:1.4;min-height:104px}
+#P .shgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+#P .shgrid a,#P .shgrid button{display:flex;align-items:center;justify-content:center;min-height:44px;border:0;border-radius:10px;color:#fff;font-weight:700;font-size:14px;text-decoration:none;padding:0 6px;text-align:center}
+#P .sh-wa{background:#128C4B}
+#P .sh-fb{background:#1877F2}
+#P .sh-ig{background:linear-gradient(45deg,#C13584,#E1306C 55%,#F77737)}
+#P .sh-x{background:#111}
+#P .sh-tg{background:#1D8DC4}
+#P .sh-li{background:#0A66C2}
+#P .spin{display:inline-block;width:16px;height:16px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#P .spin{animation:none}
+}
+#P footer{text-align:center;font-size:12px;color:var(--muted);padding:18px 14px 26px}
+#P .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#P .chips button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 10px;font-size:13px;font-variant-numeric:tabular-nums;color:var(--navy)}
+#P .chips button:hover{background:var(--hl)}
+#P .demotip{margin:0 0 10px;font-size:13px;color:var(--muted)}
+#P .demotip button{border:1px dashed var(--navy);background:#fff;color:var(--navy);border-radius:8px;padding:5px 10px;font-weight:700;font-size:13px}
+
+</style>
+<div id="P">
+<header class="top"><div class="wrap">
+  <img class="logo" src="data:image/png;base64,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" alt="The Excelist - Educate, Elevate, Excel">
+  <div class="who" id="who" hidden></div>
+</div></header>
+
+<main class="wrap">
+
+  <!-- 1. ARN login -->
+  <section class="card" id="s-login">
+    <p class="kicker">For Mutual Fund Distributors</p>
+    <h1>Financial Crossword and Word Search</h1>
+    <p class="muted">Two games on mutual fund distribution: a crossword with 10 Across and 10 Down clues, and a word search with 15 hidden words. You get a brand-new puzzle every time you play.</p>
+    <form id="f-login" autocomplete="off" novalidate>
+      <label for="arn">Enter your ARN number</label>
+      <div class="arnbox"><span>ARN-</span><input id="arn" inputmode="numeric" pattern="[0-9]*" maxlength="9" placeholder="e.g. 123456" required></div>
+      <label for="em">Email ID registered with your ARN</label>
+      <input class="field" id="em" type="email" inputmode="email" maxlength="120" autocomplete="email" placeholder="As per AMFI records" required>
+      <p class="small muted" style="margin:8px 0 0">Your ARN and email ID are checked against AMFI records.</p>
+      <button class="btn" id="b-login" type="submit">Continue</button>
+    </form>
+    <div class="msg" id="m-login" hidden role="alert"></div>
+    <p class="small muted" style="margin:16px 0 0">Demo: tap any sample ARN to fill it with its registered email ID (all made up), then press Continue. 900001 has the longest game history. On the live portal both are checked against AMFI data.</p><div class="chips" id="demo-chips"></div>
+
+    <form id="f-manual" hidden novalidate>
+      <p class="small muted" style="margin-top:14px">AMFI records are not reachable right now. Please enter your details to continue. They will be verified by the organiser.</p>
+      <label for="mn">Name as per ARN</label><input class="field" id="mn" maxlength="120" autocomplete="name">
+      <label for="mm">Mobile number</label><input class="field" id="mm" inputmode="numeric" maxlength="10" autocomplete="tel-national">
+      <button class="btn" id="b-manual" type="submit">Continue</button>
+    </form>
+  </section>
+
+  <!-- 2. Dashboard: details, past games, start -->
+  <section class="card" id="s-confirm" hidden>
+    <h2 id="c-name"></h2>
+    <ul class="facts">
+      <li><span>ARN</span><b id="c-arn"></b></li>
+      <li><span>Mobile</span><b id="c-mobile"></b></li>
+      <li><span>Email</span><b id="c-email"></b></li>
+      <li><span>City</span><b id="c-city"></b></li>
+      <li><span>ARN valid till</span><b id="c-valid"></b></li>
+      <li id="c-bestrow" hidden><span>Crossword best</span><b id="c-best"></b></li>
+      <li id="c-wsrow" hidden><span>Word Search best</span><b id="c-wsbest"></b></li>
+    </ul>
+    <ul class="rules">
+      <li>Crossword: tap a square and type. Tap the same square again to switch between Across and Down.</li>
+      <li>Word Search: read the clue, then drag over the word in the grid. Words run across or down.</li>
+      <li>The timer starts as soon as the puzzle opens. You are ranked on correct words first, then on time taken.</li>
+      <li>After you submit, the right answers are shown. Every game is saved under "Your games".</li>
+    </ul>
+    <button class="btn" id="b-start">Play Financial Crossword</button>
+    <button class="btn" id="b-startws" style="margin-top:10px">Play Word Search</button>
+    <div class="msg" id="m-confirm" hidden role="alert"></div>
+    <div id="hist-box" hidden>
+      <h3 class="h3">Your games</h3>
+      <ul class="hist" id="hist"></ul>
+    </div>
+    <button class="btn ghost" id="b-notme" style="margin-top:16px">Log out</button>
+  </section>
+
+  <!-- 3. Game -->
+  <section id="s-game" hidden>
+    <div class="bar">
+      <div class="stat">Time<b id="g-time">00:00</b></div>
+      <div class="stat">Filled<b id="g-filled">0/0</b></div>
+      <button class="btn" id="b-submit">Submit</button>
+    </div>
+    <p class="demotip">Demo: <button type="button" id="b-demofill">Auto-fill answers</button> (leaves 2 words for you)</p>
+    <div class="play">
+      <div class="gridbox"><div class="grid" id="grid" aria-label="Crossword grid"></div></div>
+      <div class="clues">
+        <div><h3>Across</h3><ol id="cl-A"></ol></div>
+        <div><h3>Down</h3><ol id="cl-D"></ol></div>
+      </div>
+    </div>
+    <div class="dock" id="dock">
+      <div class="cluebar">
+        <button id="b-prev" aria-label="Previous clue">&#8249;</button>
+        <div id="cluebar" aria-live="polite"></div>
+        <button id="b-next" aria-label="Next clue">&#8250;</button>
+      </div>
+      <div class="kb" id="kb" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- 3b. Word search -->
+  <section id="s-ws" hidden>
+    <div class="bar">
+      <div class="stat">Time<b id="w-time">00:00</b></div>
+      <div class="stat">Found<b id="w-found">0/15</b></div>
+      <button class="btn" id="b-wsubmit">Submit</button>
+    </div>
+    <p class="demotip">Demo: <button type="button" id="b-demofind">Auto-find words</button> (leaves 2 words for you)</p>
+    <p class="wshelp">Read a clue, find its word in the grid and drag over it (or tap its first and last letter). Words run across or down.</p>
+    <div class="play">
+      <div class="gridbox"><div class="grid ws" id="wgrid" aria-label="Word search grid"></div></div>
+      <div class="clues one"><div><h3>Clues</h3><ol id="w-clues"></ol></div></div>
+    </div>
+  </section>
+
+  <!-- 4. Result -->
+  <section id="s-result" hidden>
+    <div class="card center">
+      <p class="kicker" id="r-kicker">Crossword submitted</p>
+      <div class="score"><b id="r-score">0</b><span id="r-total">/ 20 words correct</span></div>
+      <div class="trio">
+        <div class="stat">Time taken<b id="r-time"></b></div>
+        <div class="stat"><span id="r-cells-l">Squares correct</span><b id="r-cells"></b></div>
+        <div class="stat">Your best<b id="r-best"></b></div>
+      </div>
+      <p class="small muted" id="r-note" style="margin-top:10px"></p>
+      <button class="btn" id="b-again">Play a new crossword</button>
+      <button class="btn share" id="b-share">Share my result</button>
+      <button class="btn ghost" id="b-dash">Back to my games</button>
+      <button class="btn ghost" id="b-exit">Log out</button>
+      <div class="msg" id="m-result" hidden role="alert"></div>
+    </div>
+    <div class="play" style="margin-bottom:10px">
+      <div class="gridbox"><div class="grid" id="rgrid"></div></div>
+      <div class="clues" id="r-clues">
+        <div><h3 id="r-hA">Across</h3><ol id="rl-A"></ol></div>
+        <div id="r-colD"><h3>Down</h3><ol id="rl-D"></ol></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="modal" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="mo-title">
+    <h2 id="mo-title">Submit your crossword?</h2>
+    <p id="mo-text" class="muted"></p>
+    <button class="btn" id="mo-yes">Yes, submit</button>
+    <button class="btn ghost" id="mo-no">Keep playing</button>
+    <div class="msg" id="m-modal" hidden role="alert"></div>
+  </div>
+</div>
+
+<!-- Share the result on social media -->
+<div class="modal" id="share" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="sh-title">
+    <h2 id="sh-title">Share your result</h2>
+    <img class="shimg" id="sh-img" alt="Picture of your result">
+    <label for="sh-text" style="margin-top:0">Your message (you can edit it)</label>
+    <textarea class="field shtext" id="sh-text" rows="5"></textarea>
+    <div class="shgrid">
+      <a class="sh-wa" id="sh-wa" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="sh-fb" id="sh-fb" target="_blank" rel="noopener">Facebook</a>
+      <button class="sh-ig" id="sh-ig" type="button">Instagram</button>
+      <a class="sh-x" id="sh-x" target="_blank" rel="noopener">X</a>
+      <a class="sh-tg" id="sh-tg" target="_blank" rel="noopener">Telegram</a>
+      <a class="sh-li" id="sh-li" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+    <p class="small muted" style="margin:10px 0 0">Facebook, Instagram and LinkedIn do not accept a ready-made message. Your message is copied when you tap them, so you can paste it into the post.</p>
+    <button class="btn" id="sh-native">Share picture from this phone</button>
+    <button class="btn ghost" id="sh-save">Save picture</button>
+    <button class="btn ghost" id="sh-copy">Copy message</button>
+    <div class="msg info" id="sh-msg" hidden role="status"></div>
+    <button class="btn ghost" id="sh-close">Close</button>
+  </div>
+</div>
+
+<footer>Organised by The Excelist Learning Solutions Pvt. Ltd.<br>Distributor details are read from the public AMFI ARN search. This game is for learning and engagement only.</footer>
+
+</div>
+<style>#A{--navy:#004AAD;--navy-d:#00337A;--sky:#51ADE5;--ink:#0B1F3A;--muted:#5B6B82;--bg:#F2F6FC;--line:#D3DEEE;--hl:#D9E9FB;--ok:#157F47;--ok-bg:#DDF3E6;--bad:#BF2F25;--bad-bg:#FBE3E0}
+#A *{box-sizing:border-box}
+#A{display:block;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#A button,#A input,#A select{font:inherit;color:inherit}
+#A button{cursor:pointer}
+#A [hidden]{display:none!important}
+#A .wrap{max-width:1180px;margin:0 auto;padding:0 14px}
+#A .top{background:#fff;border-bottom:3px solid var(--navy)}
+#A .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px}
+#A .logo{height:34px}
+#A .top b{color:var(--navy);letter-spacing:.1em;text-transform:uppercase;font-size:12px}
+#A .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0;box-shadow:0 6px 22px rgba(0,50,120,.06)}
+#A .login{max-width:380px;margin:40px auto}
+#A h1{font-size:22px;margin:0 0 6px}
+#A h2{font-size:17px;margin:0 0 10px}
+#A .muted{color:var(--muted)}
+#A .small{font-size:13px}
+#A .field{border:1.5px solid var(--line);border-radius:9px;padding:9px 11px;background:#fff;outline:0;min-width:0}
+#A .field:focus{border-color:var(--navy)}
+#A .btn{border:0;border-radius:9px;background:var(--navy);color:#fff;font-weight:700;padding:10px 16px}
+#A .btn:hover{background:var(--navy-d)}
+#A .btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--navy);padding:8.5px 14px}
+#A .btn:disabled{opacity:.55}
+#A :focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+#A .msg{margin-top:10px;padding:9px 12px;border-radius:9px;font-size:14px;background:var(--bad-bg);color:var(--bad)}
+#A .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0 0}
+#A .tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+#A .tile span{font-size:12.5px;color:var(--muted);display:block}
+#A .tile b{font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}
+#A .tile small{color:var(--muted);font-size:12px;display:block}
+#A .tabs{display:flex;gap:6px;margin:18px 0 0;border-bottom:2px solid var(--line);overflow-x:auto}
+#A .tabs button{border:0;background:none;padding:10px 14px;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+#A .tabs button.on{color:var(--navy);border-bottom-color:var(--navy)}
+#A .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 10px}
+#A .tools .grow{flex:1 1 180px}
+#A .tools label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+#A .tablebox{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:12px}
+#A table{border-collapse:collapse;width:100%;min-width:760px}
+#A th,#A td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+#A th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:#F7FAFE;white-space:nowrap;position:sticky;top:0}
+#A td.num,#A th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#A tr:last-child td{border-bottom:0}
+#A tr.click{cursor:pointer}
+#A tr.click:hover{background:#F7FAFE}
+#A .pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+#A .pill.ok{background:var(--ok-bg);color:var(--ok)}
+#A .pill.no{background:var(--bad-bg);color:var(--bad)}
+#A .pill.na{background:#EEF2F7;color:var(--muted)}
+#A .rank{font-weight:800;color:var(--navy)}
+#A .sub{display:block;color:var(--muted);font-size:12.5px}
+#A .pager{display:flex;justify-content:space-between;align-items:center;margin:10px 0 30px;gap:10px}
+#A .empty{padding:26px;text-align:center;color:var(--muted)}
+#A .modal{position:fixed;inset:0;z-index:30;background:rgba(8,25,55,.55);display:flex;align-items:flex-start;justify-content:center;padding:18px;overflow:auto}
+#A .modal .card{margin:20px 0;width:100%;max-width:720px}
+#A .modal table{min-width:0}
+#A .x{float:right;border:0;background:#EEF2F7;border-radius:8px;padding:6px 12px;font-weight:700}
+@media (max-width:600px){#A .top b{display:none}
+#A .logo{height:30px}
+}
+
+</style>
+<div id="A" hidden>
+<header class="top"><div class="wrap">
+  <img class="logo" src="data:image/png;base64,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" alt="The Excelist">
+  <div><b>Financial Games - Admin</b> <button class="btn ghost" id="a-b-logout" hidden style="margin-left:10px;padding:6px 12px">Log out</button></div>
+</div></header>
+
+<main class="wrap">
+  <section class="card login" id="a-s-login">
+    <h1>Administrator login</h1>
+    <p class="muted small">Enter the admin password to see who has played.</p>
+    <form id="a-f-login">
+      <input class="field" id="a-pw" type="password" placeholder="Admin password" autocomplete="current-password" style="width:100%">
+      <button class="btn" style="width:100%;margin-top:12px" id="a-b-login">Log in</button>
+    </form>
+    <p class="small muted" style="margin:10px 0 0">Demo password: <b>demo</b></p>
+    <div class="msg" id="a-m-login" hidden role="alert"></div>
+  </section>
+
+  <section id="a-s-app" hidden>
+    <div class="tiles" id="a-tiles"></div>
+    <div class="tabs" role="tablist">
+      <button data-tab="leaderboard" class="on">Leaderboard</button>
+      <button data-tab="attempts">All games</button>
+      <button data-tab="players">Distributors onboarded</button>
+    </div>
+    <div class="tools">
+      <label id="a-game-l">Game
+        <select class="field" id="a-game"><option value="">All games</option><option value="crossword">Crossword</option><option value="wordsearch">Word Search</option></select>
+      </label>
+      <label>Period
+        <select class="field" id="a-period"><option value="day">One day</option><option value="all">All time</option></select>
+      </label>
+      <input class="field" type="date" id="a-date">
+      <select class="field" id="a-status" hidden><option value="">All games</option><option value="submitted">Submitted</option><option value="open">Not submitted</option></select>
+      <input class="field grow" id="a-q" type="search" placeholder="Search name, ARN or city">
+      <label><input type="checkbox" id="a-auto"> Auto-refresh (30s)</label>
+      <button class="btn ghost" id="a-b-refresh">Refresh</button>
+      <button class="btn" id="a-b-csv">Download Excel (CSV)</button>
+    </div>
+    <div class="msg" id="a-demo-note" hidden style="background:var(--hl);color:var(--navy-d);margin:0 0 10px">Demo: the Excel (CSV) download is switched off here. On the live portal this button downloads the list shown below.</div>
+    <div class="tablebox"><table id="a-table"></table><div class="empty" id="a-empty" hidden>Nothing to show for this selection yet.</div></div>
+    <div class="pager"><button class="btn ghost" id="a-b-prev">Previous</button><span class="muted small" id="a-pageinfo"></span><button class="btn ghost" id="a-b-next">Next</button></div>
+  </section>
+</main>
+
+<div class="modal" id="a-modal" hidden><div class="card"><button class="x" id="a-b-close">Close</button><div id="a-detail"></div></div></div>
+
+</div>
+
+
+<script>
+const WORDS = [
+  ["ARN", "Unique registration number allotted by AMFI to every mutual fund distributor (abbr.)"],
+  ["EUIN", "Unique ID of the employee or relationship manager who deals with the investor (abbr.)"],
+  ["AMFI", "Association of mutual funds in India that issues the ARN (abbr.)"],
+  ["SEBI", "Regulator of the securities market and mutual funds in India (abbr.)"],
+  ["NISM", "Institute that conducts the Series V-A certification exam for distributors (abbr.)"],
+  ["KYD", "'Know Your Distributor' - verification every ARN applicant must complete (abbr.)"],
+  ["KYC", "Identity and address verification an investor completes before the first investment (abbr.)"],
+  ["CPE", "Classroom training route to renew an NISM certificate before it expires (abbr.)"],
+  ["RENEWAL", "What an ARN needs once its validity period is over"],
+  ["EMPANELMENT", "Process of registering with an AMC before selling its schemes"],
+  ["CONDUCT", "AMFI Code of ___ : the rule book every distributor must follow"],
+  ["DILIGENCE", "Due ___ : checks an AMC carries out on its distributors"],
+  ["SUITABILITY", "Matching a scheme to the investor's needs, goals and risk appetite"],
+  ["MISSELLING", "Selling an unsuitable scheme through false or misleading statements"],
+  ["CHURNING", "Needlessly switching an investor's money between schemes to earn more commission"],
+  ["REBATE", "Passing back part of the commission to the investor - strictly prohibited"],
+  ["DISCLOSURE", "A distributor must make this to investors about commission earned from competing schemes"],
+  ["GUARANTEE", "What a distributor must never give regarding future returns"],
+  ["DISCLAIMER", "'Mutual fund investments are subject to market risks...' is the standard one"],
+  ["EXECUTION", "___-only transaction: the investor decides, the distributor gives no advice"],
+  ["ADVISER", "Investment ___ : SEBI-registered person who charges fees instead of earning commission"],
+  ["DISTRIBUTOR", "ARN holder who sells mutual fund schemes and earns commission"],
+  ["COMMISSION", "Remuneration an AMC pays a distributor for business sourced"],
+  ["TRAIL", "Commission paid periodically for as long as the investor stays invested"],
+  ["UPFRONT", "Type of commission paid in advance at the time of sale - no longer permitted"],
+  ["CLAWBACK", "Recovery by the AMC of commission already paid to a distributor"],
+  ["PORTFOLIO", "The collection of securities that a scheme holds"],
+  ["GST", "Indirect tax applicable on a distributor's commission income (abbr.)"],
+  ["TDS", "Tax the AMC deducts before paying commission to a distributor (abbr.)"],
+  ["SCORES", "SEBI's online portal where investors lodge complaints"],
+  ["ODR", "Online platform for conciliation and arbitration of securities-market disputes (abbr.)"],
+  ["PMLA", "Law against money laundering that drives KYC requirements (abbr.)"],
+  ["SIF", "Specialized Investment Fund - newer product category that needs separate certification to distribute (abbr.)"],
+  ["SID", "Offer document giving all the details of a particular scheme (abbr.)"],
+  ["SAI", "Document with general and legal information about the fund house (abbr.)"],
+  ["KIM", "Short summary of the SID attached to every application form (abbr.)"],
+  ["CAS", "Single statement showing an investor's holdings across all fund houses (abbr.)"],
+  ["FACTSHEET", "Monthly publication of an AMC showing scheme portfolios and performance"],
+  ["RISKOMETER", "Pictorial meter showing how risky a scheme is, from Low to Very High"],
+  ["BENCHMARK", "Index against which a scheme's performance is compared"],
+  ["AMC", "Company that manages the money of a mutual fund (abbr.)"],
+  ["RTA", "Agency that processes transactions and keeps unit-holder records (abbr.)"],
+  ["AUM", "Total market value of investments managed by a fund house or scheme (abbr.)"],
+  ["TRUSTEE", "Holds the fund's property in trust and oversees the AMC for unit holders"],
+  ["SPONSOR", "Entity that sets up a mutual fund, like the promoter of a company"],
+  ["CUSTODIAN", "Keeps a scheme's securities in safe custody"],
+  ["MFCENTRAL", "Joint investor-service platform of the two big RTAs"],
+  ["STAR", "BSE ___ MF: exchange platform for mutual fund transactions"],
+  ["DEMAT", "Electronic mode of holding units in a depository account"],
+  ["FOLIO", "Investor's account number with a fund house"],
+  ["PAN", "Ten-character tax identity needed for mutual fund investments (abbr.)"],
+  ["AADHAAR", "Twelve-digit identity number used for e-KYC"],
+  ["FATCA", "Tax-residency declaration of US origin collected from every investor (abbr.)"],
+  ["NOMINEE", "Person who receives the units if the unit holder dies"],
+  ["TRANSMISSION", "Transfer of units to the nominee or legal heir after the holder's death"],
+  ["MINOR", "Investor below 18 years of age"],
+  ["GUARDIAN", "Parent or court-appointed person who operates a minor's folio"],
+  ["JOINT", "Mode of holding with two or three unit holders"],
+  ["HUF", "A family investing as a single unit under its Karta (abbr.)"],
+  ["NRI", "Indian citizen living abroad who invests through an NRE or NRO account (abbr.)"],
+  ["MANDATE", "Bank authorisation that allows auto-debit of SIP instalments"],
+  ["NACH", "NPCI's clearing system used for auto-debit of SIP instalments (abbr.)"],
+  ["UMRN", "Unique reference number given to every registered bank mandate (abbr.)"],
+  ["XIRR", "Return measure suited to SIPs, where money goes in on many different dates (abbr.)"],
+  ["LIEN", "Mark placed on units pledged as security for a loan"],
+  ["NAV", "Per-unit price of a scheme, declared every business day (abbr.)"],
+  ["SIP", "Investing a fixed amount at regular intervals (abbr.)"],
+  ["STP", "Moving a fixed amount periodically from one scheme to another (abbr.)"],
+  ["SWP", "Withdrawing a fixed amount periodically from a scheme (abbr.)"],
+  ["NFO", "First-time offer of units of a new scheme (abbr.)"],
+  ["LUMPSUM", "One-time investment of a single large amount"],
+  ["REDEMPTION", "Selling units back to the fund"],
+  ["SWITCH", "Moving money from one scheme to another within the same fund house"],
+  ["CUTOFF", "Time of day that decides which day's NAV applies to a transaction"],
+  ["LOAD", "Exit ___ : charge on redeeming before a specified period"],
+  ["LOCKIN", "Period during which units cannot be redeemed, e.g. three years in ELSS"],
+  ["STAMP", "___ duty: small levy deducted from every purchase before units are allotted"],
+  ["ALLOTMENT", "Crediting of units to the investor after a purchase"],
+  ["UNIT", "Smallest measure of an investor's holding in a scheme"],
+  ["STEPUP", "SIP feature that increases the instalment amount every year"],
+  ["COMPOUNDING", "Earning returns on past returns as well as on the principal"],
+  ["DIRECT", "Plan with a lower expense ratio because no distributor commission is paid"],
+  ["REGULAR", "Plan in which investments come through a distributor"],
+  ["GROWTH", "Option where profits stay invested and no payouts are made"],
+  ["IDCW", "Present name of what was earlier called the dividend option (abbr.)"],
+  ["ELSS", "Tax-saving equity scheme with a three-year lock-in (abbr.)"],
+  ["ETF", "Fund whose units are bought and sold on the stock exchange (abbr.)"],
+  ["EQUITY", "Asset class consisting of company shares"],
+  ["DEBT", "Asset class of bonds and other fixed-income instruments"],
+  ["HYBRID", "Scheme category that mixes equity and debt"],
+  ["LIQUID", "Debt fund category investing in instruments maturing within 91 days"],
+  ["OVERNIGHT", "Fund investing in securities that mature the next business day"],
+  ["GILT", "Fund that invests in government securities"],
+  ["INDEX", "Passive fund that copies a market ___ such as the Nifty 50"],
+  ["ARBITRAGE", "Fund that profits from price differences between cash and futures markets"],
+  ["FLEXICAP", "Equity category free to invest across large, mid and small companies"],
+  ["MIDCAP", "Companies ranked 101st to 250th by market capitalisation"],
+  ["RATING", "AAA and A1+ are examples of a credit ___"],
+  ["SECTORAL", "Fund that invests in a single industry such as banking or pharma"],
+  ["EXPENSE", "___ ratio: annual cost of running a scheme as a percentage of its assets"]
+];
+// Crossword engine - shared by the live server and the offline pool generator.
+// A layout always has exactly NA across words and ND down words, fully interlocked.
+
+const NA = 10, ND = 10;      // across / down words per puzzle
+const MAXW = 13, MAXH = 16;  // grid limits (kept narrow so it fits a phone screen)
+const GOOD_CROSSINGS = 21;          // a layout this well-knit is accepted straight away
+
+const key = (r, c) => r * 100 + c + 5050; // r,c stay within -50..49
+
+// words: array of [WORD, clue]; order: array of word indexes in the order to try.
+// Returns {entries:[{w,r,c,d}], rows, cols} or null if this try did not work out.
+function tryBuild(words, order) {
+  const grid = new Map();
+  const placed = [];
+  let nA = 0, nD = 0, minR = 0, maxR = 0, minC = 0, maxC = 0;
+
+  const canPlace = (word, r, c, d) => {
+    const dr = d === 'D' ? 1 : 0, dc = d === 'A' ? 1 : 0, L = word.length;
+    const er = r + dr * (L - 1), ec = c + dc * (L - 1);
+    if (Math.max(maxC, ec) - Math.min(minC, c) + 1 > MAXW) return -1;
+    if (Math.max(maxR, er) - Math.min(minR, r) + 1 > MAXH) return -1;
+    if (grid.has(key(r - dr, c - dc)) || grid.has(key(er + dr, ec + dc))) return -1;
+    let cross = 0;
+    for (let i = 0; i < L; i++) {
+      const rr = r + dr * i, cc = c + dc * i;
+      const cell = grid.get(key(rr, cc));
+      if (cell) {
+        if (cell.ch !== word[i]) return -1;
+        if (d === 'A' ? cell.a : cell.d) return -1;
+        cross++;
+      } else if (grid.has(key(rr - dc, cc - dr)) || grid.has(key(rr + dc, cc + dr))) {
+        return -1; // would touch a parallel word
+      }
+    }
+    return cross;
+  };
+
+  const put = (wi, r, c, d) => {
+    const word = words[wi][0];
+    const dr = d === 'D' ? 1 : 0, dc = d === 'A' ? 1 : 0;
+    for (let i = 0; i < word.length; i++) {
+      const k = key(r + dr * i, c + dc * i);
+      let cell = grid.get(k);
+      if (!cell) { cell = { ch: word[i], a: false, d: false }; grid.set(k, cell); }
+      if (d === 'A') cell.a = true; else cell.d = true;
+    }
+    placed.push({ w: wi, r, c, d });
+    if (d === 'A') nA++; else nD++;
+    minR = Math.min(minR, r); maxR = Math.max(maxR, r + dr * (word.length - 1));
+    minC = Math.min(minC, c); maxC = Math.max(maxC, c + dc * (word.length - 1));
+  };
+
+  order = order.slice();
+  let seedPos = order.findIndex(wi => words[wi][0].length >= 7 && words[wi][0].length <= MAXW);
+  if (seedPos < 0) seedPos = 0;
+  put(order.splice(seedPos, 1)[0], 0, 0, 'A');
+
+  let stall = 0;
+  while (placed.length < NA + ND && order.length && stall < order.length) {
+    const wi = order.shift();
+    const word = words[wi][0];
+    let best = 0, top = [];
+    for (const p of placed) {
+      const d = p.d === 'A' ? 'D' : 'A';
+      if ((d === 'A' && nA >= NA) || (d === 'D' && nD >= ND)) continue;
+      const pw = words[p.w][0];
+      for (let j = 0; j < pw.length; j++) {
+        for (let i = 0; i < word.length; i++) {
+          if (word[i] !== pw[j]) continue;
+          const cr = p.r + (p.d === 'D' ? j : 0), cc = p.c + (p.d === 'A' ? j : 0);
+          const r = d === 'D' ? cr - i : cr, c = d === 'A' ? cc - i : cc;
+          let x = canPlace(word, r, c, d);
+          if (x < 1) continue;
+          // more crossings is better; then prefer the direction that is behind
+          x = x * 2 + ((d === 'A' ? nA < nD : nD < nA) ? 1 : 0);
+          if (x < best) continue;
+          if (x > best) { best = x; top = []; }
+          top.push({ r, c, d });
+        }
+      }
+    }
+    if (!top.length) { order.push(wi); stall++; continue; }
+    stall = 0;
+    const o = top[Math.floor(Math.random() * top.length)];
+    put(wi, o.r, o.c, o.d);
+  }
+  if (nA !== NA || nD !== ND) return null;
+
+  let crossings = 0;
+  for (const cell of grid.values()) if (cell.a && cell.d) crossings++;
+
+  const entries = placed.map(p => ({ w: p.w, r: p.r - minR, c: p.c - minC, d: p.d }));
+  const layout = { entries, rows: maxR - minR + 1, cols: maxC - minC + 1, crossings };
+  return verify(words, layout) ? layout : null;
+}
+
+// Safety check: every run of 2+ letters in the grid must be one of the placed words.
+function verify(words, layout) {
+  const g = letterGrid(words, layout);
+  const runs = [];
+  for (let r = 0; r < layout.rows; r++) {
+    let s = '';
+    for (let c = 0; c <= layout.cols; c++) {
+      const ch = c < layout.cols ? g[r][c] : '';
+      if (ch) s += ch; else { if (s.length > 1) runs.push('A' + s); s = ''; }
+    }
+  }
+  for (let c = 0; c < layout.cols; c++) {
+    let s = '';
+    for (let r = 0; r <= layout.rows; r++) {
+      const ch = r < layout.rows ? g[r][c] : '';
+      if (ch) s += ch; else { if (s.length > 1) runs.push('D' + s); s = ''; }
+    }
+  }
+  const want = layout.entries.map(e => e.d + words[e.w][0]).sort().join(',');
+  return runs.sort().join(',') === want;
+}
+
+function letterGrid(words, layout) {
+  const g = Array.from({ length: layout.rows }, () => Array(layout.cols).fill(''));
+  for (const e of layout.entries) {
+    const word = words[e.w][0];
+    for (let i = 0; i < word.length; i++) g[e.r + (e.d === 'D' ? i : 0)][e.c + (e.d === 'A' ? i : 0)] = word[i];
+  }
+  return g;
+}
+
+// Compact text form stored in the database: 5 characters per word =
+// word index (2, base 36) + row (1) + column (1) + direction (A/D)
+function encode(layout) {
+  return layout.entries.map(e => e.w.toString(36).padStart(2, '0') + e.r.toString(36) + e.c.toString(36) + e.d).join('');
+}
+
+function decode(str) {
+  const entries = [];
+  let rows = 0, cols = 0;
+  for (let i = 0; i + 5 <= str.length; i += 5) {
+    entries.push({ w: parseInt(str.slice(i, i + 2), 36), r: parseInt(str[i + 2], 36), c: parseInt(str[i + 3], 36), d: str[i + 4] });
+  }
+  return { entries, rows, cols };
+}
+
+// Adds sizes and the usual crossword numbering (left to right, top to bottom).
+function finish(words, layout) {
+  let rows = 0, cols = 0;
+  for (const e of layout.entries) {
+    const L = words[e.w][0].length;
+    rows = Math.max(rows, e.r + (e.d === 'D' ? L : 1));
+    cols = Math.max(cols, e.c + (e.d === 'A' ? L : 1));
+  }
+  const starts = [...new Set(layout.entries.map(e => e.r * 100 + e.c))].sort((a, b) => a - b);
+  const num = new Map(starts.map((k, i) => [k, i + 1]));
+  const entries = layout.entries
+    .map(e => ({ ...e, n: num.get(e.r * 100 + e.c), len: words[e.w][0].length }))
+    .sort((a, b) => (a.d === b.d ? a.n - b.n : a.d === 'A' ? -1 : 1));
+  return { entries, rows, cols };
+}
+
+// Makes a fresh layout. `avoid` = word indexes the player saw recently (used last).
+// Tries a few random arrangements and keeps the best-knit one. `maxTries` keeps the
+// work small and predictable; returns null only if no arrangement worked at all.
+function generate(words, avoid, maxTries) {
+  let best = null;
+  for (let t = 0; t < maxTries; t++) {
+    const order = words.map((_, i) => i)
+      // random order; longer words get a slight head start so all words appear evenly
+      .map(i => [i, Math.random() - 0.03 * words[i][0].length + (avoid && avoid.has(i) ? 1 : 0)])
+      .sort((a, b) => a[1] - b[1]).map(x => x[0]);
+    const layout = tryBuild(words, order);
+    if (!layout) continue;
+    if (!best || layout.crossings > best.crossings) best = layout;
+    if (best.crossings >= GOOD_CROSSINGS) break;
+  }
+  return best;
+}
+
+// Word Search engine - shared by the live server and the demo.
+// A puzzle is a 12 x 12 letter grid hiding 15 words, written across (left to right)
+// or down (top to bottom) only. Words may cross each other on a shared letter.
+
+const WS_SIZE = 12, WS_WORDS = 15;
+const rnd = n => Math.floor(Math.random() * n);
+
+// Every across and down line of the grid, as strings.
+function lines(g) {
+  const out = [];
+  for (let r = 0; r < WS_SIZE; r++) out.push(g[r].join(''));
+  for (let c = 0; c < WS_SIZE; c++) { let s = ''; for (let r = 0; r < WS_SIZE; r++) s += g[r][c]; out.push(s); }
+  return out;
+}
+function count(all, word) {
+  let n = 0;
+  for (const line of all) { let i = -1; while ((i = line.indexOf(word, i + 1)) >= 0) n++; }
+  return n;
+}
+
+// words: array of [WORD, clue]; avoid: word indexes the player saw recently (used last).
+// Returns {entries:[{w,r,c,d}], grid:[12 strings]} or null if this try did not work out.
+function buildWS(words, avoid) {
+  // pick 15 words: random order, recently seen ones last; no word that sits inside another picked word
+  const order = words.map((w, i) => [i, Math.random() + (avoid && avoid.has(i) ? 1 : 0)])
+    .filter(x => words[x[0]][0].length <= WS_SIZE).sort((a, b) => a[1] - b[1]).map(x => x[0]);
+  const picked = [];
+  for (const i of order) {
+    const w = words[i][0];
+    if (picked.some(j => words[j][0].includes(w) || w.includes(words[j][0]))) continue;
+    picked.push(i);
+    if (picked.length === WS_WORDS) break;
+  }
+  if (picked.length < WS_WORDS) return null;
+
+  const g = Array.from({ length: WS_SIZE }, () => Array(WS_SIZE).fill(''));
+  const entries = [];
+  let nA = 0, nD = 0;
+  // longest words first: they are the hardest to fit
+  for (const wi of picked.slice().sort((a, b) => words[b][0].length - words[a][0].length)) {
+    const word = words[wi][0], L = word.length;
+    let best = null;
+    for (let t = 0; t < 60; t++) {
+      const d = (nA === nD ? rnd(2) : nA < nD ? 0 : 1) ? 'D' : 'A';       // keep across and down balanced
+      const dir = t < 40 ? d : (rnd(2) ? 'A' : 'D');
+      const r = rnd(dir === 'D' ? WS_SIZE - L + 1 : WS_SIZE), c = rnd(dir === 'A' ? WS_SIZE - L + 1 : WS_SIZE);
+      let ok = true, cross = 0;
+      for (let i = 0; i < L && ok; i++) {
+        const ch = g[r + (dir === 'D' ? i : 0)][c + (dir === 'A' ? i : 0)];
+        if (ch === word[i]) cross++; else if (ch) ok = false;
+      }
+      if (!ok || cross === L) continue;
+      if (!best || cross > best.cross) best = { r, c, d: dir, cross };
+      if (cross > 0 && t >= 12) break;
+    }
+    if (!best) return null;
+    for (let i = 0; i < L; i++) g[best.r + (best.d === 'D' ? i : 0)][best.c + (best.d === 'A' ? i : 0)] = word[i];
+    entries.push({ w: wi, r: best.r, c: best.c, d: best.d });
+    if (best.d === 'A') nA++; else nD++;
+  }
+
+  // fill the empty squares with letters taken from the hidden words, then make sure each hidden
+  // word can be read exactly once and no other word of the directory shows up by accident
+  const letters = picked.map(i => words[i][0]).join('');
+  const empty = [];
+  for (let r = 0; r < WS_SIZE; r++) for (let c = 0; c < WS_SIZE; c++) if (!g[r][c]) empty.push([r, c]);
+  const isPicked = new Set(picked);
+  // a short word that is part of a hidden word (PAN inside EMPANELMENT) is allowed there, and only there
+  const pickedWords = picked.map(i => words[i][0]);
+  const inside = words.map(w => count(pickedWords, w[0]));
+  for (let t = 0; t < 30; t++) {
+    for (const [r, c] of empty) g[r][c] = letters[rnd(letters.length)];
+    const all = lines(g);
+    let clean = true;
+    for (let i = 0; i < words.length && clean; i++) {
+      const n = count(all, words[i][0]);
+      if (isPicked.has(i) ? n !== 1 : n !== inside[i]) clean = false;
+    }
+    if (clean) {
+      // clues are listed in a random order, not in the order the words were placed
+      entries.sort(() => Math.random() - 0.5);
+      return { entries, grid: g.map(row => row.join('')) };
+    }
+  }
+  return null;
+}
+
+function generateWS(words, avoid, maxTries) {
+  for (let t = 0; t < maxTries; t++) { const p = buildWS(words, avoid); if (p) return p; }
+  return null;
+}
+
+// Stored form: 5 characters per word (word index 2, row 1, column 1, direction 1), then "|" and the 144 letters.
+function encodeWS(p) {
+  return p.entries.map(e => e.w.toString(36).padStart(2, '0') + e.r.toString(36) + e.c.toString(36) + e.d).join('') + '|' + p.grid.join('');
+}
+function decodeWS(str) {
+  const [head, letters] = String(str).split('|');
+  const entries = [];
+  for (let i = 0; i + 5 <= head.length; i += 5) {
+    entries.push({ w: parseInt(head.slice(i, i + 2), 36), r: parseInt(head[i + 2], 36), c: parseInt(head[i + 3], 36), d: head[i + 4] });
+  }
+  const grid = [];
+  for (let r = 0; r < WS_SIZE; r++) grid.push((letters || '').slice(r * WS_SIZE, (r + 1) * WS_SIZE));
+  return { entries, grid };
+}
+
+// A short fingerprint of one selection (start square, direction, length). The player's page gets the
+// fingerprints of the 15 hidden words, not the words, and uses them to tick off a word when it is found.
+// The server checks everything again when the game is submitted.
+function wsMark(salt, r, c, d, len) {
+  const s = salt + '|' + r + '|' + c + '|' + d + '|' + len;
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++) { const ch = s.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h2 >>> 0).toString(36) + (h1 >>> 0).toString(36);
+}
+
+</script>
+<script>
+// DEMO ONLY: a pretend server that lives inside the page. It answers the same requests as the
+// real server (src/worker.js) from made-up data held in memory. Nothing is saved, AMFI is not contacted.
+// Uses WORDS and the two game engines (crossword.js, wordsearch.js) that the page loads before this.
+var demoServer = (function () {
+  var DIST = [], ATT = [], nextId = 1, ADMIN_PW = 'demo';
+  var IST = 19800000;
+  var iso = function (ms) { return new Date(ms).toISOString(); };
+  var rnd = function (n) { return Math.floor(Math.random() * n); };
+  var cleanArn = function (v) { return String(v == null ? '' : v).replace(/\D/g, '').replace(/^0+/, '').slice(0, 9); };
+  var dayStart = function (ms) { return Math.floor((ms + IST) / 864e5) * 864e5 - IST; };
+  var find = function (arn) { for (var i = 0; i < DIST.length; i++) if (DIST[i].arn === arn) return DIST[i]; return null; };
+  var isWS = function (a) { return a.game === 'wordsearch'; };
+
+  function maskMobile(m) { return 'X'.repeat(m.length - 4) + m.slice(-4); }
+  function maskEmail(e) { var at = e.indexOf('@'); return e.slice(0, 2) + '***' + e.slice(at); }
+  function profile(d) {
+    return { arn: d.arn, name: d.name, city: d.city, mobile: maskMobile(d.mobile), email: maskEmail(d.email),
+      validTill: d.valid_till.slice(0, 10), expired: d.valid_till.slice(0, 10) < iso(Date.now()).slice(0, 10), verified: true,
+      plays: d.plays, bestCorrect: d.best_correct, bestTime: d.best_time, wsPlays: d.ws_plays, wsBest: d.ws_best, wsTime: d.ws_time };
+  }
+
+  /* ---------- crossword ---------- */
+  function puzzleForPlayer(layoutStr) {
+    var p = finish(WORDS, decode(layoutStr));
+    return { rows: p.rows, cols: p.cols, entries: p.entries.map(function (e) { return { n: e.n, d: e.d, r: e.r, c: e.c, len: e.len, clue: WORDS[e.w][1] }; }) };
+  }
+  function score(layoutStr, fills) {
+    var p = finish(WORDS, decode(layoutStr)), sol = letterGrid(WORDS, p);
+    var got = function (r, c) { var ch = String((fills && fills[r]) || '').charAt(c).toUpperCase(); return ch >= 'A' && ch <= 'Z' ? ch : ''; };
+    var totalCells = 0, filledCells = 0, correctCells = 0, marks = [];
+    for (var r = 0; r < p.rows; r++) {
+      var line = '';
+      for (var c = 0; c < p.cols; c++) {
+        if (!sol[r][c]) { line += '.'; continue; }
+        totalCells++; var g = got(r, c); if (g) filledCells++;
+        if (g === sol[r][c]) { correctCells++; line += '1'; } else line += '0';
+      }
+      marks.push(line);
+    }
+    var entries = p.entries.map(function (e) {
+      var word = WORDS[e.w][0], typed = '';
+      for (var i = 0; i < word.length; i++) typed += got(e.r + (e.d === 'D' ? i : 0), e.c + (e.d === 'A' ? i : 0)) || '-';
+      return { n: e.n, d: e.d, ok: typed === word, typed: typed, answer: word, clue: WORDS[e.w][1] };
+    });
+    return { totalCells: totalCells, filledCells: filledCells, correctCells: correctCells, marks: marks, entries: entries,
+      correctWords: entries.filter(function (e) { return e.ok; }).length, totalWords: entries.length };
+  }
+  // a filled grid with `wrong` words spoiled (one square left empty or mistyped)
+  function sampleFills(layoutStr, wrong) {
+    var p = finish(WORDS, decode(layoutStr)), g = letterGrid(WORDS, p).map(function (row) { return row.map(function (ch) { return ch || '-'; }); });
+    p.entries.slice().sort(function () { return Math.random() - 0.5; }).slice(0, wrong).forEach(function (e) {
+      var i = rnd(e.len), r = e.r + (e.d === 'D' ? i : 0), c = e.c + (e.d === 'A' ? i : 0);
+      g[r][c] = Math.random() < 0.5 ? '-' : 'ABCDEFGHIJKLMNOPRSTUW'.charAt(rnd(21));
+    });
+    return g.map(function (row) { return row.join(''); });
+  }
+
+  /* ---------- word search ---------- */
+  function wordSearchForPlayer(a) {
+    var p = decodeWS(a.layout);
+    return { rows: WS_SIZE, cols: WS_SIZE, grid: p.grid, clues: p.entries.map(function (e, i) {
+      return { n: i + 1, clue: WORDS[e.w][1], len: WORDS[e.w][0].length, mark: wsMark('demo-' + a.id, e.r, e.c, e.d, WORDS[e.w][0].length) };
+    }) };
+  }
+  function scoreWS(layoutStr, found) {
+    var p = decodeWS(layoutStr), list = found || [];
+    var entries = p.entries.map(function (e, i) {
+      var word = WORDS[e.w][0];
+      var ok = list.some(function (f) { return f.r === e.r && f.c === e.c && f.d === e.d && f.len === word.length; });
+      return { n: i + 1, d: e.d, r: e.r, c: e.c, len: word.length, ok: ok, answer: word, clue: WORDS[e.w][1], typed: ok ? word : '' };
+    });
+    return { entries: entries, correctWords: entries.filter(function (e) { return e.ok; }).length, totalWords: entries.length,
+      correctCells: null, filledCells: null, totalCells: null };
+  }
+  function wsPositions(layoutStr) {
+    return decodeWS(layoutStr).entries.map(function (e) { return { r: e.r, c: e.c, d: e.d, len: WORDS[e.w][0].length }; });
+  }
+
+  /* ---------- games ---------- */
+  var entriesOf = function (layout) { return (layout.indexOf('|') >= 0 ? decodeWS(layout) : decode(layout)).entries; };
+  function newLayout(arn, game) {
+    var avoid = new Set();
+    ATT.filter(function (a) { return a.arn === arn; }).slice(-2).forEach(function (a) { entriesOf(a.layout).forEach(function (e) { avoid.add(e.w); }); });
+    for (;;) {      // never the same puzzle twice
+      var layout = game === 'wordsearch' ? encodeWS(generateWS(WORDS, avoid, 200)) : encode(generate(WORDS, avoid, 40));
+      if (!ATT.some(function (a) { return a.layout === layout; })) return layout;
+    }
+  }
+  function openAttempt(d, startedMs, game) {
+    var a = { id: nextId++, arn: d.arn, game: game === 'wordsearch' ? 'wordsearch' : 'crossword', layout: null, started_at: iso(startedMs), submitted_at: null, time_sec: null,
+      correct_words: null, total_words: null, correct_cells: null, filled_cells: null, total_cells: null, answers: null, status: 'open' };
+    a.layout = newLayout(d.arn, a.game);
+    ATT.push(a);
+    d.logins++; if (!d.last_login || a.started_at > d.last_login) d.last_login = a.started_at; if (!d.first_login || a.started_at < d.first_login) d.first_login = a.started_at;
+    return a;
+  }
+  function scoreOf(a) { return isWS(a) ? scoreWS(a.layout, a.answers) : score(a.layout, a.answers); }
+  function closeAttempt(a, answers, timeSec) {
+    var d = find(a.arn);
+    a.answers = answers;
+    var s = scoreOf(a);
+    a.status = 'submitted'; a.time_sec = timeSec; a.submitted_at = iso(Date.parse(a.started_at) + timeSec * 1000);
+    a.correct_words = s.correctWords; a.total_words = s.totalWords; a.correct_cells = s.correctCells; a.filled_cells = s.filledCells; a.total_cells = s.totalCells;
+    var k = isWS(a) ? ['ws_plays', 'ws_best', 'ws_time', 'ws_at'] : ['plays', 'best_correct', 'best_time', 'best_at'];
+    if (!d[k[0]] || s.correctWords > d[k[1]] || (s.correctWords === d[k[1]] && timeSec < d[k[2]])) { d[k[1]] = s.correctWords; d[k[2]] = timeSec; d[k[3]] = a.submitted_at; }
+    d[k[0]]++;
+    return s;
+  }
+  function gamesOf(arn) {
+    return ATT.filter(function (x) { return x.arn === arn; }).slice(-40).reverse().map(function (x) {
+      return { id: x.id, game: x.game, at: x.started_at, submitted: x.status === 'submitted', correct: x.correct_words, total: x.total_words, timeSec: x.time_sec };
+    });
+  }
+  function resultBody(a, s) {
+    var d = find(a.arn);
+    if (isWS(a)) {
+      return { ok: true, game: 'wordsearch', timeSec: a.time_sec, correctWords: s.correctWords, totalWords: s.totalWords,
+        entries: s.entries.map(function (e) { return { n: e.n, ok: e.ok, clue: e.clue, len: e.len, answer: e.answer, r: e.r, c: e.c, d: e.d }; }),
+        plays: d.ws_plays, bestCorrect: d.ws_best, bestTime: d.ws_time };
+    }
+    return { ok: true, game: 'crossword', timeSec: a.time_sec, correctWords: s.correctWords, totalWords: s.totalWords, correctCells: s.correctCells, filledCells: s.filledCells, totalCells: s.totalCells, marks: s.marks,
+      entries: s.entries.map(function (e) { return { n: e.n, d: e.d, ok: e.ok, clue: e.clue, typed: e.ok ? undefined : e.typed, answer: e.answer }; }),
+      plays: d.plays, bestCorrect: d.best_correct, bestTime: d.best_time };
+  }
+
+  /* ---------- made-up sample data: 25 distributors and their games ---------- */
+  (function seed() {
+    var a = ['Demo', 'Sample', 'Trial', 'Example', 'Test'], b = ['Wealth Partners', 'Finserv', 'Investments', 'Capital Advisors', 'MF Services'];
+    var cities = ['KOTA', 'JAIPUR', 'MUMBAI', 'PUNE', 'INDORE', 'DELHI', 'AHMEDABAD', 'SURAT', 'LUCKNOW', 'NAGPUR', 'BHOPAL', 'UDAIPUR', 'JODHPUR', 'KOLKATA', 'CHENNAI', 'HYDERABAD', 'BENGALURU', 'PATNA', 'RANCHI', 'NASHIK', 'VADODARA', 'AJMER', 'BIKANER', 'RAIPUR', 'KANPUR'];
+    var now = Date.now(), today = dayStart(now);
+    for (var i = 0; i < 25; i++) {
+      var city = cities[i];
+      DIST.push({ arn: String(900001 + i), name: a[i % 5] + ' ' + b[Math.floor(i / 5)] + ' ' + city.charAt(0) + city.slice(1).toLowerCase(),
+        email: 'demo' + (i + 1) + '@example.com', mobile: '90000000' + (i + 10), city: city, pin: '', address: '',
+        valid_till: (2027 + i % 3) + '-0' + (1 + i % 9) + '-15T00:00:00.000Z', kyd: 'Y', source: 'amfi',
+        first_login: null, last_login: null, logins: 0, plays: 0, best_correct: 0, best_time: null, best_at: null,
+        ws_plays: 0, ws_best: 0, ws_time: null, ws_at: null, rewarded: 0, reward_note: '' });
+    }
+    // plan = [distributor, start time, words missed (or -1 for "not submitted"), game]
+    var plan = [], span = Math.max(60000, now - today - 60000), CW = 'crossword', WS = 'wordsearch';
+    var earlier = function () { return today - (1 + rnd(2)) * 864e5 + (10 + rnd(10)) * 3600e3 + rnd(3600e3); };
+    for (i = 0; i < 25; i++) {
+      var skill = i % 8 === 0 ? 0 : 1 + rnd(7);
+      for (var h = rnd(3); h > 0; h--) plan.push([i, earlier(), Math.min(12, skill + 1 + rnd(4)), CW]);
+      if (rnd(2)) plan.push([i, earlier(), Math.min(9, skill + rnd(4)), WS]);
+      plan.push([i, today + rnd(span), i < 23 ? skill : -1, CW]);               // today: 23 submit a crossword, 2 only open one
+      if (i % 6 === 2) plan.push([i, today + rnd(span), -1, CW]);
+      if (i !== 5 && i !== 11) plan.push([i, today + rnd(span), i === 10 ? -1 : (i % 9 === 0 ? 0 : rnd(6)), WS]);   // today: word search too
+    }
+    // the first sample distributor gets a long history (24 more games over the last 10 days)
+    for (i = 0; i < 24; i++) plan.push([0, today - (1 + i % 10) * 864e5 + (9 + rnd(11)) * 3600e3 + rnd(3600e3), 1 + rnd(7), i % 2 ? WS : CW]);
+    plan.sort(function (x, y) { return x[1] - y[1]; });
+    plan.forEach(function (p) {
+      var d = DIST[p[0]], att = openAttempt(d, p[1], p[3]);
+      if (p[2] < 0) return;
+      var ws = p[3] === WS;
+      var t = (ws ? 150 : 240) + rnd(ws ? 420 : 780) + p[2] * 30;
+      t = Math.max(20, Math.min(t, Math.floor((now - p[1]) / 1000) - 5));
+      if (ws) { var all = wsPositions(att.layout).sort(function () { return Math.random() - 0.5; }); closeAttempt(att, all.slice(0, all.length - p[2]), t); }
+      else closeAttempt(att, sampleFills(att.layout, p[2]), t);
+    });
+    DIST[0].rewarded = 1;
+  })();
+
+  /* ---------- request handling (same addresses and replies as the real server) ---------- */
+  function handle(path, method, body, auth, params) {
+    var d, a, s;
+    if (path === '/api/lookup') {
+      var digits = cleanArn(body.arn);
+      if (!digits) return [400, { ok: false, code: 'BAD_ARN', message: 'Please enter your ARN number (digits only).' }];
+      d = find(digits);
+      if (!d) return [404, { ok: false, code: 'NOT_FOUND', message: 'Demo: ARN-' + digits + ' is not in the sample data. Use any sample ARN from 900001 to 900025. On the live portal every real ARN is fetched from AMFI.' }];
+      // the email ID typed must be the one held in AMFI data for this ARN
+      var email = String(body.email || '').trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return [400, { ok: false, code: 'BAD_EMAIL', message: 'Please enter the email ID registered with your ARN.' }];
+      if (email !== d.email.toLowerCase()) return [403, { ok: false, code: 'EMAIL', message: 'This email ID does not match AMFI records for ARN-' + digits + '. Please enter the email ID registered with your ARN.' }];
+      return [200, { ok: true, d: profile(d), session: 'demo-' + digits, games: gamesOf(digits) }];
+    }
+    if (path === '/api/submit') {
+      a = ATT.filter(function (x) { return x.id === body.attemptId; })[0];
+      if (!a) return [403, { ok: false, message: 'This game could not be verified. Please start a new one.' }];
+      s = a.status === 'open'
+        ? closeAttempt(a, isWS(a) ? (body.found || []) : (body.fills || []), Math.max(1, Math.round((Date.now() - Date.parse(a.started_at)) / 1000)))
+        : scoreOf(a);
+      return [200, resultBody(a, s)];
+    }
+    if (path === '/api/history' || path === '/api/review' || path === '/api/start') {
+      var me = find(cleanArn(body.arn));
+      if (!me || body.session !== 'demo-' + me.arn) return [401, { ok: false, code: 'LOGIN', message: 'Please log in again with your ARN and email ID.' }];
+      if (path === '/api/history') return [200, { ok: true, d: profile(me), games: gamesOf(me.arn) }];
+      if (path === '/api/start') {
+        a = openAttempt(me, Date.now(), body.game);
+        return [200, { ok: true, attemptId: a.id, token: 'demo-' + a.id, game: a.game, puzzle: isWS(a) ? wordSearchForPlayer(a) : puzzleForPlayer(a.layout) }];
+      }
+      a = ATT.filter(function (x) { return x.id === body.attemptId && x.arn === me.arn && x.status === 'submitted'; })[0];
+      if (!a) return [404, { ok: false, message: 'This game is not available.' }];
+      var out = resultBody(a, scoreOf(a));
+      out.playedAt = a.started_at;
+      if (isWS(a)) out.puzzle = wordSearchForPlayer(a); else { out.puzzle = puzzleForPlayer(a.layout); out.fills = a.answers; }
+      return [200, out];
+    }
+    if (path === '/api/admin/login') {
+      if (body.password !== ADMIN_PW) return [401, { ok: false, message: 'Wrong password. The demo password is: demo' }];
+      return [200, { ok: true, token: 'demo-admin' }];
+    }
+    if (path.indexOf('/api/admin/') !== 0) return [404, { ok: false, message: 'Unknown request.' }];
+    if (auth !== 'Bearer demo-admin') return [401, { ok: false, message: 'Please log in again.' }];
+
+    var action = path.slice(11), q = (params.q || '').toLowerCase(), page = Math.max(1, parseInt(params.page || '1', 10)), size = parseInt(params.size || '50', 10);
+    var game = params.game === 'wordsearch' || params.game === 'crossword' ? params.game : '';
+    var from = '', to = '9999';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(params.date || '')) { var st = Date.parse(params.date + 'T00:00:00+05:30'); from = iso(st); to = iso(st + 864e5); }
+    var hit = function (r) { return !q || (r.name + ' ' + r.arn + ' ' + r.city).toLowerCase().indexOf(q) >= 0; };
+    var cut = function (rows) { return rows.slice((page - 1) * size, page * size); };
+    var inDay = function (t) { return t >= from && t < to; };
+    var today = dayStart(Date.now()), t0 = iso(today), t1 = iso(today + 864e5);
+
+    if (action === 'overview') {
+      var per = function (list, g) {
+        var mine = list.filter(function (x) { return x.game === g; }), sub = mine.filter(function (x) { return x.status === 'submitted'; });
+        return { started: mine.length, submitted: sub.length,
+          avg_score: sub.length ? Math.round(sub.reduce(function (n, x) { return n + x.correct_words; }, 0) / sub.length * 10) / 10 : null,
+          perfect: sub.filter(function (x) { return x.correct_words === x.total_words; }).length };
+      };
+      var dayA = ATT.filter(function (x) { return x.started_at >= t0 && x.started_at < t1; });
+      return [200, { ok: true,
+        all: { registered: DIST.length, played: DIST.filter(function (x) { return x.plays > 0 || x.ws_plays > 0; }).length, rewarded: DIST.filter(function (x) { return x.rewarded; }).length },
+        total: { crossword: per(ATT, 'crossword'), wordsearch: per(ATT, 'wordsearch') },
+        day: { crossword: per(dayA, 'crossword'), wordsearch: per(dayA, 'wordsearch') },
+        players: new Set(dayA.map(function (x) { return x.arn; })).size }];
+    }
+    if (action === 'leaderboard') {
+      var lbGame = game || 'crossword', ws = lbGame === 'wordsearch', best = [];
+      if (params.date) {
+        var by = {};
+        ATT.forEach(function (x) {
+          if (x.status !== 'submitted' || x.game !== lbGame || !inDay(x.started_at)) return;
+          var b = by[x.arn] || (by[x.arn] = { arn: x.arn, correct: -1, time_sec: 0, at: '', plays: 0 });
+          b.plays++;
+          if (x.correct_words > b.correct || (x.correct_words === b.correct && x.time_sec < b.time_sec)) { b.correct = x.correct_words; b.time_sec = x.time_sec; b.at = x.submitted_at; }
+        });
+        best = Object.keys(by).map(function (k) { return by[k]; });
+      } else {
+        best = DIST.filter(function (x) { return (ws ? x.ws_plays : x.plays) > 0; }).map(function (x) {
+          return ws ? { arn: x.arn, correct: x.ws_best, time_sec: x.ws_time, at: x.ws_at, plays: x.ws_plays } : { arn: x.arn, correct: x.best_correct, time_sec: x.best_time, at: x.best_at, plays: x.plays };
+        });
+      }
+      best.sort(function (x, y) { return y.correct - x.correct || x.time_sec - y.time_sec || (x.at < y.at ? -1 : 1); });
+      var rows = best.map(function (b, i) { d = find(b.arn); return { rank: i + 1, arn: b.arn, correct: b.correct, time_sec: b.time_sec, at: b.at, plays: b.plays, name: d.name, city: d.city, mobile: d.mobile, email: d.email, source: d.source, rewarded: d.rewarded }; }).filter(hit);
+      return [200, { ok: true, rows: cut(rows), game: lbGame, total: ws ? 15 : 20 }];
+    }
+    if (action === 'attempts') {
+      var list = ATT.filter(function (x) { return inDay(x.started_at) && (!params.status || x.status === params.status) && (!game || x.game === game); }).map(function (x) {
+        d = find(x.arn);
+        return { id: x.id, game: x.game, arn: x.arn, name: d.name, city: d.city, started_at: x.started_at, submitted_at: x.submitted_at, time_sec: x.time_sec, correct_words: x.correct_words, total_words: x.total_words, correct_cells: x.correct_cells, filled_cells: x.filled_cells, total_cells: x.total_cells, status: x.status, source: d.source };
+      }).filter(hit).sort(function (x, y) { return y.started_at < x.started_at ? -1 : 1; });
+      return [200, { ok: true, rows: cut(list) }];
+    }
+    if (action === 'attempt') {
+      a = ATT.filter(function (x) { return x.id === parseInt(params.id, 10); })[0];
+      if (!a) return [404, { ok: false }];
+      s = scoreOf(a);
+      return [200, { ok: true, id: a.id, game: a.game, arn: a.arn, name: find(a.arn).name, status: a.status, started_at: a.started_at, submitted_at: a.submitted_at, time_sec: a.time_sec,
+        correctWords: s.correctWords, totalWords: s.totalWords, entries: s.entries }];
+    }
+    if (action === 'players') {
+      var pl = DIST.filter(function (x) { return x.last_login && inDay(x.last_login); }).filter(hit).sort(function (x, y) { return y.last_login < x.last_login ? -1 : 1; });
+      return [200, { ok: true, rows: cut(pl) }];
+    }
+    if (action === 'reward') { d = find(cleanArn(body.arn)); if (d) d.rewarded = body.rewarded ? 1 : 0; return [200, { ok: true }]; }
+    return [404, { ok: false }];
+  }
+
+  // stands in for the browser's fetch()
+  function fetchLike(url, opts) {
+    opts = opts || {};
+    var parts = String(url).split('?'), params = {};
+    (parts[1] || '').split('&').forEach(function (kv) { if (kv) { var p = kv.split('='); params[p[0]] = decodeURIComponent(p[1] || ''); } });
+    var body = {}; try { body = opts.body ? JSON.parse(opts.body) : {}; } catch (e) {}
+    var res = handle(parts[0], opts.method || 'GET', body, (opts.headers || {}).authorization || '', params);
+    return new Promise(function (resolve) {
+      setTimeout(function () {
+        resolve({ status: res[0], ok: res[0] < 400, json: function () { return Promise.resolve(res[1]); } });
+      }, parts[0] === '/api/lookup' ? 700 : 250);
+    });
+  }
+  // demo helpers: a nearly solved crossword grid (2 words left), and where 13 of the 15 hidden words are
+  function almostSolved(attemptId) {
+    var a = ATT.filter(function (x) { return x.id === attemptId; })[0];
+    if (!a || isWS(a)) return null;
+    var p = finish(WORDS, decode(a.layout)), g = letterGrid(WORDS, p), skip = p.entries.slice(-2);
+    skip.forEach(function (e) { for (var i = 0; i < e.len; i++) { var r = e.r + (e.d === 'D' ? i : 0), c = e.c + (e.d === 'A' ? i : 0); var cross = p.entries.some(function (o) { return o !== e && skip.indexOf(o) < 0 && o.d !== e.d && (o.d === 'A' ? (o.r === r && c >= o.c && c < o.c + o.len) : (o.c === c && r >= o.r && r < o.r + o.len)); }); if (!cross) g[r][c] = ''; } });
+    return g;
+  }
+  function wsHints(attemptId) {
+    var a = ATT.filter(function (x) { return x.id === attemptId; })[0];
+    return a && isWS(a) ? wsPositions(a.layout).slice(0, 13) : [];
+  }
+  return { fetch: fetchLike, almostSolved: almostSolved, wsHints: wsHints, arns: function () { return DIST.map(function (d) { return d.arn; }); },
+    emailOf: function (arn) { var d = find(arn); return d ? d.email : ''; } };
+})();
+
+</script>
+<script>
+// nothing is kept in the browser in demo mode
+window.FX_SHARE_URL = 'https://claude.ai/artifact/2HUQaurQxZvQZa6fHesVBE';   // in the demo, shared messages point to this demo page
+var noStore = { getItem: function(){ return null; }, setItem: function(){}, removeItem: function(){} };
+function mountPlayer(root, host, fetch, localStorage){
+
+(function(){
+'use strict';
+// If these pages are hosted on another website, set window.FX_API_BASE to the game server address.
+var API = (window.FX_API_BASE || '').replace(/\/+$/, '');
+var $ = function(id){ return host.querySelector('#' + id); };
+var SAVE_KEY = 'fx_game_v1';
+var S = null;          // current game: {game:'cw'|'ws', arn, d, session, attemptId, token, puzzle, fills | found, t0}
+var D = null;          // logged-in distributor profile
+var SESSION = null;    // proof of login, given by the server once ARN + email ID match AMFI data
+var cur = {r:0,c:0}, dir = 'A', cells = [], entries = [], timer = null, busy = false;
+
+function store(v){ try{ if(v) localStorage.setItem(SAVE_KEY, JSON.stringify(v)); else localStorage.removeItem(SAVE_KEY); }catch(e){} }
+function load(){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); }catch(e){ return null; } }
+
+function post(path, data){
+  return fetch(API + path, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(data)})
+    .then(function(res){ return res.json().catch(function(){ return {ok:false, message:'Unexpected reply from server.'}; }); })
+    .catch(function(){ return {ok:false, code:'NET', message:'No internet connection. Please check and try again.'}; });
+}
+function show(id){
+  ['s-login','s-confirm','s-game','s-ws','s-result'].forEach(function(s){ $(s).hidden = s !== id; });
+  host.classList.toggle('playing', id === 's-game' || id === 's-ws');
+  $('dock').hidden = id !== 's-game';
+  window.scrollTo(0,0);
+}
+function msg(id, text, info){ var m = $(id); m.hidden = !text; m.textContent = text || ''; m.classList.toggle('info', !!info); }
+function setBusy(btn, on, label){
+  busy = on; btn.disabled = on;
+  if(on){ btn.dataset.label = btn.textContent; btn.innerHTML = '<span class="spin"' + (label ? '' : ' style="margin-right:0"') + '></span>' + label; }
+  else if(btn.dataset.label){ btn.textContent = btn.dataset.label; }
+}
+function mmss(sec){ sec = Math.max(0, Math.round(sec)); var m = Math.floor(sec/60), s = sec%60; return (m<10?'0':'')+m+':'+(s<10?'0':'')+s; }
+function fmtWhen(iso){ var d = new Date(Date.parse(iso) + 19800000).toISOString(); return d.slice(8,10)+'-'+d.slice(5,7)+'-'+d.slice(0,4)+' '+d.slice(11,16); }
+function fmtDate(d){ if(!d) return '-'; var p = d.split('-'); return p.length===3 ? p[2]+'-'+p[1]+'-'+p[0] : d; }
+
+/* ---------------- login ---------------- */
+$('arn').addEventListener('input', function(){ this.value = this.value.replace(/\D/g,''); });
+$('f-login').addEventListener('submit', function(ev){
+  ev.preventDefault(); if(busy) return;
+  var arn = $('arn').value.replace(/\D/g,'');
+  if(!arn){ msg('m-login','Please enter your ARN number.'); return; }
+  var email = $('em').value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ msg('m-login','Please enter the email ID registered with your ARN.'); return; }
+  msg('m-login',''); $('f-manual').hidden = true;
+  setBusy($('b-login'), true, 'Checking with AMFI records');
+  post('/api/lookup', {arn:arn, email:email}).then(function(res){
+    setBusy($('b-login'), false);
+    if(res.ok){ SESSION = res.session; dashboard(res.d, res.games); return; }
+    msg('m-login', res.message || 'Could not fetch details. Please try again.');
+    if(res.code === 'AMFI_DOWN' && res.manual) $('f-manual').hidden = false;
+  });
+});
+$('f-manual').addEventListener('submit', function(ev){
+  ev.preventDefault(); if(busy) return;
+  setBusy($('b-manual'), true, 'Please wait');
+  post('/api/manual', {arn:$('arn').value, name:$('mn').value, mobile:$('mm').value, email:$('em').value}).then(function(res){
+    setBusy($('b-manual'), false);
+    if(res.ok){ msg('m-login',''); SESSION = res.session; dashboard(res.d, res.games); } else msg('m-login', res.message || 'Please check your details.');
+  });
+});
+function dashboard(d, games){
+  D = d;
+  $('c-name').textContent = d.name || ('ARN-' + d.arn);
+  $('c-arn').textContent = 'ARN-' + d.arn;
+  $('c-mobile').textContent = d.mobile || '-';
+  $('c-email').textContent = d.email || '-';
+  $('c-city').textContent = d.city || '-';
+  $('c-valid').textContent = fmtDate(d.validTill);
+  if(d.expired){ var t = document.createElement('span'); t.className = 'tag'; t.textContent = 'Expired'; $('c-valid').appendChild(t); }
+  $('c-wsrow').hidden = !d.wsPlays;
+  if(d.wsPlays) $('c-wsbest').textContent = d.wsBest + ' / 15 in ' + mmss(d.wsTime) + ' (' + d.wsPlays + (d.wsPlays===1?' game':' games') + ')';
+  $('c-bestrow').hidden = !d.plays;
+  if(d.plays) $('c-best').textContent = d.bestCorrect + ' / 20 in ' + mmss(d.bestTime) + ' (' + d.plays + (d.plays===1?' game':' games') + ')';
+  // past games, newest first
+  var list = $('hist'); list.innerHTML = '';
+  (games || []).forEach(function(g){
+    var li = document.createElement('li');
+    var w = document.createElement('span'); w.className = 'when'; var gm = document.createElement('em'); gm.textContent = g.game === 'wordsearch' ? 'Word Search' : 'Crossword'; w.appendChild(gm); w.appendChild(document.createTextNode(fmtWhen(g.at))); li.appendChild(w);
+    if(g.submitted){
+      var b = document.createElement('b'); b.textContent = g.correct + '/' + g.total; li.appendChild(b);
+      var t = document.createElement('span'); t.className = 't'; t.textContent = mmss(g.timeSec); li.appendChild(t);
+      var v = document.createElement('button'); v.type = 'button'; v.textContent = 'View'; v.dataset.id = g.id; v.setAttribute('aria-label', 'View answers of the game played on ' + fmtWhen(g.at)); li.appendChild(v);
+    } else {
+      var n = document.createElement('span'); n.className = 'ns'; n.textContent = 'Not submitted'; li.appendChild(n);
+    }
+    list.appendChild(li);
+  });
+  $('hist-box').hidden = !(games && games.length);
+  $('who').hidden = false; $('who').innerHTML = ''; var nb = document.createElement('b'); nb.textContent = d.name || ''; $('who').appendChild(nb); $('who').appendChild(document.createTextNode('ARN-' + d.arn));
+  msg('m-confirm','');
+  show('s-confirm');
+}
+function logout(){ D = null; S = null; SESSION = null; $('who').hidden = true; $('arn').value = ''; $('em').value = ''; msg('m-login',''); show('s-login'); }
+// reopen the dashboard with fresh history
+function openDashboard(btn, msgId){
+  if(busy || !D) return;
+  setBusy(btn, true, 'Loading your games');
+  post('/api/history', {arn:D.arn, session:SESSION}).then(function(res){
+    setBusy(btn, false);
+    if(res.ok) dashboard(res.d, res.games); else if(res.code === 'LOGIN') logout(); else msg(msgId, res.message || 'Could not load. Please try again.');
+  });
+}
+$('hist').addEventListener('click', function(ev){
+  var b = ev.target.closest('button'); if(!b || busy) return;
+  setBusy(b, true, '');
+  b.setAttribute('aria-busy', 'true');
+  post('/api/review', {arn:D.arn, session:SESSION, attemptId:+b.dataset.id}).then(function(res){
+    setBusy(b, false); b.removeAttribute('aria-busy');
+    if(!res.ok) msg('m-confirm', res.message || 'Could not open this game.');
+    else if(res.game === 'wordsearch') showResultWS(res, res.puzzle, res.playedAt);
+    else showResult(res, res.puzzle, res.fills, res.playedAt);
+  });
+});
+$('b-dash').addEventListener('click', function(){ openDashboard($('b-dash'), 'm-result'); });
+$('b-notme').addEventListener('click', logout);
+var lastGame = 'crossword';
+$('b-start').addEventListener('click', function(){ startGame($('b-start'), 'm-confirm', 'crossword'); });
+$('b-startws').addEventListener('click', function(){ startGame($('b-startws'), 'm-confirm', 'wordsearch'); });
+$('b-again').addEventListener('click', function(){ startGame($('b-again'), 'm-result', lastGame); });
+$('b-exit').addEventListener('click', logout);
+
+function startGame(btn, msgId, game){
+  if(busy || !D) return;
+  setBusy(btn, true, game === 'wordsearch' ? 'Preparing a new word search' : 'Preparing a new crossword');
+  post('/api/start', {arn:D.arn, session:SESSION, game:game}).then(function(res){
+    setBusy(btn, false);
+    if(!res.ok){ if(res.code === 'LOGIN'){ logout(); msg('m-login', res.message); } else msg(msgId, res.message || 'Could not start. Please try again.'); return; }
+    var p = res.puzzle;
+    S = {game: res.game === 'wordsearch' ? 'ws' : 'cw', arn:D.arn, d:D, session:SESSION, attemptId:res.attemptId, token:res.token, puzzle:p, t0:Date.now()};
+    if(S.game === 'ws'){ S.found = []; store(S); openWS(); return; }
+    S.fills = [];
+    for(var r=0;r<p.rows;r++){ S.fills.push([]); for(var c=0;c<p.cols;c++) S.fills[r].push(''); }
+    store(S); openGame();
+  });
+}
+
+/* ---------------- game ---------------- */
+function buildModel(p){
+  cells = []; entries = p.entries;
+  for(var r=0;r<p.rows;r++){ cells.push([]); for(var c=0;c<p.cols;c++) cells[r].push(null); }
+  entries.forEach(function(e, idx){
+    for(var i=0;i<e.len;i++){
+      var r = e.r + (e.d==='D'?i:0), c = e.c + (e.d==='A'?i:0);
+      var cell = cells[r][c] || (cells[r][c] = {A:-1, D:-1, n:0, el:null});
+      cell[e.d] = idx; if(i===0) cell.n = e.n;
+    }
+  });
+}
+function cellSize(p){
+  var w = Math.min(document.documentElement.clientWidth, 980) - 30;
+  if(window.matchMedia('(min-width:860px)').matches) w = Math.min(w * 0.56, 560);
+  return Math.max(18, Math.min(42, Math.floor(w / p.cols)));
+}
+function drawGrid(host, p, onTap){
+  var size = cellSize(p);
+  host.innerHTML = '';
+  host.style.gridTemplateColumns = 'repeat(' + p.cols + ',' + size + 'px)';
+  host.style.gridTemplateRows = 'repeat(' + p.rows + ',' + size + 'px)';
+  host.style.fontSize = Math.round(size * 0.58) + 'px';
+  for(var r=0;r<p.rows;r++) for(var c=0;c<p.cols;c++){
+    var cell = cells[r][c]; if(!cell) continue;
+    var el = document.createElement(onTap ? 'button' : 'div');
+    el.className = 'cell'; el.style.gridColumn = (c+1); el.style.gridRow = (r+1);
+    if(onTap){ el.type = 'button'; el.tabIndex = -1; el.dataset.r = r; el.dataset.c = c; }
+    if(cell.n){ var n = document.createElement('i'); n.textContent = cell.n; el.appendChild(n); }
+    var t = document.createElement('span'); el.appendChild(t);
+    cell.el = el; cell.txt = t; host.appendChild(el);
+  }
+  if(onTap) host.onclick = function(ev){ var b = ev.target.closest('.cell'); if(b) onTap(+b.dataset.r, +b.dataset.c); };
+}
+function drawClues(prefix, withMarks){
+  ['A','D'].forEach(function(d){
+    var ol = $(prefix + d); ol.innerHTML = '';
+    entries.forEach(function(e, idx){
+      if(e.d !== d) return;
+      var li = document.createElement('li'); li.dataset.idx = idx;
+      var b = document.createElement('b'); b.textContent = e.n;
+      var t = document.createElement('span'); t.className = 't'; t.textContent = e.clue + ' (' + e.len + ')';
+      li.appendChild(b); li.appendChild(t);
+      if(withMarks){
+        var res = withMarks[idx];
+        li.className = res.ok ? 'ok' : 'no';
+        if(res.answer){ var a = document.createElement('span'); a.className = 'ans'; a.textContent = res.answer; t.appendChild(a); }
+        if(!res.ok && res.typed && res.answer){ var y = document.createElement('span'); y.className = 'typed'; y.textContent = 'You typed: ' + res.typed; t.appendChild(y); }
+        var m = document.createElement('span'); m.className = 'mark'; m.textContent = res.ok ? '✓' : '✗'; li.appendChild(m);
+      }
+      e.li = li; ol.appendChild(li);
+    });
+    if(!withMarks) ol.onclick = function(ev){ var li = ev.target.closest('li'); if(li) selectEntry(+li.dataset.idx, true); };
+  });
+}
+function openGame(){
+  var p = S.puzzle; D = S.d; SESSION = S.session;
+  buildModel(p);
+  drawGrid($('grid'), p, tapCell);
+  drawClues('cl-', null);
+  for(var r=0;r<p.rows;r++) for(var c=0;c<p.cols;c++) if(cells[r][c]) cells[r][c].txt.textContent = S.fills[r][c] || '';
+  $('who').hidden = false; $('who').innerHTML = ''; var b = document.createElement('b'); b.textContent = D.name || ''; $('who').appendChild(b); $('who').appendChild(document.createTextNode('ARN-' + D.arn));
+  show('s-game');
+  selectEntry(0, false);
+  tick(); clearInterval(timer); timer = setInterval(tick, 1000);
+  fitDock(); refreshProgress();
+}
+function tick(){ if(S){ var t = mmss((Date.now() - S.t0)/1000); $('g-time').textContent = t; $('w-time').textContent = t; } }
+function fitDock(){ $('s-game').style.paddingBottom = ($('dock').offsetHeight + 16) + 'px'; }
+window.addEventListener('resize', function(){
+  if(!S || $('s-game').hidden) return;
+  var size = cellSize(S.puzzle), g = $('grid');
+  g.style.gridTemplateColumns = 'repeat(' + S.puzzle.cols + ',' + size + 'px)';
+  g.style.gridTemplateRows = 'repeat(' + S.puzzle.rows + ',' + size + 'px)';
+  g.style.fontSize = Math.round(size * 0.58) + 'px';
+  fitDock();
+});
+
+function entryCells(e){ var out = []; for(var i=0;i<e.len;i++) out.push({r:e.r+(e.d==='D'?i:0), c:e.c+(e.d==='A'?i:0)}); return out; }
+function activeIdx(){ var cell = cells[cur.r][cur.c]; return cell[dir] >= 0 ? cell[dir] : cell[dir==='A'?'D':'A']; }
+function paint(){
+  var idx = activeIdx(), e = entries[idx];
+  var on = {}; entryCells(e).forEach(function(p){ on[p.r+','+p.c] = 1; });
+  for(var r=0;r<cells.length;r++) for(var c=0;c<cells[r].length;c++){
+    var cell = cells[r][c]; if(!cell) continue;
+    cell.el.classList.toggle('hl', !!on[r+','+c]);
+    cell.el.classList.toggle('cur', r===cur.r && c===cur.c);
+  }
+  entries.forEach(function(x, i){ x.li.classList.toggle('on', i===idx); });
+  var bar = $('cluebar'); bar.innerHTML = '';
+  var b = document.createElement('b'); b.textContent = e.n + (e.d==='A'?' Across':' Down');
+  var s = document.createElement('span'); s.textContent = e.clue + ' (' + e.len + ')';
+  bar.appendChild(b); bar.appendChild(s);
+  fitDock();
+}
+function tapCell(r, c){
+  var cell = cells[r][c]; if(!cell) return;
+  if(r===cur.r && c===cur.c){ if(cell.A>=0 && cell.D>=0) dir = dir==='A'?'D':'A'; }
+  else { cur = {r:r,c:c}; if(cell[dir] < 0) dir = dir==='A'?'D':'A'; }
+  paint();
+}
+function selectEntry(idx, scroll){
+  var e = entries[idx], list = entryCells(e), pick = list[0];
+  for(var i=0;i<list.length;i++) if(!S.fills[list[i].r][list[i].c]){ pick = list[i]; break; }
+  cur = pick; dir = e.d; paint();
+  if(scroll){ var el = cells[cur.r][cur.c].el, box = el.getBoundingClientRect(); if(box.top < 60 || box.bottom > window.innerHeight - $('dock').offsetHeight - 10) el.scrollIntoView({block:'center', behavior:'smooth'}); }
+}
+function stepEntry(delta){ var n = entries.length; selectEntry((activeIdx() + delta + n) % n, true); }
+function refreshProgress(){
+  var total = 0, filled = 0;
+  for(var r=0;r<cells.length;r++) for(var c=0;c<cells[r].length;c++) if(cells[r][c]){ total++; if(S.fills[r][c]) filled++; }
+  $('g-filled').textContent = filled + '/' + total;
+  entries.forEach(function(e){ e.li.classList.toggle('filled', entryCells(e).every(function(p){ return !!S.fills[p.r][p.c]; })); });
+  return {total:total, filled:filled};
+}
+function setLetter(ch){
+  S.fills[cur.r][cur.c] = ch; cells[cur.r][cur.c].txt.textContent = ch;
+  store(S); refreshProgress();
+}
+function move(step){
+  var e = entries[activeIdx()], list = entryCells(e), i = 0;
+  for(var k=0;k<list.length;k++) if(list[k].r===cur.r && list[k].c===cur.c) i = k;
+  var j = i + step; if(j < 0 || j >= list.length) return false;
+  cur = list[j]; return true;
+}
+function type(ch){ if(!S || $('s-game').hidden || !$('modal').hidden) return; setLetter(ch); move(1); paint(); }
+function backspace(){
+  if(!S || $('s-game').hidden || !$('modal').hidden) return;
+  if(S.fills[cur.r][cur.c]) setLetter(''); else if(move(-1)) setLetter('');
+  paint();
+}
+function arrow(dr, dc){
+  var r = cur.r + dr, c = cur.c + dc;
+  while(r>=0 && r<cells.length && c>=0 && c<cells[0].length){
+    if(cells[r][c]){ cur = {r:r,c:c}; var want = dr ? 'D' : 'A'; dir = cells[r][c][want] >= 0 ? want : (want==='A'?'D':'A'); paint(); return; }
+    r += dr; c += dc;
+  }
+}
+document.addEventListener('keydown', function(ev){
+  if(host.hidden || !S || $('s-game').hidden || !$('modal').hidden || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  var k = ev.key;
+  if(/^[a-zA-Z]$/.test(k)){ type(k.toUpperCase()); ev.preventDefault(); }
+  else if(k==='Backspace' || k==='Delete'){ backspace(); ev.preventDefault(); }
+  else if(k==='ArrowLeft'){ arrow(0,-1); ev.preventDefault(); }
+  else if(k==='ArrowRight'){ arrow(0,1); ev.preventDefault(); }
+  else if(k==='ArrowUp'){ arrow(-1,0); ev.preventDefault(); }
+  else if(k==='ArrowDown'){ arrow(1,0); ev.preventDefault(); }
+  else if(k==='Tab' || k==='Enter'){ stepEntry(ev.shiftKey ? -1 : 1); ev.preventDefault(); }
+  else if(k===' '){ tapCell(cur.r, cur.c); ev.preventDefault(); }
+});
+// on-screen keyboard for phones and tablets
+(function(){
+  var kb = $('kb');
+  ['QWERTYUIOP','ASDFGHJKL','ZXCVBNM<'].forEach(function(row){
+    var div = document.createElement('div'); div.className = 'row';
+    row.split('').forEach(function(ch){
+      var b = document.createElement('button'); b.type = 'button'; b.tabIndex = -1;
+      if(ch==='<'){ b.className = 'wide'; b.textContent = 'DEL'; b.dataset.k = 'DEL'; b.setAttribute('aria-label','Delete'); }
+      else { b.textContent = ch; b.dataset.k = ch; }
+      div.appendChild(b);
+    });
+    kb.appendChild(div);
+  });
+  kb.addEventListener('pointerdown', function(ev){
+    var b = ev.target.closest('button'); if(!b) return;
+    ev.preventDefault();
+    if(b.dataset.k === 'DEL') backspace(); else type(b.dataset.k);
+  });
+})();
+$('b-prev').addEventListener('click', function(){ stepEntry(-1); });
+$('b-next').addEventListener('click', function(){ stepEntry(1); });
+
+/* ---------------- word search ---------------- */
+// same fingerprint as the server makes for each hidden word (see src/wordsearch.js)
+function wsMark(salt, r, c, d, len){
+  var s = salt + '|' + r + '|' + c + '|' + d + '|' + len, h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for(var i=0;i<s.length;i++){ var ch = s.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h2 >>> 0).toString(36) + (h1 >>> 0).toString(36);
+}
+var wsCells = [], wsSize = 28, wsSel = null, wsAnchor = null;
+function wsCellSize(){
+  var w = Math.min(document.documentElement.clientWidth, 980) - 32;
+  if(window.matchMedia('(min-width:860px)').matches) w = Math.min(w * 0.5, 480);
+  return Math.max(18, Math.min(40, Math.floor(w / 12)));
+}
+function wsDraw(host, grid){
+  var size = wsCellSize(), out = [];
+  host.innerHTML = '';
+  host.style.gridTemplateColumns = 'repeat(12,' + size + 'px)';
+  host.style.gridTemplateRows = 'repeat(12,' + size + 'px)';
+  host.style.fontSize = Math.round(size * 0.56) + 'px';
+  for(var r=0;r<12;r++){ out.push([]); for(var c=0;c<12;c++){
+    var el = document.createElement('div'); el.className = 'cell'; el.textContent = grid[r].charAt(c);
+    out[r].push(el); host.appendChild(el);
+  } }
+  return {cells: out, size: size};
+}
+function wsLine(a, b){            // the straight run from a to b, read left-to-right or top-to-bottom
+  if(a.r === b.r) return {r:a.r, c:Math.min(a.c,b.c), d:'A', len:Math.abs(a.c-b.c)+1};
+  if(a.c === b.c) return {r:Math.min(a.r,b.r), c:a.c, d:'D', len:Math.abs(a.r-b.r)+1};
+  return null;
+}
+function wsEach(L, fn){ for(var i=0;i<L.len;i++) fn(wsCells[L.r + (L.d==='D'?i:0)][L.c + (L.d==='A'?i:0)]); }
+function wsWord(L){ var w = ''; for(var i=0;i<L.len;i++) w += S.puzzle.grid[L.r + (L.d==='D'?i:0)].charAt(L.c + (L.d==='A'?i:0)); return w; }
+function wsPaint(){
+  for(var r=0;r<12;r++) for(var c=0;c<12;c++) wsCells[r][c].classList.remove('sel');
+  if(wsSel){ var L = wsLine(wsSel.a, wsSel.b); if(L) wsEach(L, function(el){ el.classList.add('sel'); }); }
+  else if(wsAnchor) wsCells[wsAnchor.r][wsAnchor.c].classList.add('sel');
+}
+function wsShowFound(f){
+  wsEach(f, function(el){ el.classList.add('found'); });
+  var li = $('w-clues').children[f.i]; if(!li || li.classList.contains('ok')) return;
+  li.classList.add('ok');
+  var a = document.createElement('span'); a.className = 'ans'; a.textContent = wsWord(f); li.querySelector('.t').appendChild(a);
+  li.querySelector('.mark').textContent = '\u2713';
+}
+function wsProgress(){ $('w-found').textContent = S.found.length + '/' + S.puzzle.clues.length; }
+function wsTry(a, b){
+  var L = wsLine(a, b); if(!L || L.len < 2) return;
+  var m = wsMark(S.token, L.r, L.c, L.d, L.len), idx = -1;
+  S.puzzle.clues.forEach(function(q, i){ if(q.mark === m) idx = i; });
+  if(idx < 0){                       // not one of the hidden words
+    wsEach(L, function(el){ el.classList.add('badsel'); });
+    setTimeout(function(){ if(wsCells.length) wsEach(L, function(el){ el.classList.remove('badsel'); }); }, 450);
+    return;
+  }
+  if(S.found.some(function(f){ return f.i === idx; })) return;
+  var f = {r:L.r, c:L.c, d:L.d, len:L.len, i:idx};
+  S.found.push(f); store(S); wsShowFound(f); wsProgress();
+  if(S.found.length === S.puzzle.clues.length) askSubmit();
+}
+function wsPoint(ev){
+  var box = $('wgrid').getBoundingClientRect();
+  var c = Math.floor((ev.clientX - box.left) / wsSize), r = Math.floor((ev.clientY - box.top) / wsSize);
+  return {r: Math.max(0, Math.min(11, r)), c: Math.max(0, Math.min(11, c))};
+}
+(function(){
+  var host = $('wgrid');
+  host.addEventListener('pointerdown', function(ev){
+    if(!S || S.game !== 'ws') return;
+    ev.preventDefault();
+    var p = wsPoint(ev); wsSel = {a:p, b:p, moved:false};
+    try{ host.setPointerCapture(ev.pointerId); }catch(e){}
+    wsPaint();
+  });
+  host.addEventListener('pointermove', function(ev){
+    if(!wsSel) return;
+    var p = wsPoint(ev), a = wsSel.a;
+    // keep the drag on one straight line: across or down, whichever the finger has moved more along
+    if(Math.abs(p.r - a.r) > Math.abs(p.c - a.c)) p.c = a.c; else p.r = a.r;
+    if(p.r !== wsSel.b.r || p.c !== wsSel.b.c){ wsSel.b = p; wsSel.moved = true; wsPaint(); }
+  });
+  function end(){
+    if(!wsSel) return;
+    var s = wsSel; wsSel = null;
+    if(s.moved && (s.a.r !== s.b.r || s.a.c !== s.b.c)){ wsAnchor = null; wsTry(s.a, s.b); }
+    else if(wsAnchor && (wsAnchor.r !== s.a.r || wsAnchor.c !== s.a.c)){        // second tap: first letter ... last letter
+      var from = wsAnchor; wsAnchor = null;
+      if(wsLine(from, s.a)) wsTry(from, s.a); else wsAnchor = s.a;
+    }
+    else wsAnchor = wsAnchor ? null : s.a;
+    wsPaint();
+  }
+  host.addEventListener('pointerup', end);
+  host.addEventListener('pointercancel', function(){ wsSel = null; wsPaint(); });
+})();
+function openWS(){
+  var p = S.puzzle; D = S.d; SESSION = S.session;
+  var g = wsDraw($('wgrid'), p.grid); wsCells = g.cells; wsSize = g.size; wsSel = null; wsAnchor = null;
+  var ol = $('w-clues'); ol.innerHTML = '';
+  p.clues.forEach(function(q){
+    var li = document.createElement('li');
+    var b = document.createElement('b'); b.textContent = q.n;
+    var t = document.createElement('span'); t.className = 't'; t.textContent = q.clue + ' (' + q.len + ')';
+    var m = document.createElement('span'); m.className = 'mark';
+    li.appendChild(b); li.appendChild(t); li.appendChild(m); ol.appendChild(li);
+  });
+  S.found.forEach(wsShowFound);
+  $('who').hidden = false; $('who').innerHTML = ''; var nb = document.createElement('b'); nb.textContent = D.name || ''; $('who').appendChild(nb); $('who').appendChild(document.createTextNode('ARN-' + D.arn));
+  show('s-ws'); wsProgress();
+  tick(); clearInterval(timer); timer = setInterval(tick, 1000);
+}
+window.addEventListener('resize', function(){
+  if(!S || S.game !== 'ws' || $('s-ws').hidden) return;
+  var size = wsCellSize(), g = $('wgrid'); wsSize = size;
+  g.style.gridTemplateColumns = 'repeat(12,' + size + 'px)'; g.style.gridTemplateRows = 'repeat(12,' + size + 'px)'; g.style.fontSize = Math.round(size * 0.56) + 'px';
+});
+// result of a word search: found words green, missed words red, answers under the clues
+function showResultWS(res, p, playedAt){
+  lastGame = 'wordsearch';
+  var total = res.totalWords;
+  lastShare = {ws:true, correct:res.correctWords, total:total, timeSec:res.timeSec};
+  $('r-kicker').textContent = playedAt ? ('Word Search played on ' + fmtWhen(playedAt)) : 'Word Search submitted';
+  $('r-score').textContent = res.correctWords;
+  $('r-total').textContent = '/ ' + total + ' words found';
+  $('r-time').textContent = mmss(res.timeSec);
+  $('r-cells-l').textContent = 'Words missed'; $('r-cells').textContent = total - res.correctWords;
+  $('r-best').textContent = res.bestCorrect + '/' + total;
+  $('r-note').textContent = res.correctWords === total ? 'All words found. Well done!' : 'Blue words were found, red words were missed. The right answer is shown under every clue.';
+  $('b-again').textContent = 'Play a new word search';
+  msg('m-result','');
+  var host = $('rgrid'); host.className = 'grid ws'; host.onclick = null;
+  var cells = wsDraw(host, p.grid).cells;
+  res.entries.forEach(function(e){ if(e.ok || e.r == null) return; for(var i=0;i<e.len;i++) cells[e.r + (e.d==='D'?i:0)][e.c + (e.d==='A'?i:0)].classList.add('wrong'); });
+  res.entries.forEach(function(e){ if(!e.ok || e.r == null) return; for(var i=0;i<e.len;i++){ var el = cells[e.r + (e.d==='D'?i:0)][e.c + (e.d==='A'?i:0)]; el.classList.remove('wrong'); el.classList.add('found'); } });
+  $('r-hA').textContent = 'Clues'; $('r-colD').hidden = true; $('r-clues').classList.add('one');
+  var ol = $('rl-A'); ol.innerHTML = ''; ol.onclick = null;
+  res.entries.forEach(function(e){
+    var li = document.createElement('li'); li.className = e.ok ? 'ok' : 'no';
+    var b = document.createElement('b'); b.textContent = e.n;
+    var t = document.createElement('span'); t.className = 't'; t.textContent = e.clue + ' (' + e.len + ')';
+    if(e.answer){ var a = document.createElement('span'); a.className = 'ans'; a.textContent = e.answer; t.appendChild(a); }
+    var m = document.createElement('span'); m.className = 'mark'; m.textContent = e.ok ? '\u2713' : '\u2717';
+    li.appendChild(b); li.appendChild(t); li.appendChild(m); ol.appendChild(li);
+  });
+  show('s-result');
+}
+
+/* ---------------- submit ---------------- */
+function askSubmit(){
+  var text;
+  if(S.game === 'ws'){
+    var left = S.puzzle.clues.length - S.found.length;
+    $('mo-title').textContent = 'Submit your word search?';
+    text = left ? ('You still have ' + left + (left===1?' word':' words') + ' to find. Once submitted, this game cannot be changed.') : 'You have found all the words. Submit now to stop the timer.';
+  } else {
+    var p = refreshProgress(), empty = p.total - p.filled;
+    $('mo-title').textContent = 'Submit your crossword?';
+    text = empty ? ('You still have ' + empty + ' empty ' + (empty===1?'square':'squares') + '. Once submitted, this crossword cannot be changed.') : 'All squares are filled. Once submitted, this crossword cannot be changed.';
+  }
+  $('mo-text').textContent = text;
+  msg('m-modal',''); $('modal').hidden = false; $('mo-yes').focus();
+}
+$('b-submit').addEventListener('click', askSubmit);
+$('b-wsubmit').addEventListener('click', askSubmit);
+$('mo-no').addEventListener('click', function(){ if(!busy) $('modal').hidden = true; });
+$('mo-yes').addEventListener('click', function(){
+  if(busy || !S) return;
+  setBusy($('mo-yes'), true, 'Submitting');
+  var data = {attemptId:S.attemptId, token:S.token};
+  if(S.game === 'ws') data.found = S.found.map(function(f){ return {r:f.r, c:f.c, d:f.d, len:f.len}; });
+  else data.fills = S.fills.map(function(row){ return row.map(function(ch){ return ch || '-'; }).join(''); });
+  post('/api/submit', data).then(function(res){
+    setBusy($('mo-yes'), false);
+    if(!res.ok){ msg('m-modal', (res.message || 'Could not submit.') + ' Your answers are safe on this device - please try again.'); return; }
+    $('modal').hidden = true; clearInterval(timer); store(null);
+    var done = S; S = null;
+    if(done.game === 'ws') showResultWS(res, done.puzzle, null); else showResult(res, done.puzzle, done.fills, null);
+  });
+});
+// fills: what was typed, as rows (arrays or strings). playedAt is set when an old game is reopened.
+function showResult(res, p, fills, playedAt){
+  var typed = function(r, c){ var ch = (typeof fills[r] === 'string' ? fills[r].charAt(c) : (fills[r] || [])[c]) || ''; return /[A-Za-z]/.test(ch) ? ch.toUpperCase() : ''; };
+  lastGame = 'crossword';
+  lastShare = {ws:false, correct:res.correctWords, total:res.totalWords, timeSec:res.timeSec};
+  $('r-kicker').textContent = playedAt ? ('Crossword played on ' + fmtWhen(playedAt)) : 'Crossword submitted';
+  $('r-cells-l').textContent = 'Squares correct'; $('r-hA').textContent = 'Across'; $('r-colD').hidden = false; $('r-clues').classList.remove('one');
+  $('rgrid').className = 'grid'; $('b-again').textContent = 'Play a new crossword';
+  $('r-score').textContent = res.correctWords;
+  $('r-total').textContent = '/ ' + res.totalWords + ' words correct';
+  $('r-time').textContent = mmss(res.timeSec);
+  $('r-cells').textContent = res.correctCells + '/' + res.totalCells;
+  $('r-best').textContent = res.bestCorrect + '/' + res.totalWords;
+  $('r-note').textContent = res.correctWords === res.totalWords ? 'Perfect score. Well done!' :
+    'Green squares are correct, red squares are wrong or empty. The right answer is shown under every clue.';
+  msg('m-result','');
+  buildModel(p);
+  var byKey = {}; res.entries.forEach(function(e){ byKey[e.n + e.d] = e; });
+  drawGrid($('rgrid'), p, null);
+  for(var r=0;r<p.rows;r++) for(var c=0;c<p.cols;c++) if(cells[r][c]){
+    cells[r][c].txt.textContent = typed(r, c);
+    cells[r][c].el.classList.add(res.marks[r].charAt(c) === '1' ? 'right' : 'wrong');
+  }
+  drawClues('rl-', entries.map(function(e){ return byKey[e.n + e.d] || {ok:false}; }));
+  show('s-result');
+}
+
+/* ---------------- share the result ---------------- */
+var lastShare = null, shareBlob = null;
+// the address people are invited to play at: this page, unless window.FX_SHARE_URL names another
+function shareUrl(){ return window.FX_SHARE_URL || (location.origin + location.pathname); }
+function shareMessage(){
+  var s = lastShare, all = s.correct === s.total;
+  var did = s.ws
+    ? (all ? 'I found all ' + s.total + ' hidden words in the Financial Word Search' : 'I found ' + s.correct + ' of ' + s.total + ' hidden words in the Financial Word Search')
+    : (all ? 'I solved all ' + s.total + ' words of the Financial Crossword' : 'I solved ' + s.correct + ' of ' + s.total + ' words of the Financial Crossword');
+  return did + ' by The Excelist in ' + mmss(s.timeSec) + '. Mutual fund distributors, can you beat my ' + (all ? 'time' : 'score') + '?\nPlay here: ' + shareUrl() + '\n#MutualFunds #MFD #TheExcelist';
+}
+// a square picture of the result, for Instagram, WhatsApp Status and the like
+function shareCard(){
+  var s = lastShare, all = s.correct === s.total, c = document.createElement('canvas'), x = c.getContext('2d');
+  c.width = 1080; c.height = 1080;
+  var font = function(px, bold){ x.font = (bold ? '800 ' : '500 ') + px + 'px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif'; };
+  x.fillStyle = '#F2F6FC'; x.fillRect(0, 0, 1080, 1080);
+  x.fillStyle = '#fff'; x.fillRect(50, 50, 980, 980);
+  x.fillStyle = '#004AAD'; x.fillRect(50, 50, 980, 14); x.fillRect(50, 916, 980, 114);
+  var logo = $('who').parentNode.querySelector('.logo');
+  try{ if(logo && logo.naturalWidth){ var w = 560, h = w * logo.naturalHeight / logo.naturalWidth; x.drawImage(logo, 540 - w/2, 110, w, h); } }catch(e){}
+  x.textAlign = 'center';
+  x.fillStyle = '#004AAD'; font(46, true); x.fillText(s.ws ? 'FINANCIAL WORD SEARCH' : 'FINANCIAL CROSSWORD', 540, 348);
+  if(all){
+    x.fillStyle = '#FFD452'; x.fillRect(300, 380, 480, 64);
+    x.fillStyle = '#0B1F3A'; font(34, true); x.fillText(s.ws ? 'ALL WORDS FOUND' : 'ALL WORDS SOLVED', 540, 424);
+  }
+  x.fillStyle = '#004AAD'; font(230, true); x.fillText(s.correct + '/' + s.total, 540, 650);
+  x.fillStyle = '#5B6B82'; font(44, false); x.fillText(s.ws ? 'words found' : 'words correct', 540, 716);
+  x.fillStyle = '#0B1F3A'; font(50, true); x.fillText('Time taken  ' + mmss(s.timeSec), 540, 796);
+  if(D){
+    var name = D.name || ''; font(38, true);
+    while(name.length > 4 && x.measureText(name).width > 880) name = name.slice(0, -2);
+    if(name !== (D.name || '')) name += '...';
+    x.fillText(name, 540, 856);
+    x.fillStyle = '#5B6B82'; font(32, false); x.fillText('ARN-' + D.arn, 540, 898);
+  }
+  x.fillStyle = '#fff'; font(34, true); x.fillText('For Mutual Fund Distributors  |  Educate - Elevate - Excel', 540, 985);
+  return c;
+}
+function shareLinks(){
+  var text = $('sh-text').value, url = shareUrl(), e = encodeURIComponent;
+  $('sh-wa').href = 'https://wa.me/?text=' + e(text);
+  $('sh-fb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + e(url);
+  $('sh-x').href = 'https://twitter.com/intent/tweet?text=' + e(text);
+  $('sh-tg').href = 'https://t.me/share/url?url=' + e(url) + '&text=' + e(text.replace(url, '').replace(/\n+/g, ' ').trim());
+  $('sh-li').href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + e(url);
+}
+function shareNote(text){ msg('sh-msg', text, true); }
+function copyMessage(then){
+  var text = $('sh-text').value, ok = function(){ if(then) then(true); }, no = function(){
+    var done = false; try{ $('sh-text').focus(); $('sh-text').select(); done = document.execCommand('copy'); }catch(e){}
+    if(then) then(done);
+  };
+  try{ navigator.clipboard.writeText(text).then(ok, no); }catch(e){ no(); }
+}
+function canShareFile(){
+  try{ return !!(shareBlob && navigator.share && navigator.canShare && navigator.canShare({files:[new File([shareBlob], 'result.png', {type:'image/png'})]})); }catch(e){ return false; }
+}
+function sharePicture(){
+  var file = new File([shareBlob], 'financial-game-result.png', {type:'image/png'});
+  navigator.share({files:[file], text:$('sh-text').value}).catch(function(){});
+}
+$('b-share').addEventListener('click', function(){
+  if(!lastShare) return;
+  var c = shareCard(); shareBlob = null;
+  $('sh-img').src = c.toDataURL('image/png');
+  if(c.toBlob) c.toBlob(function(b){ shareBlob = b; $('sh-native').hidden = !canShareFile(); });
+  $('sh-text').value = shareMessage(); shareLinks(); msg('sh-msg','');
+  $('sh-native').hidden = true;
+  $('share').hidden = false;
+});
+$('sh-text').addEventListener('input', shareLinks);
+$('sh-close').addEventListener('click', function(){ $('share').hidden = true; });
+$('share').addEventListener('click', function(ev){ if(ev.target === $('share')) $('share').hidden = true; });
+$('sh-copy').addEventListener('click', function(){ copyMessage(function(ok){ shareNote(ok ? 'Message copied.' : 'Could not copy. Select the message and copy it by hand.'); }); });
+// these three open with only the link: the message is copied so it can be pasted into the post
+['sh-fb','sh-li'].forEach(function(id){ $(id).addEventListener('click', function(){ copyMessage(function(ok){ if(ok) shareNote('Message copied. Paste it into your post.'); }); }); });
+$('sh-ig').addEventListener('click', function(){
+  if(canShareFile()){ copyMessage(); sharePicture(); return; }
+  copyMessage(function(ok){ shareNote((ok ? 'Message copied. ' : '') + 'Now save the picture (press and hold it) and post it on Instagram.'); });
+});
+$('sh-native').addEventListener('click', function(){ if(canShareFile()) sharePicture(); });
+$('sh-save').addEventListener('click', function(){
+  if(!shareBlob){ shareNote('Press and hold the picture to save it.'); return; }
+  var a = document.createElement('a'); a.href = URL.createObjectURL(shareBlob); a.download = 'financial-game-result.png';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 3000);
+});
+
+/* ---------------- resume an unfinished game after a refresh ---------------- */
+var saved = load();
+if(saved && saved.puzzle && saved.attemptId && Date.now() - saved.t0 < 6*3600*1000){ S = saved; if(S.game === 'ws') openWS(); else { S.game = 'cw'; openGame(); } }
+else { store(null); show('s-login'); }
+
+/* demo-only additions */
+demoServer.arns().forEach(function(a){
+  var b = document.createElement('button'); b.type = 'button'; b.textContent = a;
+  b.onclick = function(){ $('arn').value = a; $('em').value = demoServer.emailOf(a); msg('m-login',''); $('em').focus(); };
+  $('demo-chips').appendChild(b);
+});
+$('sh-save').hidden = true;
+canShareFile = function(){ return false; };      // phone sharing and file saving work on the live portal, not inside this demo viewer
+(function(){ var n = document.createElement('p'); n.className = 'demotip'; n.style.marginTop = '10px';
+  n.textContent = 'Demo: the live portal also has "Share picture from this phone" (opens the share list of the phone, including Instagram and WhatsApp Status) and "Save picture". The link in the message is this demo page; the live portal shares its own address.';
+  $('sh-copy').parentNode.insertBefore(n, $('sh-copy')); })();
+$('b-demofind').onclick = function(){
+  if(!S || S.game !== 'ws') return;
+  demoServer.wsHints(S.attemptId).forEach(function(h){ wsTry({r:h.r, c:h.c}, {r:h.r + (h.d==='D'?h.len-1:0), c:h.c + (h.d==='A'?h.len-1:0)}); });
+};
+$('b-demofill').onclick = function(){
+  var g = S && demoServer.almostSolved(S.attemptId); if(!g) return;
+  for(var r=0;r<g.length;r++) for(var c=0;c<g[r].length;c++) if(cells[r][c]){ S.fills[r][c] = g[r][c] || ''; cells[r][c].txt.textContent = g[r][c] || ''; }
+  refreshProgress(); selectEntry(entries.length - 1, false);
+};
+})();
+
+}
+function mountAdmin(root, host, fetch, sessionStorage){
+
+(function(){
+'use strict';
+var API = (window.FX_API_BASE || '').replace(/\/+$/, '');
+var $ = function(id){ return host.querySelector('#a-' + id); };
+var token = null, tab = 'leaderboard', page = 1, SIZE = 50, autoTimer = null, lastCount = 0;
+try{ token = sessionStorage.getItem('fx_admin'); }catch(e){}
+
+function api(path, opts){
+  opts = opts || {};
+  opts.headers = Object.assign({'authorization':'Bearer ' + (token || '')}, opts.body ? {'content-type':'application/json'} : {});
+  return fetch(API + '/api/admin/' + path, opts).then(function(res){
+    if(res.status === 401 && path !== 'login'){ logout(); throw new Error('login'); }
+    return opts.raw ? res : res.json();
+  });
+}
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function mmss(sec){ if(sec == null) return '-'; var m = Math.floor(sec/60), s = sec%60; return (m<10?'0':'')+m+':'+(s<10?'0':'')+s; }
+function ist(iso){ if(!iso) return '-'; var d = new Date(Date.parse(iso) + 19800000).toISOString(); return d.slice(8,10)+'-'+d.slice(5,7)+'-'+d.slice(0,4)+' '+d.slice(11,16); }
+function todayIst(){ return new Date(Date.now() + 19800000).toISOString().slice(0,10); }
+function gname(g){ return g === 'wordsearch' ? 'Word Search' : 'Crossword'; }
+// the leaderboard is always for one game; the other lists can show all games
+function syncGame(){
+  $('game-l').hidden = tab === 'players';
+  var all = $('game').options[0]; all.hidden = all.disabled = tab === 'leaderboard';
+  if(tab === 'leaderboard' && !$('game').value) $('game').value = 'crossword';
+}
+function contact(r){ return esc(r.mobile || '-') + '<span class="sub">' + esc(r.email || '') + '</span>'; }
+function who(r){ return '<b>' + esc(r.name || '-') + '</b>' + (r.source === 'manual' ? ' <span class="pill no">Not verified with AMFI</span>' : '') + '<span class="sub">ARN-' + esc(r.arn) + (r.city ? ' &middot; ' + esc(r.city) : '') + '</span>'; }
+
+function logout(){ token = null; try{ sessionStorage.removeItem('fx_admin'); }catch(e){} clearInterval(autoTimer); $('auto').checked = false; $('s-app').hidden = true; $('b-logout').hidden = true; $('s-login').hidden = false; }
+$('b-logout').onclick = logout;
+$('f-login').onsubmit = function(ev){
+  ev.preventDefault(); $('b-login').disabled = true; $('m-login').hidden = true;
+  fetch(API + '/api/admin/login', {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({password:$('pw').value})})
+    .then(function(r){ return r.json(); }).then(function(res){
+      $('b-login').disabled = false;
+      if(!res.ok){ $('m-login').hidden = false; $('m-login').textContent = res.message || 'Login failed.'; return; }
+      token = res.token; try{ sessionStorage.setItem('fx_admin', token); }catch(e){} $('pw').value = ''; enter();
+    }).catch(function(){ $('b-login').disabled = false; $('m-login').hidden = false; $('m-login').textContent = 'No connection. Try again.'; });
+};
+function enter(){ $('s-login').hidden = true; $('s-app').hidden = false; $('b-logout').hidden = false; $('date').value = todayIst(); syncGame(); refresh(); }
+
+function query(extra){
+  var p = [];
+  if($('period').value === 'day' && $('date').value) p.push('date=' + encodeURIComponent($('date').value));
+  if($('q').value.trim()) p.push('q=' + encodeURIComponent($('q').value.trim()));
+  if(tab === 'attempts' && $('status').value) p.push('status=' + $('status').value);
+  if(tab !== 'players' && $('game').value) p.push('game=' + $('game').value);
+  return tab + '?' + p.concat(extra || []).join('&');
+}
+function refresh(){ overview(); loadTable(); }
+function overview(){
+  api('overview').then(function(o){
+    if(!o.ok) return;
+    var c = o.day.crossword, w = o.day.wordsearch, tc = o.total.crossword, tw = o.total.wordsearch;
+    var avg = function(x){ return x.avg_score == null ? '-' : x.avg_score; };
+    var t = [
+      ['Playing today', o.players, (c.started + w.started) + ' games started'],
+      ['Crossword today', c.submitted, 'submitted, average ' + avg(c) + ' of 20, ' + c.perfect + ' perfect'],
+      ['Word Search today', w.submitted, 'submitted, average ' + avg(w) + ' of 15, ' + w.perfect + ' perfect'],
+      ['Distributors onboarded', o.all.registered, o.all.played + ' have submitted a game'],
+      ['Games in total', tc.started + tw.started, tc.submitted + ' crosswords and ' + tw.submitted + ' word searches submitted'],
+      ['Rewarded', o.all.rewarded, 'marked by admin'],
+    ];
+    $('tiles').innerHTML = t.map(function(x){ return '<div class="tile"><span>' + x[0] + '</span><b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + '</small></div>'; }).join('');
+  }).catch(function(){});
+}
+function loadTable(){
+  api(query(['page=' + page, 'size=' + SIZE])).then(function(res){
+    if(!res.ok) return;
+    var rows = res.rows, h = '';
+    lastCount = rows.length;
+    if(tab === 'leaderboard'){
+      h = '<tr><th>Rank</th><th>Distributor</th><th>Contact</th><th class="num">' + (res.game === 'wordsearch' ? 'Word Search' : 'Crossword') + ' best</th><th class="num">Time</th><th class="num">Games</th><th>Achieved (IST)</th><th>Reward</th></tr>' +
+        rows.map(function(r){ return '<tr><td class="rank">' + r.rank + '</td><td>' + who(r) + '</td><td>' + contact(r) + '</td><td class="num"><b>' + r.correct + '</b> / ' + res.total + '</td><td class="num">' + mmss(r.time_sec) + '</td><td class="num">' + r.plays + '</td><td>' + ist(r.at) + '</td><td><label style="white-space:nowrap"><input type="checkbox" data-reward="' + esc(r.arn) + '"' + (r.rewarded ? ' checked' : '') + '> Rewarded</label></td></tr>'; }).join('');
+    } else if(tab === 'attempts'){
+      h = '<tr><th>Distributor</th><th>Game</th><th>Started (IST)</th><th>Status</th><th class="num">Correct words</th><th class="num">Squares filled</th><th class="num">Squares correct</th><th class="num">Time</th></tr>' +
+        rows.map(function(r){ var s = r.status === 'submitted'; return '<tr class="click" data-attempt="' + r.id + '"><td>' + who(r) + '</td><td>' + gname(r.game) + '</td><td>' + ist(r.started_at) + '</td><td>' + (s ? '<span class="pill ok">Submitted</span>' : '<span class="pill na">Not submitted</span>') + '</td><td class="num">' + (s ? '<b>' + r.correct_words + '</b> / ' + r.total_words : '-') + '</td><td class="num">' + (s && r.total_cells ? r.filled_cells + ' / ' + r.total_cells : '-') + '</td><td class="num">' + (s && r.total_cells ? r.correct_cells + ' / ' + r.total_cells : '-') + '</td><td class="num">' + (s ? mmss(r.time_sec) : '-') + '</td></tr>'; }).join('');
+    } else {
+      h = '<tr><th>Distributor</th><th>Contact</th><th>ARN valid till</th><th>Last game (IST)</th><th class="num">Started</th><th class="num">Submitted</th><th class="num">Crossword best</th><th class="num">Word Search best</th></tr>' +
+        rows.map(function(r){ return '<tr><td>' + who(r) + '</td><td>' + contact(r) + '</td><td>' + esc((r.valid_till || '-').slice(0,10)) + '</td><td>' + ist(r.last_login) + '</td><td class="num">' + r.logins + '</td><td class="num">' + (r.plays + r.ws_plays) + '</td><td class="num">' + (r.plays ? r.best_correct + ' / 20 in ' + mmss(r.best_time) : '-') + '</td><td class="num">' + (r.ws_plays ? r.ws_best + ' / 15 in ' + mmss(r.ws_time) : '-') + '</td></tr>'; }).join('');
+    }
+    $('table').innerHTML = h; $('table').hidden = !rows.length; $('empty').hidden = !!rows.length;
+    $('pageinfo').textContent = 'Page ' + page + (rows.length ? ' - showing ' + rows.length + ' rows' : '');
+    $('b-prev').disabled = page <= 1; $('b-next').disabled = rows.length < SIZE;
+  }).catch(function(){});
+}
+root.querySelector('.tabs').onclick = function(ev){
+  var b = ev.target.closest('button'); if(!b) return;
+  tab = b.dataset.tab; page = 1;
+  [].forEach.call(this.children, function(x){ x.classList.toggle('on', x === b); });
+  $('status').hidden = tab !== 'attempts';
+  syncGame(); loadTable();
+};
+function changed(){ page = 1; loadTable(); }
+$('period').onchange = function(){ $('date').hidden = this.value !== 'day'; changed(); };
+$('date').onchange = changed; $('status').onchange = changed; $('game').onchange = changed;
+var qt; $('q').oninput = function(){ clearTimeout(qt); qt = setTimeout(changed, 350); };
+$('b-refresh').onclick = refresh;
+$('b-prev').onclick = function(){ if(page > 1){ page--; loadTable(); } };
+$('b-next').onclick = function(){ if(lastCount >= SIZE){ page++; loadTable(); } };
+$('auto').onchange = function(){ clearInterval(autoTimer); if(this.checked) autoTimer = setInterval(refresh, 30000); };
+$('b-csv').onclick = function(){
+  api(query(['format=csv', 'size=20000']), {raw:true}).then(function(res){ return res.blob(); }).then(function(blob){
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'financial-' + (tab !== 'players' && $('game').value ? $('game').value + '-' : 'games-') + tab + ($('period').value === 'day' ? '-' + $('date').value : '-all') + '.csv';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  }).catch(function(){});
+};
+$('table').onchange = function(ev){
+  var box = ev.target.closest('[data-reward]'); if(!box) return;
+  api('reward', {method:'POST', body:JSON.stringify({arn:box.dataset.reward, rewarded:box.checked})}).then(overview).catch(function(){ box.checked = !box.checked; });
+};
+$('table').onclick = function(ev){
+  var tr = ev.target.closest('[data-attempt]'); if(!tr) return;
+  api('attempt?id=' + tr.dataset.attempt).then(function(a){
+    if(!a.ok) return;
+    var s = a.status === 'submitted';
+    var ws = a.game === 'wordsearch';
+    $('detail').innerHTML = '<h2>' + esc(a.name) + ' <span class="muted">ARN-' + esc(a.arn) + ' &middot; ' + gname(a.game) + '</span></h2>' +
+      '<p class="muted small">Started ' + ist(a.started_at) + (s ? ' &middot; submitted ' + ist(a.submitted_at) + ' &middot; time ' + mmss(a.time_sec) + ' &middot; <b>' + a.correctWords + ' of ' + a.totalWords + '</b> words ' + (ws ? 'found' : 'correct') : ' &middot; not submitted') + '</p>' +
+      '<div class="tablebox"><table><tr><th>No.</th><th>Clue</th><th>Correct answer</th><th>' + (ws ? 'Found by distributor' : 'Typed by distributor') + '</th><th></th></tr>' +
+      a.entries.map(function(e){ return '<tr><td><b>' + e.n + (ws ? '' : (e.d === 'A' ? ' Across' : ' Down')) + '</b></td><td>' + esc(e.clue) + '</td><td><b>' + esc(e.answer) + '</b></td><td>' + (s ? esc(e.typed || '-') : '-') + '</td><td>' + (s ? (e.ok ? '<span class="pill ok">' + (ws ? 'Found' : 'Correct') + '</span>' : '<span class="pill no">' + (ws ? 'Missed' : 'Wrong') + '</span>') : '') + '</td></tr>'; }).join('') + '</table></div>';
+    $('modal').hidden = false;
+  }).catch(function(){});
+};
+$('b-close').onclick = function(){ $('modal').hidden = true; };
+$('modal').onclick = function(ev){ if(ev.target === this) this.hidden = true; };
+
+if(token) enter();
+
+/* demo-only additions */
+$('b-csv').onclick = function(){ $('demo-note').hidden = false; };
+host.__refresh = function(){ if(token) refresh(); };
+})();
+
+}
+(function(){
+  var P = document.getElementById('P'), A = document.getElementById('A');
+  mountPlayer(P, P, demoServer.fetch, noStore);
+  mountAdmin(A, A, demoServer.fetch, noStore);
+  function view(v){
+    var admin = v === 'admin';
+    P.hidden = admin; A.hidden = !admin;
+    document.getElementById('v-player').classList.toggle('on', !admin);
+    document.getElementById('v-admin').classList.toggle('on', admin);
+    if(admin && A.__refresh) A.__refresh();
+    window.scrollTo(0, 0);
+  }
+  document.getElementById('v-player').onclick = function(){ location.hash = 'player'; view('player'); };
+  document.getElementById('v-admin').onclick = function(){ location.hash = 'admin'; view('admin'); };
+  window.addEventListener('hashchange', function(){ view(location.hash === '#admin' ? 'admin' : 'player'); });
+  view(location.hash === '#admin' ? 'admin' : 'player');
+})();
+</script>
+</body>
+</html>

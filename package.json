@@ -1,0 +1,18 @@
+{
+  "name": "financial-crossword",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Financial Crossword for Mutual Fund Distributors - organised by The Excelist",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs && wrangler dev",
+    "db:local": "wrangler d1 execute financial-crossword --local --file=schema.sql",
+    "db:remote": "wrangler d1 execute financial-crossword --remote --file=schema.sql",
+    "deploy": "node build.mjs && wrangler deploy"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "wrangler": "^4.0.0"
+  }
+}

@@ -1,0 +1,19 @@
+name = "financial-crossword"
+main = "dist/worker.js"
+compatibility_date = "2025-06-01"
+
+# Settings ("1" = on, "0" = off)
+[vars]
+MASK_CONTACT = "1"      # player sees mobile/email partly hidden (admin always sees them in full)
+REVEAL_ANSWERS = "1"    # player sees the correct answers after submitting ("0" hides them)
+ALLOW_MANUAL = "0"      # "1" lets a player type name/mobile/email (unverified) if AMFI cannot be reached
+AMFI_CACHE_DAYS = "30"  # how long AMFI details are remembered before fetching again
+
+# Secrets (set once, never written in this file):
+#   npx wrangler secret put ADMIN_PASSWORD
+#   npx wrangler secret put SECRET
+
+[[d1_databases]]
+binding = "DB"
+database_name = "financial-crossword"
+database_id = "PASTE-YOUR-D1-DATABASE-ID-HERE"

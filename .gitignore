@@ -1,0 +1,13 @@
+# installed packages and local test data
+node_modules/
+.wrangler/
+
+# local passwords for testing - never commit
+.dev.vars
+.env
+
+# made again by "npm run build"
+build/
+src/generated.js
+
+.DS_Store

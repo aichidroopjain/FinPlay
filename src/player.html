@@ -1,0 +1,915 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#004AAD">
+<title>Financial Crossword and Word Search | The Excelist</title>
+<style>
+:root{
+  --navy:#004AAD; --navy-d:#00337A; --sky:#51ADE5; --ink:#0B1F3A; --muted:#5B6B82;
+  --bg:#F2F6FC; --card:#fff; --line:#D3DEEE; --hl:#D9E9FB; --cur:#FFD452;
+  --ok:#157F47; --ok-bg:#DDF3E6; --bad:#BF2F25; --bad-bg:#FBE3E0;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none!important}
+.wrap{max-width:980px;margin:0 auto;padding:0 14px}
+.top{background:#fff;border-bottom:3px solid var(--navy)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px}
+.logo{height:38px;width:auto;display:block}
+.who{font-size:13px;text-align:right;line-height:1.25;color:var(--muted);min-width:0}
+.who b{display:block;color:var(--ink);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+body.playing .logo{height:28px}
+body.playing .top .wrap{min-height:44px}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 18px;margin:18px auto;max-width:460px;box-shadow:0 6px 22px rgba(0,50,120,.07)}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--navy);font-weight:700;margin:0 0 4px}
+h1{font-size:28px;line-height:1.15;margin:0 0 8px;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:20px;margin:0 0 10px}
+p{margin:0 0 12px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+.arnbox{display:flex;border:2px solid var(--navy);border-radius:10px;overflow:hidden;background:#fff}
+.arnbox span{background:var(--navy);color:#fff;font-weight:700;padding:0 14px;display:flex;align-items:center;letter-spacing:.04em}
+.arnbox input{flex:1;min-width:0;border:0;outline:0;padding:13px 12px;font-size:20px;font-weight:600;letter-spacing:.06em}
+.field{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:12px;outline:0;background:#fff}
+.field:focus{border-color:var(--navy)}
+.btn{display:block;width:100%;border:0;border-radius:10px;background:var(--navy);color:#fff;font-weight:700;padding:14px 16px;margin-top:16px;font-size:16px}
+.btn:hover{background:var(--navy-d)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--navy);margin-top:10px}
+.btn.small{display:inline-block;width:auto;padding:8px 14px;margin:0;font-size:14px}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.msg{margin-top:12px;padding:10px 12px;border-radius:10px;font-size:14px;background:var(--bad-bg);color:var(--bad)}
+.msg.info{background:var(--hl);color:var(--navy-d)}
+.facts{list-style:none;margin:6px 0 0;padding:0;border-top:1px solid var(--line)}
+.facts li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.facts span{color:var(--muted);flex:none}
+.facts b{text-align:right;word-break:break-word;font-weight:600}
+.rules{margin:14px 0 0;padding-left:18px;font-size:14px;color:var(--muted)}
+.rules li{margin:3px 0}
+.h3{margin:18px 0 6px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--navy)}
+.hist{list-style:none;margin:0;padding:0;border-top:1px solid var(--line);max-height:264px;overflow:auto}
+.hist li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.hist .when{flex:1;min-width:0;color:var(--muted);font-variant-numeric:tabular-nums;font-size:13px;line-height:1.3}
+.hist .when em{display:block;font-style:normal;font-weight:700;color:var(--ink);font-size:14px}
+.hist b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.hist .t{color:var(--muted);font-variant-numeric:tabular-nums;width:44px;text-align:right}
+.hist button{border:1.5px solid var(--navy);background:#fff;color:var(--navy);border-radius:8px;padding:5px 10px;font-weight:700;font-size:13px;white-space:nowrap}
+.hist .ns{color:var(--muted);font-size:13px;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--bad-bg);color:var(--bad);margin-left:6px;vertical-align:middle}
+
+/* ---------- game ---------- */
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;display:flex;align-items:center;gap:10px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:5px 10px;font-size:13px;color:var(--muted);line-height:1.2}
+.stat b{display:block;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+.bar .btn{margin:0 0 0 auto;width:auto;padding:10px 18px}
+.play{display:grid;gap:16px;grid-template-columns:1fr}
+.gridbox{display:flex;justify-content:center}
+.grid{position:relative;display:grid;gap:0;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.cell{position:relative;background:#fff;border:1.5px solid var(--ink);margin:-.75px;display:flex;align-items:center;justify-content:center;font-weight:700;text-transform:uppercase;cursor:pointer;line-height:1;padding:0;border-radius:0}
+.cell i{position:absolute;top:1px;left:2px;font-style:normal;font-weight:600;font-size:.36em;color:var(--muted);line-height:1}
+.cell.hl{background:var(--hl)}
+.cell.cur{background:var(--cur);z-index:1}
+.cell.right{background:var(--ok-bg);color:var(--ok)}
+.cell.wrong{background:var(--bad-bg);color:var(--bad)}
+.grid.ws{touch-action:none;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden;background:#fff}
+.grid.ws .cell{border:0;margin:0;cursor:pointer;box-shadow:inset 0 0 0 .5px #D6E0EF}
+.cell.found{background:#CFE6FB;color:var(--navy-d)}
+.cell.sel{background:var(--cur)}
+.cell.badsel{background:var(--bad-bg);color:var(--bad)}
+.wshelp{margin:0 0 10px;font-size:13.5px;color:var(--muted)}
+.clues{display:grid;grid-template-columns:1fr;gap:6px 22px}
+.clues.one li{cursor:default}
+.clues h3{margin:8px 0 4px;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--navy)}
+.clues ol{list-style:none;margin:0;padding:0}
+.clues li{display:flex;gap:8px;padding:7px 8px;border-radius:8px;font-size:14.5px;cursor:pointer;line-height:1.35}
+.clues li b{flex:none;width:22px;text-align:right;color:var(--navy)}
+.clues li.on{background:var(--hl)}
+.clues li.filled .t{color:var(--muted)}
+.clues li.filled b::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--sky);margin-left:3px;vertical-align:middle}
+.clues li .mark{flex:none;font-weight:700;margin-left:auto;padding-left:6px}
+.clues li.ok .mark{color:var(--ok)} .clues li.no .mark{color:var(--bad)}
+.clues li .ans{display:block;font-weight:700;letter-spacing:.08em;font-size:13px;margin-top:2px;color:var(--ok)}
+.clues li .typed{display:block;font-size:12.5px;color:var(--bad);letter-spacing:.06em}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fff;border-top:2px solid var(--navy);padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px rgba(0,40,100,.12)}
+.cluebar{display:flex;align-items:stretch;gap:6px;max-width:640px;margin:0 auto}
+.cluebar button{flex:none;width:40px;border:0;border-radius:8px;background:var(--hl);color:var(--navy);font-size:22px;font-weight:700;line-height:1}
+.cluebar div{flex:1;min-width:0;font-size:14px;line-height:1.3;display:flex;align-items:center;min-height:44px;padding:2px 4px}
+.cluebar div b{color:var(--navy);margin-right:6px;flex:none}
+.kb{max-width:640px;margin:6px auto 0;display:grid;gap:5px}
+.kb .row{display:flex;gap:4px;justify-content:center}
+.kb button{flex:1 1 0;max-width:58px;height:42px;border:0;border-radius:7px;background:#E7EEF8;font-weight:700;font-size:17px;padding:0;color:var(--ink);touch-action:manipulation}
+.kb button:active{background:var(--sky);color:#fff}
+.kb button.wide{flex:1.6 1 0;max-width:90px;background:var(--navy);color:#fff;font-size:14px}
+@media (hover:hover) and (pointer:fine){ .kb{display:none} }
+@media (min-width:860px){
+  .play{grid-template-columns:auto 1fr;align-items:start}
+  .clues{grid-template-columns:1fr 1fr}
+  .clues.one{grid-template-columns:1fr}
+}
+
+/* ---------- result ---------- */
+.score{display:flex;align-items:baseline;gap:8px;justify-content:center;margin:6px 0 2px}
+.score b{font-size:64px;line-height:1;color:var(--navy);letter-spacing:-.02em}
+.score span{font-size:22px;color:var(--muted);font-weight:600}
+.center{text-align:center}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}
+.trio .stat{text-align:center}
+
+.modal{position:fixed;inset:0;z-index:30;background:rgba(8,25,55,.55);display:flex;align-items:center;justify-content:center;padding:18px}
+.modal .card{margin:0;width:100%;max-width:380px}
+#share{align-items:flex-start;overflow:auto}
+#share .card{margin:auto;max-width:420px}
+.btn.share{background:var(--sky);color:var(--ink);margin-top:10px}
+.btn.share:hover{background:#3C9BD6}
+.shimg{display:block;width:100%;max-width:300px;height:auto;margin:4px auto 12px;border-radius:12px;border:1px solid var(--line)}
+.shtext{width:100%;resize:vertical;font-size:14px;line-height:1.4;min-height:104px}
+.shgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.shgrid a,.shgrid button{display:flex;align-items:center;justify-content:center;min-height:44px;border:0;border-radius:10px;color:#fff;font-weight:700;font-size:14px;text-decoration:none;padding:0 6px;text-align:center}
+.sh-wa{background:#128C4B}.sh-fb{background:#1877F2}.sh-ig{background:linear-gradient(45deg,#C13584,#E1306C 55%,#F77737)}
+.sh-x{background:#111}.sh-tg{background:#1D8DC4}.sh-li{background:#0A66C2}
+.spin{display:inline-block;width:16px;height:16px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+footer{text-align:center;font-size:12px;color:var(--muted);padding:18px 14px 26px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <img class="logo" src="__LOGO__" alt="The Excelist - Educate, Elevate, Excel">
+  <div class="who" id="who" hidden></div>
+</div></header>
+
+<main class="wrap">
+
+  <!-- 1. ARN login -->
+  <section class="card" id="s-login">
+    <p class="kicker">For Mutual Fund Distributors</p>
+    <h1>Financial Crossword and Word Search</h1>
+    <p class="muted">Two games on mutual fund distribution: a crossword with 10 Across and 10 Down clues, and a word search with 15 hidden words. You get a brand-new puzzle every time you play.</p>
+    <form id="f-login" autocomplete="off" novalidate>
+      <label for="arn">Enter your ARN number</label>
+      <div class="arnbox"><span>ARN-</span><input id="arn" inputmode="numeric" pattern="[0-9]*" maxlength="9" placeholder="e.g. 123456" required></div>
+      <label for="em">Email ID registered with your ARN</label>
+      <input class="field" id="em" type="email" inputmode="email" maxlength="120" autocomplete="email" placeholder="As per AMFI records" required>
+      <p class="small muted" style="margin:8px 0 0">Your ARN and email ID are checked against AMFI records.</p>
+      <button class="btn" id="b-login" type="submit">Continue</button>
+    </form>
+    <div class="msg" id="m-login" hidden role="alert"></div>
+
+    <form id="f-manual" hidden novalidate>
+      <p class="small muted" style="margin-top:14px">AMFI records are not reachable right now. Please enter your details to continue. They will be verified by the organiser.</p>
+      <label for="mn">Name as per ARN</label><input class="field" id="mn" maxlength="120" autocomplete="name">
+      <label for="mm">Mobile number</label><input class="field" id="mm" inputmode="numeric" maxlength="10" autocomplete="tel-national">
+      <button class="btn" id="b-manual" type="submit">Continue</button>
+    </form>
+  </section>
+
+  <!-- 2. Dashboard: details, past games, start -->
+  <section class="card" id="s-confirm" hidden>
+    <h2 id="c-name"></h2>
+    <ul class="facts">
+      <li><span>ARN</span><b id="c-arn"></b></li>
+      <li><span>Mobile</span><b id="c-mobile"></b></li>
+      <li><span>Email</span><b id="c-email"></b></li>
+      <li><span>City</span><b id="c-city"></b></li>
+      <li><span>ARN valid till</span><b id="c-valid"></b></li>
+      <li id="c-bestrow" hidden><span>Crossword best</span><b id="c-best"></b></li>
+      <li id="c-wsrow" hidden><span>Word Search best</span><b id="c-wsbest"></b></li>
+    </ul>
+    <ul class="rules">
+      <li>Crossword: tap a square and type. Tap the same square again to switch between Across and Down.</li>
+      <li>Word Search: read the clue, then drag over the word in the grid. Words run across or down.</li>
+      <li>The timer starts as soon as the puzzle opens. You are ranked on correct words first, then on time taken.</li>
+      <li>After you submit, the right answers are shown. Every game is saved under "Your games".</li>
+    </ul>
+    <button class="btn" id="b-start">Play Financial Crossword</button>
+    <button class="btn" id="b-startws" style="margin-top:10px">Play Word Search</button>
+    <div class="msg" id="m-confirm" hidden role="alert"></div>
+    <div id="hist-box" hidden>
+      <h3 class="h3">Your games</h3>
+      <ul class="hist" id="hist"></ul>
+    </div>
+    <button class="btn ghost" id="b-notme" style="margin-top:16px">Log out</button>
+  </section>
+
+  <!-- 3. Game -->
+  <section id="s-game" hidden>
+    <div class="bar">
+      <div class="stat">Time<b id="g-time">00:00</b></div>
+      <div class="stat">Filled<b id="g-filled">0/0</b></div>
+      <button class="btn" id="b-submit">Submit</button>
+    </div>
+    <div class="play">
+      <div class="gridbox"><div class="grid" id="grid" aria-label="Crossword grid"></div></div>
+      <div class="clues">
+        <div><h3>Across</h3><ol id="cl-A"></ol></div>
+        <div><h3>Down</h3><ol id="cl-D"></ol></div>
+      </div>
+    </div>
+    <div class="dock" id="dock">
+      <div class="cluebar">
+        <button id="b-prev" aria-label="Previous clue">&#8249;</button>
+        <div id="cluebar" aria-live="polite"></div>
+        <button id="b-next" aria-label="Next clue">&#8250;</button>
+      </div>
+      <div class="kb" id="kb" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- 3b. Word search -->
+  <section id="s-ws" hidden>
+    <div class="bar">
+      <div class="stat">Time<b id="w-time">00:00</b></div>
+      <div class="stat">Found<b id="w-found">0/15</b></div>
+      <button class="btn" id="b-wsubmit">Submit</button>
+    </div>
+    <p class="wshelp">Read a clue, find its word in the grid and drag over it (or tap its first and last letter). Words run across or down.</p>
+    <div class="play">
+      <div class="gridbox"><div class="grid ws" id="wgrid" aria-label="Word search grid"></div></div>
+      <div class="clues one"><div><h3>Clues</h3><ol id="w-clues"></ol></div></div>
+    </div>
+  </section>
+
+  <!-- 4. Result -->
+  <section id="s-result" hidden>
+    <div class="card center">
+      <p class="kicker" id="r-kicker">Crossword submitted</p>
+      <div class="score"><b id="r-score">0</b><span id="r-total">/ 20 words correct</span></div>
+      <div class="trio">
+        <div class="stat">Time taken<b id="r-time"></b></div>
+        <div class="stat"><span id="r-cells-l">Squares correct</span><b id="r-cells"></b></div>
+        <div class="stat">Your best<b id="r-best"></b></div>
+      </div>
+      <p class="small muted" id="r-note" style="margin-top:10px"></p>
+      <button class="btn" id="b-again">Play a new crossword</button>
+      <button class="btn share" id="b-share">Share my result</button>
+      <button class="btn ghost" id="b-dash">Back to my games</button>
+      <button class="btn ghost" id="b-exit">Log out</button>
+      <div class="msg" id="m-result" hidden role="alert"></div>
+    </div>
+    <div class="play" style="margin-bottom:10px">
+      <div class="gridbox"><div class="grid" id="rgrid"></div></div>
+      <div class="clues" id="r-clues">
+        <div><h3 id="r-hA">Across</h3><ol id="rl-A"></ol></div>
+        <div id="r-colD"><h3>Down</h3><ol id="rl-D"></ol></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="modal" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="mo-title">
+    <h2 id="mo-title">Submit your crossword?</h2>
+    <p id="mo-text" class="muted"></p>
+    <button class="btn" id="mo-yes">Yes, submit</button>
+    <button class="btn ghost" id="mo-no">Keep playing</button>
+    <div class="msg" id="m-modal" hidden role="alert"></div>
+  </div>
+</div>
+
+<!-- Share the result on social media -->
+<div class="modal" id="share" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="sh-title">
+    <h2 id="sh-title">Share your result</h2>
+    <img class="shimg" id="sh-img" alt="Picture of your result">
+    <label for="sh-text" style="margin-top:0">Your message (you can edit it)</label>
+    <textarea class="field shtext" id="sh-text" rows="5"></textarea>
+    <div class="shgrid">
+      <a class="sh-wa" id="sh-wa" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="sh-fb" id="sh-fb" target="_blank" rel="noopener">Facebook</a>
+      <button class="sh-ig" id="sh-ig" type="button">Instagram</button>
+      <a class="sh-x" id="sh-x" target="_blank" rel="noopener">X</a>
+      <a class="sh-tg" id="sh-tg" target="_blank" rel="noopener">Telegram</a>
+      <a class="sh-li" id="sh-li" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+    <p class="small muted" style="margin:10px 0 0">Facebook, Instagram and LinkedIn do not accept a ready-made message. Your message is copied when you tap them, so you can paste it into the post.</p>
+    <button class="btn" id="sh-native">Share picture from this phone</button>
+    <button class="btn ghost" id="sh-save">Save picture</button>
+    <button class="btn ghost" id="sh-copy">Copy message</button>
+    <div class="msg info" id="sh-msg" hidden role="status"></div>
+    <button class="btn ghost" id="sh-close">Close</button>
+  </div>
+</div>
+
+<footer>Organised by The Excelist Learning Solutions Pvt. Ltd.<br>Distributor details are read from the public AMFI ARN search. This game is for learning and engagement only.</footer>
+
+<script>
+(function(){
+'use strict';
+// If these pages are hosted on another website, set window.FX_API_BASE to the game server address.
+var API = (window.FX_API_BASE || '').replace(/\/+$/, '');
+var $ = function(id){ return document.getElementById(id); };
+var SAVE_KEY = 'fx_game_v1';
+var S = null;          // current game: {game:'cw'|'ws', arn, d, session, attemptId, token, puzzle, fills | found, t0}
+var D = null;          // logged-in distributor profile
+var SESSION = null;    // proof of login, given by the server once ARN + email ID match AMFI data
+var cur = {r:0,c:0}, dir = 'A', cells = [], entries = [], timer = null, busy = false;
+
+function store(v){ try{ if(v) localStorage.setItem(SAVE_KEY, JSON.stringify(v)); else localStorage.removeItem(SAVE_KEY); }catch(e){} }
+function load(){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); }catch(e){ return null; } }
+
+function post(path, data){
+  return fetch(API + path, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(data)})
+    .then(function(res){ return res.json().catch(function(){ return {ok:false, message:'Unexpected reply from server.'}; }); })
+    .catch(function(){ return {ok:false, code:'NET', message:'No internet connection. Please check and try again.'}; });
+}
+function show(id){
+  ['s-login','s-confirm','s-game','s-ws','s-result'].forEach(function(s){ $(s).hidden = s !== id; });
+  document.body.classList.toggle('playing', id === 's-game' || id === 's-ws');
+  $('dock').hidden = id !== 's-game';
+  window.scrollTo(0,0);
+}
+function msg(id, text, info){ var m = $(id); m.hidden = !text; m.textContent = text || ''; m.classList.toggle('info', !!info); }
+function setBusy(btn, on, label){
+  busy = on; btn.disabled = on;
+  if(on){ btn.dataset.label = btn.textContent; btn.innerHTML = '<span class="spin"' + (label ? '' : ' style="margin-right:0"') + '></span>' + label; }
+  else if(btn.dataset.label){ btn.textContent = btn.dataset.label; }
+}
+function mmss(sec){ sec = Math.max(0, Math.round(sec)); var m = Math.floor(sec/60), s = sec%60; return (m<10?'0':'')+m+':'+(s<10?'0':'')+s; }
+function fmtWhen(iso){ var d = new Date(Date.parse(iso) + 19800000).toISOString(); return d.slice(8,10)+'-'+d.slice(5,7)+'-'+d.slice(0,4)+' '+d.slice(11,16); }
+function fmtDate(d){ if(!d) return '-'; var p = d.split('-'); return p.length===3 ? p[2]+'-'+p[1]+'-'+p[0] : d; }
+
+/* ---------------- login ---------------- */
+$('arn').addEventListener('input', function(){ this.value = this.value.replace(/\D/g,''); });
+$('f-login').addEventListener('submit', function(ev){
+  ev.preventDefault(); if(busy) return;
+  var arn = $('arn').value.replace(/\D/g,'');
+  if(!arn){ msg('m-login','Please enter your ARN number.'); return; }
+  var email = $('em').value.trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ msg('m-login','Please enter the email ID registered with your ARN.'); return; }
+  msg('m-login',''); $('f-manual').hidden = true;
+  setBusy($('b-login'), true, 'Checking with AMFI records');
+  post('/api/lookup', {arn:arn, email:email}).then(function(res){
+    setBusy($('b-login'), false);
+    if(res.ok){ SESSION = res.session; dashboard(res.d, res.games); return; }
+    msg('m-login', res.message || 'Could not fetch details. Please try again.');
+    if(res.code === 'AMFI_DOWN' && res.manual) $('f-manual').hidden = false;
+  });
+});
+$('f-manual').addEventListener('submit', function(ev){
+  ev.preventDefault(); if(busy) return;
+  setBusy($('b-manual'), true, 'Please wait');
+  post('/api/manual', {arn:$('arn').value, name:$('mn').value, mobile:$('mm').value, email:$('em').value}).then(function(res){
+    setBusy($('b-manual'), false);
+    if(res.ok){ msg('m-login',''); SESSION = res.session; dashboard(res.d, res.games); } else msg('m-login', res.message || 'Please check your details.');
+  });
+});
+function dashboard(d, games){
+  D = d;
+  $('c-name').textContent = d.name || ('ARN-' + d.arn);
+  $('c-arn').textContent = 'ARN-' + d.arn;
+  $('c-mobile').textContent = d.mobile || '-';
+  $('c-email').textContent = d.email || '-';
+  $('c-city').textContent = d.city || '-';
+  $('c-valid').textContent = fmtDate(d.validTill);
+  if(d.expired){ var t = document.createElement('span'); t.className = 'tag'; t.textContent = 'Expired'; $('c-valid').appendChild(t); }
+  $('c-wsrow').hidden = !d.wsPlays;
+  if(d.wsPlays) $('c-wsbest').textContent = d.wsBest + ' / 15 in ' + mmss(d.wsTime) + ' (' + d.wsPlays + (d.wsPlays===1?' game':' games') + ')';
+  $('c-bestrow').hidden = !d.plays;
+  if(d.plays) $('c-best').textContent = d.bestCorrect + ' / 20 in ' + mmss(d.bestTime) + ' (' + d.plays + (d.plays===1?' game':' games') + ')';
+  // past games, newest first
+  var list = $('hist'); list.innerHTML = '';
+  (games || []).forEach(function(g){
+    var li = document.createElement('li');
+    var w = document.createElement('span'); w.className = 'when'; var gm = document.createElement('em'); gm.textContent = g.game === 'wordsearch' ? 'Word Search' : 'Crossword'; w.appendChild(gm); w.appendChild(document.createTextNode(fmtWhen(g.at))); li.appendChild(w);
+    if(g.submitted){
+      var b = document.createElement('b'); b.textContent = g.correct + '/' + g.total; li.appendChild(b);
+      var t = document.createElement('span'); t.className = 't'; t.textContent = mmss(g.timeSec); li.appendChild(t);
+      var v = document.createElement('button'); v.type = 'button'; v.textContent = 'View'; v.dataset.id = g.id; v.setAttribute('aria-label', 'View answers of the game played on ' + fmtWhen(g.at)); li.appendChild(v);
+    } else {
+      var n = document.createElement('span'); n.className = 'ns'; n.textContent = 'Not submitted'; li.appendChild(n);
+    }
+    list.appendChild(li);
+  });
+  $('hist-box').hidden = !(games && games.length);
+  $('who').hidden = false; $('who').innerHTML = ''; var nb = document.createElement('b'); nb.textContent = d.name || ''; $('who').appendChild(nb); $('who').appendChild(document.createTextNode('ARN-' + d.arn));
+  msg('m-confirm','');
+  show('s-confirm');
+}
+function logout(){ D = null; S = null; SESSION = null; $('who').hidden = true; $('arn').value = ''; $('em').value = ''; msg('m-login',''); show('s-login'); }
+// reopen the dashboard with fresh history
+function openDashboard(btn, msgId){
+  if(busy || !D) return;
+  setBusy(btn, true, 'Loading your games');
+  post('/api/history', {arn:D.arn, session:SESSION}).then(function(res){
+    setBusy(btn, false);
+    if(res.ok) dashboard(res.d, res.games); else if(res.code === 'LOGIN') logout(); else msg(msgId, res.message || 'Could not load. Please try again.');
+  });
+}
+$('hist').addEventListener('click', function(ev){
+  var b = ev.target.closest('button'); if(!b || busy) return;
+  setBusy(b, true, '');
+  b.setAttribute('aria-busy', 'true');
+  post('/api/review', {arn:D.arn, session:SESSION, attemptId:+b.dataset.id}).then(function(res){
+    setBusy(b, false); b.removeAttribute('aria-busy');
+    if(!res.ok) msg('m-confirm', res.message || 'Could not open this game.');
+    else if(res.game === 'wordsearch') showResultWS(res, res.puzzle, res.playedAt);
+    else showResult(res, res.puzzle, res.fills, res.playedAt);
+  });
+});
+$('b-dash').addEventListener('click', function(){ openDashboard($('b-dash'), 'm-result'); });
+$('b-notme').addEventListener('click', logout);
+var lastGame = 'crossword';
+$('b-start').addEventListener('click', function(){ startGame($('b-start'), 'm-confirm', 'crossword'); });
+$('b-startws').addEventListener('click', function(){ startGame($('b-startws'), 'm-confirm', 'wordsearch'); });
+$('b-again').addEventListener('click', function(){ startGame($('b-again'), 'm-result', lastGame); });
+$('b-exit').addEventListener('click', logout);
+
+function startGame(btn, msgId, game){
+  if(busy || !D) return;
+  setBusy(btn, true, game === 'wordsearch' ? 'Preparing a new word search' : 'Preparing a new crossword');
+  post('/api/start', {arn:D.arn, session:SESSION, game:game}).then(function(res){
+    setBusy(btn, false);
+    if(!res.ok){ if(res.code === 'LOGIN'){ logout(); msg('m-login', res.message); } else msg(msgId, res.message || 'Could not start. Please try again.'); return; }
+    var p = res.puzzle;
+    S = {game: res.game === 'wordsearch' ? 'ws' : 'cw', arn:D.arn, d:D, session:SESSION, attemptId:res.attemptId, token:res.token, puzzle:p, t0:Date.now()};
+    if(S.game === 'ws'){ S.found = []; store(S); openWS(); return; }
+    S.fills = [];
+    for(var r=0;r<p.rows;r++){ S.fills.push([]); for(var c=0;c<p.cols;c++) S.fills[r].push(''); }
+    store(S); openGame();
+  });
+}
+
+/* ---------------- game ---------------- */
+function buildModel(p){
+  cells = []; entries = p.entries;
+  for(var r=0;r<p.rows;r++){ cells.push([]); for(var c=0;c<p.cols;c++) cells[r].push(null); }
+  entries.forEach(function(e, idx){
+    for(var i=0;i<e.len;i++){
+      var r = e.r + (e.d==='D'?i:0), c = e.c + (e.d==='A'?i:0);
+      var cell = cells[r][c] || (cells[r][c] = {A:-1, D:-1, n:0, el:null});
+      cell[e.d] = idx; if(i===0) cell.n = e.n;
+    }
+  });
+}
+function cellSize(p){
+  var w = Math.min(document.documentElement.clientWidth, 980) - 30;
+  if(window.matchMedia('(min-width:860px)').matches) w = Math.min(w * 0.56, 560);
+  return Math.max(18, Math.min(42, Math.floor(w / p.cols)));
+}
+function drawGrid(host, p, onTap){
+  var size = cellSize(p);
+  host.innerHTML = '';
+  host.style.gridTemplateColumns = 'repeat(' + p.cols + ',' + size + 'px)';
+  host.style.gridTemplateRows = 'repeat(' + p.rows + ',' + size + 'px)';
+  host.style.fontSize = Math.round(size * 0.58) + 'px';
+  for(var r=0;r<p.rows;r++) for(var c=0;c<p.cols;c++){
+    var cell = cells[r][c]; if(!cell) continue;
+    var el = document.createElement(onTap ? 'button' : 'div');
+    el.className = 'cell'; el.style.gridColumn = (c+1); el.style.gridRow = (r+1);
+    if(onTap){ el.type = 'button'; el.tabIndex = -1; el.dataset.r = r; el.dataset.c = c; }
+    if(cell.n){ var n = document.createElement('i'); n.textContent = cell.n; el.appendChild(n); }
+    var t = document.createElement('span'); el.appendChild(t);
+    cell.el = el; cell.txt = t; host.appendChild(el);
+  }
+  if(onTap) host.onclick = function(ev){ var b = ev.target.closest('.cell'); if(b) onTap(+b.dataset.r, +b.dataset.c); };
+}
+function drawClues(prefix, withMarks){
+  ['A','D'].forEach(function(d){
+    var ol = $(prefix + d); ol.innerHTML = '';
+    entries.forEach(function(e, idx){
+      if(e.d !== d) return;
+      var li = document.createElement('li'); li.dataset.idx = idx;
+      var b = document.createElement('b'); b.textContent = e.n;
+      var t = document.createElement('span'); t.className = 't'; t.textContent = e.clue + ' (' + e.len + ')';
+      li.appendChild(b); li.appendChild(t);
+      if(withMarks){
+        var res = withMarks[idx];
+        li.className = res.ok ? 'ok' : 'no';
+        if(res.answer){ var a = document.createElement('span'); a.className = 'ans'; a.textContent = res.answer; t.appendChild(a); }
+        if(!res.ok && res.typed && res.answer){ var y = document.createElement('span'); y.className = 'typed'; y.textContent = 'You typed: ' + res.typed; t.appendChild(y); }
+        var m = document.createElement('span'); m.className = 'mark'; m.textContent = res.ok ? '✓' : '✗'; li.appendChild(m);
+      }
+      e.li = li; ol.appendChild(li);
+    });
+    if(!withMarks) ol.onclick = function(ev){ var li = ev.target.closest('li'); if(li) selectEntry(+li.dataset.idx, true); };
+  });
+}
+function openGame(){
+  var p = S.puzzle; D = S.d; SESSION = S.session;
+  buildModel(p);
+  drawGrid($('grid'), p, tapCell);
+  drawClues('cl-', null);
+  for(var r=0;r<p.rows;r++) for(var c=0;c<p.cols;c++) if(cells[r][c]) cells[r][c].txt.textContent = S.fills[r][c] || '';
+  $('who').hidden = false; $('who').innerHTML = ''; var b = document.createElement('b'); b.textContent = D.name || ''; $('who').appendChild(b); $('who').appendChild(document.createTextNode('ARN-' + D.arn));
+  show('s-game');
+  selectEntry(0, false);
+  tick(); clearInterval(timer); timer = setInterval(tick, 1000);
+  fitDock(); refreshProgress();
+}
+function tick(){ if(S){ var t = mmss((Date.now() - S.t0)/1000); $('g-time').textContent = t; $('w-time').textContent = t; } }
+function fitDock(){ $('s-game').style.paddingBottom = ($('dock').offsetHeight + 16) + 'px'; }
+window.addEventListener('resize', function(){
+  if(!S || $('s-game').hidden) return;
+  var size = cellSize(S.puzzle), g = $('grid');
+  g.style.gridTemplateColumns = 'repeat(' + S.puzzle.cols + ',' + size + 'px)';
+  g.style.gridTemplateRows = 'repeat(' + S.puzzle.rows + ',' + size + 'px)';
+  g.style.fontSize = Math.round(size * 0.58) + 'px';
+  fitDock();
+});
+
+function entryCells(e){ var out = []; for(var i=0;i<e.len;i++) out.push({r:e.r+(e.d==='D'?i:0), c:e.c+(e.d==='A'?i:0)}); return out; }
+function activeIdx(){ var cell = cells[cur.r][cur.c]; return cell[dir] >= 0 ? cell[dir] : cell[dir==='A'?'D':'A']; }
+function paint(){
+  var idx = activeIdx(), e = entries[idx];
+  var on = {}; entryCells(e).forEach(function(p){ on[p.r+','+p.c] = 1; });
+  for(var r=0;r<cells.length;r++) for(var c=0;c<cells[r].length;c++){
+    var cell = cells[r][c]; if(!cell) continue;
+    cell.el.classList.toggle('hl', !!on[r+','+c]);
+    cell.el.classList.toggle('cur', r===cur.r && c===cur.c);
+  }
+  entries.forEach(function(x, i){ x.li.classList.toggle('on', i===idx); });
+  var bar = $('cluebar'); bar.innerHTML = '';
+  var b = document.createElement('b'); b.textContent = e.n + (e.d==='A'?' Across':' Down');
+  var s = document.createElement('span'); s.textContent = e.clue + ' (' + e.len + ')';
+  bar.appendChild(b); bar.appendChild(s);
+  fitDock();
+}
+function tapCell(r, c){
+  var cell = cells[r][c]; if(!cell) return;
+  if(r===cur.r && c===cur.c){ if(cell.A>=0 && cell.D>=0) dir = dir==='A'?'D':'A'; }
+  else { cur = {r:r,c:c}; if(cell[dir] < 0) dir = dir==='A'?'D':'A'; }
+  paint();
+}
+function selectEntry(idx, scroll){
+  var e = entries[idx], list = entryCells(e), pick = list[0];
+  for(var i=0;i<list.length;i++) if(!S.fills[list[i].r][list[i].c]){ pick = list[i]; break; }
+  cur = pick; dir = e.d; paint();
+  if(scroll){ var el = cells[cur.r][cur.c].el, box = el.getBoundingClientRect(); if(box.top < 60 || box.bottom > window.innerHeight - $('dock').offsetHeight - 10) el.scrollIntoView({block:'center', behavior:'smooth'}); }
+}
+function stepEntry(delta){ var n = entries.length; selectEntry((activeIdx() + delta + n) % n, true); }
+function refreshProgress(){
+  var total = 0, filled = 0;
+  for(var r=0;r<cells.length;r++) for(var c=0;c<cells[r].length;c++) if(cells[r][c]){ total++; if(S.fills[r][c]) filled++; }
+  $('g-filled').textContent = filled + '/' + total;
+  entries.forEach(function(e){ e.li.classList.toggle('filled', entryCells(e).every(function(p){ return !!S.fills[p.r][p.c]; })); });
+  return {total:total, filled:filled};
+}
+function setLetter(ch){
+  S.fills[cur.r][cur.c] = ch; cells[cur.r][cur.c].txt.textContent = ch;
+  store(S); refreshProgress();
+}
+function move(step){
+  var e = entries[activeIdx()], list = entryCells(e), i = 0;
+  for(var k=0;k<list.length;k++) if(list[k].r===cur.r && list[k].c===cur.c) i = k;
+  var j = i + step; if(j < 0 || j >= list.length) return false;
+  cur = list[j]; return true;
+}
+function type(ch){ if(!S || $('s-game').hidden || !$('modal').hidden) return; setLetter(ch); move(1); paint(); }
+function backspace(){
+  if(!S || $('s-game').hidden || !$('modal').hidden) return;
+  if(S.fills[cur.r][cur.c]) setLetter(''); else if(move(-1)) setLetter('');
+  paint();
+}
+function arrow(dr, dc){
+  var r = cur.r + dr, c = cur.c + dc;
+  while(r>=0 && r<cells.length && c>=0 && c<cells[0].length){
+    if(cells[r][c]){ cur = {r:r,c:c}; var want = dr ? 'D' : 'A'; dir = cells[r][c][want] >= 0 ? want : (want==='A'?'D':'A'); paint(); return; }
+    r += dr; c += dc;
+  }
+}
+document.addEventListener('keydown', function(ev){
+  if(!S || $('s-game').hidden || !$('modal').hidden || ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  var k = ev.key;
+  if(/^[a-zA-Z]$/.test(k)){ type(k.toUpperCase()); ev.preventDefault(); }
+  else if(k==='Backspace' || k==='Delete'){ backspace(); ev.preventDefault(); }
+  else if(k==='ArrowLeft'){ arrow(0,-1); ev.preventDefault(); }
+  else if(k==='ArrowRight'){ arrow(0,1); ev.preventDefault(); }
+  else if(k==='ArrowUp'){ arrow(-1,0); ev.preventDefault(); }
+  else if(k==='ArrowDown'){ arrow(1,0); ev.preventDefault(); }
+  else if(k==='Tab' || k==='Enter'){ stepEntry(ev.shiftKey ? -1 : 1); ev.preventDefault(); }
+  else if(k===' '){ tapCell(cur.r, cur.c); ev.preventDefault(); }
+});
+// on-screen keyboard for phones and tablets
+(function(){
+  var kb = $('kb');
+  ['QWERTYUIOP','ASDFGHJKL','ZXCVBNM<'].forEach(function(row){
+    var div = document.createElement('div'); div.className = 'row';
+    row.split('').forEach(function(ch){
+      var b = document.createElement('button'); b.type = 'button'; b.tabIndex = -1;
+      if(ch==='<'){ b.className = 'wide'; b.textContent = 'DEL'; b.dataset.k = 'DEL'; b.setAttribute('aria-label','Delete'); }
+      else { b.textContent = ch; b.dataset.k = ch; }
+      div.appendChild(b);
+    });
+    kb.appendChild(div);
+  });
+  kb.addEventListener('pointerdown', function(ev){
+    var b = ev.target.closest('button'); if(!b) return;
+    ev.preventDefault();
+    if(b.dataset.k === 'DEL') backspace(); else type(b.dataset.k);
+  });
+})();
+$('b-prev').addEventListener('click', function(){ stepEntry(-1); });
+$('b-next').addEventListener('click', function(){ stepEntry(1); });
+
+/* ---------------- word search ---------------- */
+// same fingerprint as the server makes for each hidden word (see src/wordsearch.js)
+function wsMark(salt, r, c, d, len){
+  var s = salt + '|' + r + '|' + c + '|' + d + '|' + len, h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for(var i=0;i<s.length;i++){ var ch = s.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h2 >>> 0).toString(36) + (h1 >>> 0).toString(36);
+}
+var wsCells = [], wsSize = 28, wsSel = null, wsAnchor = null;
+function wsCellSize(){
+  var w = Math.min(document.documentElement.clientWidth, 980) - 32;
+  if(window.matchMedia('(min-width:860px)').matches) w = Math.min(w * 0.5, 480);
+  return Math.max(18, Math.min(40, Math.floor(w / 12)));
+}
+function wsDraw(host, grid){
+  var size = wsCellSize(), out = [];
+  host.innerHTML = '';
+  host.style.gridTemplateColumns = 'repeat(12,' + size + 'px)';
+  host.style.gridTemplateRows = 'repeat(12,' + size + 'px)';
+  host.style.fontSize = Math.round(size * 0.56) + 'px';
+  for(var r=0;r<12;r++){ out.push([]); for(var c=0;c<12;c++){
+    var el = document.createElement('div'); el.className = 'cell'; el.textContent = grid[r].charAt(c);
+    out[r].push(el); host.appendChild(el);
+  } }
+  return {cells: out, size: size};
+}
+function wsLine(a, b){            // the straight run from a to b, read left-to-right or top-to-bottom
+  if(a.r === b.r) return {r:a.r, c:Math.min(a.c,b.c), d:'A', len:Math.abs(a.c-b.c)+1};
+  if(a.c === b.c) return {r:Math.min(a.r,b.r), c:a.c, d:'D', len:Math.abs(a.r-b.r)+1};
+  return null;
+}
+function wsEach(L, fn){ for(var i=0;i<L.len;i++) fn(wsCells[L.r + (L.d==='D'?i:0)][L.c + (L.d==='A'?i:0)]); }
+function wsWord(L){ var w = ''; for(var i=0;i<L.len;i++) w += S.puzzle.grid[L.r + (L.d==='D'?i:0)].charAt(L.c + (L.d==='A'?i:0)); return w; }
+function wsPaint(){
+  for(var r=0;r<12;r++) for(var c=0;c<12;c++) wsCells[r][c].classList.remove('sel');
+  if(wsSel){ var L = wsLine(wsSel.a, wsSel.b); if(L) wsEach(L, function(el){ el.classList.add('sel'); }); }
+  else if(wsAnchor) wsCells[wsAnchor.r][wsAnchor.c].classList.add('sel');
+}
+function wsShowFound(f){
+  wsEach(f, function(el){ el.classList.add('found'); });
+  var li = $('w-clues').children[f.i]; if(!li || li.classList.contains('ok')) return;
+  li.classList.add('ok');
+  var a = document.createElement('span'); a.className = 'ans'; a.textContent = wsWord(f); li.querySelector('.t').appendChild(a);
+  li.querySelector('.mark').textContent = '\u2713';
+}
+function wsProgress(){ $('w-found').textContent = S.found.length + '/' + S.puzzle.clues.length; }
+function wsTry(a, b){
+  var L = wsLine(a, b); if(!L || L.len < 2) return;
+  var m = wsMark(S.token, L.r, L.c, L.d, L.len), idx = -1;
+  S.puzzle.clues.forEach(function(q, i){ if(q.mark === m) idx = i; });
+  if(idx < 0){                       // not one of the hidden words
+    wsEach(L, function(el){ el.classList.add('badsel'); });
+    setTimeout(function(){ if(wsCells.length) wsEach(L, function(el){ el.classList.remove('badsel'); }); }, 450);
+    return;
+  }
+  if(S.found.some(function(f){ return f.i === idx; })) return;
+  var f = {r:L.r, c:L.c, d:L.d, len:L.len, i:idx};
+  S.found.push(f); store(S); wsShowFound(f); wsProgress();
+  if(S.found.length === S.puzzle.clues.length) askSubmit();
+}
+function wsPoint(ev){
+  var box = $('wgrid').getBoundingClientRect();
+  var c = Math.floor((ev.clientX - box.left) / wsSize), r = Math.floor((ev.clientY - box.top) / wsSize);
+  return {r: Math.max(0, Math.min(11, r)), c: Math.max(0, Math.min(11, c))};
+}
+(function(){
+  var host = $('wgrid');
+  host.addEventListener('pointerdown', function(ev){
+    if(!S || S.game !== 'ws') return;
+    ev.preventDefault();
+    var p = wsPoint(ev); wsSel = {a:p, b:p, moved:false};
+    try{ host.setPointerCapture(ev.pointerId); }catch(e){}
+    wsPaint();
+  });
+  host.addEventListener('pointermove', function(ev){
+    if(!wsSel) return;
+    var p = wsPoint(ev), a = wsSel.a;
+    // keep the drag on one straight line: across or down, whichever the finger has moved more along
+    if(Math.abs(p.r - a.r) > Math.abs(p.c - a.c)) p.c = a.c; else p.r = a.r;
+    if(p.r !== wsSel.b.r || p.c !== wsSel.b.c){ wsSel.b = p; wsSel.moved = true; wsPaint(); }
+  });
+  function end(){
+    if(!wsSel) return;
+    var s = wsSel; wsSel = null;
+    if(s.moved && (s.a.r !== s.b.r || s.a.c !== s.b.c)){ wsAnchor = null; wsTry(s.a, s.b); }
+    else if(wsAnchor && (wsAnchor.r !== s.a.r || wsAnchor.c !== s.a.c)){        // second tap: first letter ... last letter
+      var from = wsAnchor; wsAnchor = null;
+      if(wsLine(from, s.a)) wsTry(from, s.a); else wsAnchor = s.a;
+    }
+    else wsAnchor = wsAnchor ? null : s.a;
+    wsPaint();
+  }
+  host.addEventListener('pointerup', end);
+  host.addEventListener('pointercancel', function(){ wsSel = null; wsPaint(); });
+})();
+function openWS(){
+  var p = S.puzzle; D = S.d; SESSION = S.session;
+  var g = wsDraw($('wgrid'), p.grid); wsCells = g.cells; wsSize = g.size; wsSel = null; wsAnchor = null;
+  var ol = $('w-clues'); ol.innerHTML = '';
+  p.clues.forEach(function(q){
+    var li = document.createElement('li');
+    var b = document.createElement('b'); b.textContent = q.n;
+    var t = document.createElement('span'); t.className = 't'; t.textContent = q.clue + ' (' + q.len + ')';
+    var m = document.createElement('span'); m.className = 'mark';
+    li.appendChild(b); li.appendChild(t); li.appendChild(m); ol.appendChild(li);
+  });
+  S.found.forEach(wsShowFound);
+  $('who').hidden = false; $('who').innerHTML = ''; var nb = document.createElement('b'); nb.textContent = D.name || ''; $('who').appendChild(nb); $('who').appendChild(document.createTextNode('ARN-' + D.arn));
+  show('s-ws'); wsProgress();
+  tick(); clearInterval(timer); timer = setInterval(tick, 1000);
+}
+window.addEventListener('resize', function(){
+  if(!S || S.game !== 'ws' || $('s-ws').hidden) return;
+  var size = wsCellSize(), g = $('wgrid'); wsSize = size;
+  g.style.gridTemplateColumns = 'repeat(12,' + size + 'px)'; g.style.gridTemplateRows = 'repeat(12,' + size + 'px)'; g.style.fontSize = Math.round(size * 0.56) + 'px';
+});
+// result of a word search: found words green, missed words red, answers under the clues
+function showResultWS(res, p, playedAt){
+  lastGame = 'wordsearch';
+  var total = res.totalWords;
+  lastShare = {ws:true, correct:res.correctWords, total:total, timeSec:res.timeSec};
+  $('r-kicker').textContent = playedAt ? ('Word Search played on ' + fmtWhen(playedAt)) : 'Word Search submitted';
+  $('r-score').textContent = res.correctWords;
+  $('r-total').textContent = '/ ' + total + ' words found';
+  $('r-time').textContent = mmss(res.timeSec);
+  $('r-cells-l').textContent = 'Words missed'; $('r-cells').textContent = total - res.correctWords;
+  $('r-best').textContent = res.bestCorrect + '/' + total;
+  $('r-note').textContent = res.correctWords === total ? 'All words found. Well done!' : 'Blue words were found, red words were missed. The right answer is shown under every clue.';
+  $('b-again').textContent = 'Play a new word search';
+  msg('m-result','');
+  var host = $('rgrid'); host.className = 'grid ws'; host.onclick = null;
+  var cells = wsDraw(host, p.grid).cells;
+  res.entries.forEach(function(e){ if(e.ok || e.r == null) return; for(var i=0;i<e.len;i++) cells[e.r + (e.d==='D'?i:0)][e.c + (e.d==='A'?i:0)].classList.add('wrong'); });
+  res.entries.forEach(function(e){ if(!e.ok || e.r == null) return; for(var i=0;i<e.len;i++){ var el = cells[e.r + (e.d==='D'?i:0)][e.c + (e.d==='A'?i:0)]; el.classList.remove('wrong'); el.classList.add('found'); } });
+  $('r-hA').textContent = 'Clues'; $('r-colD').hidden = true; $('r-clues').classList.add('one');
+  var ol = $('rl-A'); ol.innerHTML = ''; ol.onclick = null;
+  res.entries.forEach(function(e){
+    var li = document.createElement('li'); li.className = e.ok ? 'ok' : 'no';
+    var b = document.createElement('b'); b.textContent = e.n;
+    var t = document.createElement('span'); t.className = 't'; t.textContent = e.clue + ' (' + e.len + ')';
+    if(e.answer){ var a = document.createElement('span'); a.className = 'ans'; a.textContent = e.answer; t.appendChild(a); }
+    var m = document.createElement('span'); m.className = 'mark'; m.textContent = e.ok ? '\u2713' : '\u2717';
+    li.appendChild(b); li.appendChild(t); li.appendChild(m); ol.appendChild(li);
+  });
+  show('s-result');
+}
+
+/* ---------------- submit ---------------- */
+function askSubmit(){
+  var text;
+  if(S.game === 'ws'){
+    var left = S.puzzle.clues.length - S.found.length;
+    $('mo-title').textContent = 'Submit your word search?';
+    text = left ? ('You still have ' + left + (left===1?' word':' words') + ' to find. Once submitted, this game cannot be changed.') : 'You have found all the words. Submit now to stop the timer.';
+  } else {
+    var p = refreshProgress(), empty = p.total - p.filled;
+    $('mo-title').textContent = 'Submit your crossword?';
+    text = empty ? ('You still have ' + empty + ' empty ' + (empty===1?'square':'squares') + '. Once submitted, this crossword cannot be changed.') : 'All squares are filled. Once submitted, this crossword cannot be changed.';
+  }
+  $('mo-text').textContent = text;
+  msg('m-modal',''); $('modal').hidden = false; $('mo-yes').focus();
+}
+$('b-submit').addEventListener('click', askSubmit);
+$('b-wsubmit').addEventListener('click', askSubmit);
+$('mo-no').addEventListener('click', function(){ if(!busy) $('modal').hidden = true; });
+$('mo-yes').addEventListener('click', function(){
+  if(busy || !S) return;
+  setBusy($('mo-yes'), true, 'Submitting');
+  var data = {attemptId:S.attemptId, token:S.token};
+  if(S.game === 'ws') data.found = S.found.map(function(f){ return {r:f.r, c:f.c, d:f.d, len:f.len}; });
+  else data.fills = S.fills.map(function(row){ return row.map(function(ch){ return ch || '-'; }).join(''); });
+  post('/api/submit', data).then(function(res){
+    setBusy($('mo-yes'), false);
+    if(!res.ok){ msg('m-modal', (res.message || 'Could not submit.') + ' Your answers are safe on this device - please try again.'); return; }
+    $('modal').hidden = true; clearInterval(timer); store(null);
+    var done = S; S = null;
+    if(done.game === 'ws') showResultWS(res, done.puzzle, null); else showResult(res, done.puzzle, done.fills, null);
+  });
+});
+// fills: what was typed, as rows (arrays or strings). playedAt is set when an old game is reopened.
+function showResult(res, p, fills, playedAt){
+  var typed = function(r, c){ var ch = (typeof fills[r] === 'string' ? fills[r].charAt(c) : (fills[r] || [])[c]) || ''; return /[A-Za-z]/.test(ch) ? ch.toUpperCase() : ''; };
+  lastGame = 'crossword';
+  lastShare = {ws:false, correct:res.correctWords, total:res.totalWords, timeSec:res.timeSec};
+  $('r-kicker').textContent = playedAt ? ('Crossword played on ' + fmtWhen(playedAt)) : 'Crossword submitted';
+  $('r-cells-l').textContent = 'Squares correct'; $('r-hA').textContent = 'Across'; $('r-colD').hidden = false; $('r-clues').classList.remove('one');
+  $('rgrid').className = 'grid'; $('b-again').textContent = 'Play a new crossword';
+  $('r-score').textContent = res.correctWords;
+  $('r-total').textContent = '/ ' + res.totalWords + ' words correct';
+  $('r-time').textContent = mmss(res.timeSec);
+  $('r-cells').textContent = res.correctCells + '/' + res.totalCells;
+  $('r-best').textContent = res.bestCorrect + '/' + res.totalWords;
+  $('r-note').textContent = res.correctWords === res.totalWords ? 'Perfect score. Well done!' :
+    'Green squares are correct, red squares are wrong or empty. The right answer is shown under every clue.';
+  msg('m-result','');
+  buildModel(p);
+  var byKey = {}; res.entries.forEach(function(e){ byKey[e.n + e.d] = e; });
+  drawGrid($('rgrid'), p, null);
+  for(var r=0;r<p.rows;r++) for(var c=0;c<p.cols;c++) if(cells[r][c]){
+    cells[r][c].txt.textContent = typed(r, c);
+    cells[r][c].el.classList.add(res.marks[r].charAt(c) === '1' ? 'right' : 'wrong');
+  }
+  drawClues('rl-', entries.map(function(e){ return byKey[e.n + e.d] || {ok:false}; }));
+  show('s-result');
+}
+
+/* ---------------- share the result ---------------- */
+var lastShare = null, shareBlob = null;
+// the address people are invited to play at: this page, unless window.FX_SHARE_URL names another
+function shareUrl(){ return window.FX_SHARE_URL || (location.origin + location.pathname); }
+function shareMessage(){
+  var s = lastShare, all = s.correct === s.total;
+  var did = s.ws
+    ? (all ? 'I found all ' + s.total + ' hidden words in the Financial Word Search' : 'I found ' + s.correct + ' of ' + s.total + ' hidden words in the Financial Word Search')
+    : (all ? 'I solved all ' + s.total + ' words of the Financial Crossword' : 'I solved ' + s.correct + ' of ' + s.total + ' words of the Financial Crossword');
+  return did + ' by The Excelist in ' + mmss(s.timeSec) + '. Mutual fund distributors, can you beat my ' + (all ? 'time' : 'score') + '?\nPlay here: ' + shareUrl() + '\n#MutualFunds #MFD #TheExcelist';
+}
+// a square picture of the result, for Instagram, WhatsApp Status and the like
+function shareCard(){
+  var s = lastShare, all = s.correct === s.total, c = document.createElement('canvas'), x = c.getContext('2d');
+  c.width = 1080; c.height = 1080;
+  var font = function(px, bold){ x.font = (bold ? '800 ' : '500 ') + px + 'px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif'; };
+  x.fillStyle = '#F2F6FC'; x.fillRect(0, 0, 1080, 1080);
+  x.fillStyle = '#fff'; x.fillRect(50, 50, 980, 980);
+  x.fillStyle = '#004AAD'; x.fillRect(50, 50, 980, 14); x.fillRect(50, 916, 980, 114);
+  var logo = $('who').parentNode.querySelector('.logo');
+  try{ if(logo && logo.naturalWidth){ var w = 560, h = w * logo.naturalHeight / logo.naturalWidth; x.drawImage(logo, 540 - w/2, 110, w, h); } }catch(e){}
+  x.textAlign = 'center';
+  x.fillStyle = '#004AAD'; font(46, true); x.fillText(s.ws ? 'FINANCIAL WORD SEARCH' : 'FINANCIAL CROSSWORD', 540, 348);
+  if(all){
+    x.fillStyle = '#FFD452'; x.fillRect(300, 380, 480, 64);
+    x.fillStyle = '#0B1F3A'; font(34, true); x.fillText(s.ws ? 'ALL WORDS FOUND' : 'ALL WORDS SOLVED', 540, 424);
+  }
+  x.fillStyle = '#004AAD'; font(230, true); x.fillText(s.correct + '/' + s.total, 540, 650);
+  x.fillStyle = '#5B6B82'; font(44, false); x.fillText(s.ws ? 'words found' : 'words correct', 540, 716);
+  x.fillStyle = '#0B1F3A'; font(50, true); x.fillText('Time taken  ' + mmss(s.timeSec), 540, 796);
+  if(D){
+    var name = D.name || ''; font(38, true);
+    while(name.length > 4 && x.measureText(name).width > 880) name = name.slice(0, -2);
+    if(name !== (D.name || '')) name += '...';
+    x.fillText(name, 540, 856);
+    x.fillStyle = '#5B6B82'; font(32, false); x.fillText('ARN-' + D.arn, 540, 898);
+  }
+  x.fillStyle = '#fff'; font(34, true); x.fillText('For Mutual Fund Distributors  |  Educate - Elevate - Excel', 540, 985);
+  return c;
+}
+function shareLinks(){
+  var text = $('sh-text').value, url = shareUrl(), e = encodeURIComponent;
+  $('sh-wa').href = 'https://wa.me/?text=' + e(text);
+  $('sh-fb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + e(url);
+  $('sh-x').href = 'https://twitter.com/intent/tweet?text=' + e(text);
+  $('sh-tg').href = 'https://t.me/share/url?url=' + e(url) + '&text=' + e(text.replace(url, '').replace(/\n+/g, ' ').trim());
+  $('sh-li').href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + e(url);
+}
+function shareNote(text){ msg('sh-msg', text, true); }
+function copyMessage(then){
+  var text = $('sh-text').value, ok = function(){ if(then) then(true); }, no = function(){
+    var done = false; try{ $('sh-text').focus(); $('sh-text').select(); done = document.execCommand('copy'); }catch(e){}
+    if(then) then(done);
+  };
+  try{ navigator.clipboard.writeText(text).then(ok, no); }catch(e){ no(); }
+}
+function canShareFile(){
+  try{ return !!(shareBlob && navigator.share && navigator.canShare && navigator.canShare({files:[new File([shareBlob], 'result.png', {type:'image/png'})]})); }catch(e){ return false; }
+}
+function sharePicture(){
+  var file = new File([shareBlob], 'financial-game-result.png', {type:'image/png'});
+  navigator.share({files:[file], text:$('sh-text').value}).catch(function(){});
+}
+$('b-share').addEventListener('click', function(){
+  if(!lastShare) return;
+  var c = shareCard(); shareBlob = null;
+  $('sh-img').src = c.toDataURL('image/png');
+  if(c.toBlob) c.toBlob(function(b){ shareBlob = b; $('sh-native').hidden = !canShareFile(); });
+  $('sh-text').value = shareMessage(); shareLinks(); msg('sh-msg','');
+  $('sh-native').hidden = true;
+  $('share').hidden = false;
+});
+$('sh-text').addEventListener('input', shareLinks);
+$('sh-close').addEventListener('click', function(){ $('share').hidden = true; });
+$('share').addEventListener('click', function(ev){ if(ev.target === $('share')) $('share').hidden = true; });
+$('sh-copy').addEventListener('click', function(){ copyMessage(function(ok){ shareNote(ok ? 'Message copied.' : 'Could not copy. Select the message and copy it by hand.'); }); });
+// these three open with only the link: the message is copied so it can be pasted into the post
+['sh-fb','sh-li'].forEach(function(id){ $(id).addEventListener('click', function(){ copyMessage(function(ok){ if(ok) shareNote('Message copied. Paste it into your post.'); }); }); });
+$('sh-ig').addEventListener('click', function(){
+  if(canShareFile()){ copyMessage(); sharePicture(); return; }
+  copyMessage(function(ok){ shareNote((ok ? 'Message copied. ' : '') + 'Now save the picture (press and hold it) and post it on Instagram.'); });
+});
+$('sh-native').addEventListener('click', function(){ if(canShareFile()) sharePicture(); });
+$('sh-save').addEventListener('click', function(){
+  if(!shareBlob){ shareNote('Press and hold the picture to save it.'); return; }
+  var a = document.createElement('a'); a.href = URL.createObjectURL(shareBlob); a.download = 'financial-game-result.png';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 3000);
+});
+
+/* ---------------- resume an unfinished game after a refresh ---------------- */
+var saved = load();
+if(saved && saved.puzzle && saved.attemptId && Date.now() - saved.t0 < 6*3600*1000){ S = saved; if(S.game === 'ws') openWS(); else { S.game = 'cw'; openGame(); } }
+else { store(null); show('s-login'); }
+})();
+</script>
+</body>
+</html>
