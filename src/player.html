@@ -175,11 +175,6 @@ label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
 .btn.share{background:var(--sky);color:var(--ink);margin-top:10px}
 .btn.share:hover{background:#3C9BD6}
 .shimg{display:block;width:100%;max-width:300px;height:auto;margin:4px auto 12px;border-radius:12px;border:1px solid var(--line)}
-.shtext{width:100%;resize:vertical;font-size:14px;line-height:1.4;min-height:104px}
-.shgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-.shgrid a,.shgrid button{display:flex;align-items:center;justify-content:center;min-height:44px;border:0;border-radius:10px;color:#fff;font-weight:700;font-size:14px;text-decoration:none;padding:0 6px;text-align:center}
-.sh-wa{background:#128C4B}.sh-fb{background:#1877F2}.sh-ig{background:linear-gradient(45deg,#C13584,#E1306C 55%,#F77737)}
-.sh-x{background:#111}.sh-tg{background:#1D8DC4}.sh-li{background:#0A66C2}
 .spin{display:inline-block;width:16px;height:16px;border:2.5px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-3px;margin-right:8px}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}}
@@ -218,6 +213,8 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:18px 14px 26p
 .a-dash{background:#fff;color:var(--navy);box-shadow:inset 0 0 0 1.5px var(--navy),0 6px 16px rgba(0,50,120,.1)}
 .a-dash .ai{background:var(--hl)}
 @media (prefers-reduced-motion:reduce){.ring-fg,.abtn{transition:none}}
+.ibtn{display:flex;align-items:center;justify-content:center;gap:8px}
+.ibtn[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -410,7 +407,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:18px 14px 26p
       <div class="acts">
         <button class="abtn a-again" id="b-again"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20.5 4v5h-5"/></svg></span><span class="at">Play again</span><span class="as" id="b-again-s">New crossword</span></button>
         <button class="abtn a-other" id="b-other"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><circle cx="16.6" cy="16.6" r="3"/><path d="M18.9 18.9l2 2"/></svg></span><span class="at">Play another game</span><span class="as" id="b-other-s">Word Search</span></button>
-        <button class="abtn a-share" id="b-share"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5.5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="M8.3 10.8l7.4-4.1M8.3 13.2l7.4 4.1"/></svg></span><span class="at">Share my result</span><span class="as">WhatsApp and more</span></button>
+        <button class="abtn a-share" id="b-share"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5.5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="M8.3 10.8l7.4-4.1M8.3 13.2l7.4 4.1"/></svg></span><span class="at">Share my result</span><span class="as">Score picture</span></button>
         <button class="abtn a-dash" id="b-dash"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.8 11.2L12 4l8.2 7.2"/><path d="M6 9.8V19.5h4.3v-5.2h3.4v5.2H18V9.8"/></svg></span><span class="at">Dashboard</span><span class="as">Scores and past games</span></button>
       </div>
       <div class="msg" id="m-result" hidden role="alert"></div>
@@ -438,24 +435,14 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:18px 14px 26p
 <!-- Share the result on social media -->
 <div class="modal" id="share" hidden>
   <div class="card" role="dialog" aria-modal="true" aria-labelledby="sh-title">
-    <h2 id="sh-title">Share your result</h2>
-    <img class="shimg" id="sh-img" alt="Picture of your result">
-    <label for="sh-text" style="margin-top:0">Your message (you can edit it)</label>
-    <textarea class="field shtext" id="sh-text" rows="5"></textarea>
-    <div class="shgrid">
-      <a class="sh-wa" id="sh-wa" target="_blank" rel="noopener">WhatsApp</a>
-      <a class="sh-fb" id="sh-fb" target="_blank" rel="noopener">Facebook</a>
-      <button class="sh-ig" id="sh-ig" type="button">Instagram</button>
-      <a class="sh-x" id="sh-x" target="_blank" rel="noopener">X</a>
-      <a class="sh-tg" id="sh-tg" target="_blank" rel="noopener">Telegram</a>
-      <a class="sh-li" id="sh-li" target="_blank" rel="noopener">LinkedIn</a>
-    </div>
-    <p class="small muted" style="margin:10px 0 0">Facebook, Instagram and LinkedIn do not accept a ready-made message. Your message is copied when you tap them, so you can paste it into the post.</p>
-    <button class="btn" id="sh-native">Share picture from this phone</button>
-    <button class="btn ghost" id="sh-save">Save picture</button>
-    <button class="btn ghost" id="sh-copy">Copy message</button>
+    <h2 id="sh-title">Share your score</h2>
+    <img class="shimg" id="sh-img" alt="Picture of your score">
+    <p class="small muted center" id="sh-hint" style="margin:0 0 4px"></p>
+    <button class="btn ibtn" id="sh-native"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5.5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="M8.3 10.8l7.4-4.1M8.3 13.2l7.4 4.1"/></svg>Share picture</button>
+    <button class="btn ghost ibtn" id="sh-save"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 4v11"/><path d="M7.5 11l4.5 4.5 4.5-4.5"/><path d="M5 19.5h14"/></svg>Save picture</button>
+    <button class="btn ghost ibtn" id="sh-copyimg"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 5.5v-1a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 4.5v8A1.5 1.5 0 0 0 6 14h1"/></svg>Copy picture</button>
     <div class="msg info" id="sh-msg" hidden role="status"></div>
-    <button class="btn ghost" id="sh-close">Close</button>
+    <button class="btn ghost ibtn" id="sh-close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>Close</button>
   </div>
 </div>
 
@@ -853,8 +840,9 @@ function resultRing(correct, total){
   $('r-of').textContent = 'of ' + total;
   $('r-ring').style.strokeDasharray = (len * pct).toFixed(1) + ' ' + len.toFixed(1);
   $('r-ring').style.opacity = pct ? 1 : 0;
-  $('r-title').textContent = pct === 1 ? 'Perfect score!' : pct >= .75 ? 'Excellent!' : pct >= .5 ? 'Well played!' : pct > 0 ? 'Good try!' : 'Keep practising!';
+  $('r-title').textContent = scoreTitle(pct);
 }
+function scoreTitle(pct){ return pct === 1 ? 'Perfect score!' : pct >= .75 ? 'Excellent!' : pct >= .5 ? 'Well played!' : pct > 0 ? 'Good try!' : 'Keep practising!'; }
 function wsProgress(){ $('w-found').textContent = S.found.length + '/' + S.puzzle.clues.length; }
 function wsTry(a, b){
   var L = wsLine(a, b); if(!L || L.len < 2) return;
@@ -1019,93 +1007,82 @@ function showResult(res, p, fills, playedAt){
 }
 
 /* ---------------- share the result ---------------- */
-var lastShare = null, shareBlob = null;
-// the address people are invited to play at: this page, unless window.FX_SHARE_URL names another
-function shareUrl(){ return window.FX_SHARE_URL || (location.origin + location.pathname); }
-function shareMessage(){
-  var s = lastShare, all = s.correct === s.total;
-  var did = s.ws
-    ? (all ? 'I found all ' + s.total + ' hidden words in the Financial Word Search on FinPlay' : 'I found ' + s.correct + ' of ' + s.total + ' hidden words in the Financial Word Search on FinPlay')
-    : (all ? 'I solved all ' + s.total + ' words of the Financial Crossword on FinPlay' : 'I solved ' + s.correct + ' of ' + s.total + ' words of the Financial Crossword on FinPlay');
-  return did + ' by The Excelist in ' + mmss(s.timeSec) + '. Mutual fund distributors, can you beat my ' + (all ? 'time' : 'score') + '?\nPlay here: ' + shareUrl() + '\n#FinPlay #MutualFunds #MFD #TheExcelist';
-}
-// a square picture of the result, for Instagram, WhatsApp Status and the like
+var lastShare = null, shareBlob = null, copyBlob = null;   // shareBlob: JPEG to share or save (small); copyBlob: PNG, the only kind a clipboard takes
+// Only the score picture is shared - no message text. The picture itself names the site to play at
+// (this page, unless window.FX_SHARE_URL names another address).
+function shareSite(){ return String(window.FX_SHARE_URL || (location.origin + location.pathname)).replace(/^https?:\/\//, '').replace(/\/+$/, ''); }
+// a square picture of the score, in the look of the result screen
 function shareCard(){
-  var s = lastShare, all = s.correct === s.total, c = document.createElement('canvas'), x = c.getContext('2d');
+  var s = lastShare, pct = s.total ? s.correct / s.total : 0, c = document.createElement('canvas'), x = c.getContext('2d');
   c.width = 1080; c.height = 1080;
-  var font = function(px, bold){ x.font = (bold ? '800 ' : '500 ') + px + 'px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif'; };
-  x.fillStyle = '#F2F6FC'; x.fillRect(0, 0, 1080, 1080);
-  x.fillStyle = '#fff'; x.fillRect(50, 50, 980, 980);
-  x.fillStyle = '#004AAD'; x.fillRect(50, 50, 980, 14); x.fillRect(50, 916, 980, 114);
+  var font = function(px, w){ x.font = (w || 800) + ' ' + px + 'px system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif'; };
+  var box = function(l, t, w, h, r){ x.beginPath(); x.moveTo(l + r, t); x.arcTo(l + w, t, l + w, t + h, r); x.arcTo(l + w, t + h, l, t + h, r); x.arcTo(l, t + h, l, t, r); x.arcTo(l, t, l + w, t, r); x.closePath(); };
+  var g = x.createLinearGradient(0, 0, 1080, 1080); g.addColorStop(0, '#0056C7'); g.addColorStop(.45, '#004AAD'); g.addColorStop(1, '#0A2A5E');
+  x.fillStyle = g; x.fillRect(0, 0, 1080, 1080);
+  x.fillStyle = 'rgba(81,173,229,.26)'; x.beginPath(); x.arc(1010, 250, 330, 0, 7); x.fill();
+  x.fillStyle = 'rgba(255,212,82,.12)'; x.beginPath(); x.arc(60, 1010, 280, 0, 7); x.fill();
+  // The Excelist logo on a white plate
+  x.fillStyle = '#fff'; box(280, 54, 520, 124, 26); x.fill();
   var logo = $('who').parentNode.querySelector('.logo');
-  try{ if(logo && logo.naturalWidth){ var w = 560, h = w * logo.naturalHeight / logo.naturalWidth; x.drawImage(logo, 540 - w/2, 110, w, h); } }catch(e){}
+  try{ if(logo && logo.naturalWidth){ var lh = 84, lw = lh * logo.naturalWidth / logo.naturalHeight; if(lw > 460){ lw = 460; lh = lw * logo.naturalHeight / logo.naturalWidth; } x.drawImage(logo, 540 - lw/2, 116 - lh/2, lw, lh); } }catch(e){}
   x.textAlign = 'center';
-  x.fillStyle = '#0B1F3A'; font(64, true); x.fillText('FinPlay', 540, 318);
-  x.fillStyle = '#004AAD'; font(38, true); x.fillText(s.ws ? 'FINANCIAL WORD SEARCH' : 'FINANCIAL CROSSWORD', 540, 372);
-  if(all){
-    x.fillStyle = '#FFD452'; x.fillRect(310, 396, 460, 58);
-    x.fillStyle = '#0B1F3A'; font(32, true); x.fillText(s.ws ? 'ALL WORDS FOUND' : 'ALL WORDS SOLVED', 540, 436);
-  }
-  x.fillStyle = '#004AAD'; font(230, true); x.fillText(s.correct + '/' + s.total, 540, 650);
-  x.fillStyle = '#5B6B82'; font(44, false); x.fillText(s.ws ? 'words found' : 'words correct', 540, 716);
-  x.fillStyle = '#0B1F3A'; font(50, true); x.fillText('Time taken  ' + mmss(s.timeSec), 540, 796);
+  x.fillStyle = '#fff'; font(70); x.fillText('FinPlay', 540, 270);
+  x.fillStyle = '#FFD452'; font(34, 700); x.fillText(s.ws ? 'FINANCIAL WORD SEARCH' : 'FINANCIAL CROSSWORD', 540, 322);
+  // score ring
+  x.lineWidth = 34; x.lineCap = 'round';
+  x.strokeStyle = 'rgba(255,255,255,.18)'; x.beginPath(); x.arc(540, 545, 172, 0, 2 * Math.PI); x.stroke();
+  if(pct > 0){ x.strokeStyle = '#FFD452'; x.beginPath(); x.arc(540, 545, 172, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * pct); x.stroke(); }
+  x.fillStyle = '#fff'; font(150); x.fillText(String(s.correct), 540, 585);
+  font(40, 500); x.fillText('of ' + s.total, 540, 645);
+  font(66); x.fillText(scoreTitle(pct), 540, 815);
+  font(36, 500); x.fillStyle = 'rgba(255,255,255,.92)'; x.fillText((s.ws ? 'words found' : 'words correct') + '  |  Time taken ' + mmss(s.timeSec), 540, 868);
   if(D){
-    var name = D.name || ''; font(38, true);
-    while(name.length > 4 && x.measureText(name).width > 880) name = name.slice(0, -2);
+    var name = D.name || ''; x.fillStyle = '#fff'; font(40, 700);
+    while(name.length > 4 && x.measureText(name).width > 900) name = name.slice(0, -2);
     if(name !== (D.name || '')) name += '...';
-    x.fillText(name, 540, 856);
-    x.fillStyle = '#5B6B82'; font(32, false); x.fillText('ARN-' + D.arn, 540, 898);
+    x.fillText(name, 540, 936);
+    x.fillStyle = 'rgba(255,255,255,.85)'; font(30, 500); x.fillText('ARN-' + D.arn, 540, 976);
   }
-  x.fillStyle = '#fff'; font(34, true); x.fillText('For Mutual Fund Distributors  |  Educate - Elevate - Excel', 540, 985);
+  x.fillStyle = '#fff'; x.fillRect(0, 1004, 1080, 76);
+  x.fillStyle = '#004AAD'; font(32, 700); x.fillText('For Mutual Fund Distributors  |  ' + shareSite(), 540, 1053);
   return c;
 }
-function shareLinks(){
-  var text = $('sh-text').value, url = shareUrl(), e = encodeURIComponent;
-  $('sh-wa').href = 'https://wa.me/?text=' + e(text);
-  $('sh-fb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + e(url);
-  $('sh-x').href = 'https://twitter.com/intent/tweet?text=' + e(text);
-  $('sh-tg').href = 'https://t.me/share/url?url=' + e(url) + '&text=' + e(text.replace(url, '').replace(/\n+/g, ' ').trim());
-  $('sh-li').href = 'https://www.linkedin.com/sharing/share-offsite/?url=' + e(url);
-}
 function shareNote(text){ msg('sh-msg', text, true); }
-function copyMessage(then){
-  var text = $('sh-text').value, ok = function(){ if(then) then(true); }, no = function(){
-    var done = false; try{ $('sh-text').focus(); $('sh-text').select(); done = document.execCommand('copy'); }catch(e){}
-    if(then) then(done);
-  };
-  try{ navigator.clipboard.writeText(text).then(ok, no); }catch(e){ no(); }
-}
+function shareFile(){ return new File([shareBlob], 'finplay-score.jpg', {type:'image/jpeg'}); }
 function canShareFile(){
-  try{ return !!(shareBlob && navigator.share && navigator.canShare && navigator.canShare({files:[new File([shareBlob], 'result.png', {type:'image/png'})]})); }catch(e){ return false; }
+  try{ return !!(shareBlob && navigator.share && navigator.canShare && navigator.canShare({files:[shareFile()]})); }catch(e){ return false; }
 }
-function sharePicture(){
-  var file = new File([shareBlob], 'finplay-result.png', {type:'image/png'});
-  navigator.share({files:[file], text:$('sh-text').value}).catch(function(){});
-}
+function canCopyPicture(){ return !!(copyBlob && window.ClipboardItem && navigator.clipboard && navigator.clipboard.write); }
 $('b-share').addEventListener('click', function(){
   if(!lastShare) return;
-  var c = shareCard(); shareBlob = null;
-  $('sh-img').src = c.toDataURL('image/png');
-  if(c.toBlob) c.toBlob(function(b){ shareBlob = b; $('sh-native').hidden = !canShareFile(); });
-  $('sh-text').value = shareMessage(); shareLinks(); msg('sh-msg','');
-  $('sh-native').hidden = true;
+  var c = shareCard(); shareBlob = null; copyBlob = null;
+  $('sh-img').src = c.toDataURL('image/jpeg', .92);
+  $('sh-native').hidden = true; $('sh-copyimg').hidden = true; msg('sh-msg','');
+  $('sh-hint').textContent = 'Save the picture, then post it on WhatsApp, Facebook, Instagram or any other app.';
+  if(c.toBlob){
+    c.toBlob(function(b){
+      shareBlob = b; $('sh-native').hidden = !canShareFile();
+      if(canShareFile()) $('sh-hint').textContent = 'Tap Share picture and choose WhatsApp, Facebook, Instagram or any other app.';
+    }, 'image/jpeg', .92);
+    c.toBlob(function(b){ copyBlob = b; $('sh-copyimg').hidden = !canCopyPicture(); }, 'image/png');
+  }
   $('share').hidden = false;
 });
-$('sh-text').addEventListener('input', shareLinks);
 $('sh-close').addEventListener('click', function(){ $('share').hidden = true; });
 $('share').addEventListener('click', function(ev){ if(ev.target === $('share')) $('share').hidden = true; });
-$('sh-copy').addEventListener('click', function(){ copyMessage(function(ok){ shareNote(ok ? 'Message copied.' : 'Could not copy. Select the message and copy it by hand.'); }); });
-// these three open with only the link: the message is copied so it can be pasted into the post
-['sh-fb','sh-li'].forEach(function(id){ $(id).addEventListener('click', function(){ copyMessage(function(ok){ if(ok) shareNote('Message copied. Paste it into your post.'); }); }); });
-$('sh-ig').addEventListener('click', function(){
-  if(canShareFile()){ copyMessage(); sharePicture(); return; }
-  copyMessage(function(ok){ shareNote((ok ? 'Message copied. ' : '') + 'Now save the picture (press and hold it) and post it on Instagram.'); });
-});
-$('sh-native').addEventListener('click', function(){ if(canShareFile()) sharePicture(); });
+// the picture alone goes to the phone's share list: no text, no link
+$('sh-native').addEventListener('click', function(){ if(canShareFile()) navigator.share({files:[shareFile()]}).catch(function(){}); });
 $('sh-save').addEventListener('click', function(){
   if(!shareBlob){ shareNote('Press and hold the picture to save it.'); return; }
-  var a = document.createElement('a'); a.href = URL.createObjectURL(shareBlob); a.download = 'finplay-result.png';
+  var a = document.createElement('a'); a.href = URL.createObjectURL(shareBlob); a.download = 'finplay-score.jpg';
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); }, 3000);
+  shareNote('Picture saved. You can now post it from your gallery or downloads.');
+});
+$('sh-copyimg').addEventListener('click', function(){
+  if(!canCopyPicture()) return;
+  navigator.clipboard.write([new ClipboardItem({'image/png': copyBlob})]).then(
+    function(){ shareNote('Picture copied. Paste it into your chat or post.'); },
+    function(){ shareNote('Could not copy. Please use Save picture.'); });
 });
 
 /* ---------------- resume an unfinished game after a refresh ---------------- */

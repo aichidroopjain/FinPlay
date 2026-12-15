@@ -13,7 +13,7 @@ How it works:
 - No puzzle is ever given twice, to the same distributor or to anyone else: the database refuses a repeat and a new one is made. The possible puzzles run far beyond 10,000 (a test run of 10,000 word searches produced 10,000 different ones).
 - Answers never reach the player's phone while a game is open. Checking and timing happen on the server. After submitting, the right answer is shown under every clue, along with what was typed for wrong ones.
 - Admin portal: today's numbers for each game, a leaderboard per game (best score per ARN, then fastest time), all games with a Game filter, every answer typed or word found, distributors onboarded with their best in both games, "Rewarded" tick, and Excel (CSV) download.
-- After submitting (or when reopening a past game), "Share my result" opens a share panel: a ready message ("I solved all 20 words..." or "I solved 17 of 20 words..."), a square result picture with the Excelist logo, and buttons for WhatsApp, Facebook, Instagram, X, Telegram and LinkedIn. On a phone, "Share picture from this phone" opens the phone's own share list (Instagram, WhatsApp Status and others).
+- After submitting (or when reopening a past game), "Share my result" opens a square score picture (score ring, time, distributor name and ARN, Excelist logo). Only the picture is shared - no message text. On a phone, "Share picture" opens the phone's own share list (WhatsApp, Facebook, Instagram and others); "Save picture" and "Copy picture" cover every other device.
 - Mobile responsive, English only.
 
 | Address | What it is |
@@ -106,9 +106,9 @@ Keep the repository private: `data/words.json` holds every answer. Passwords are
 
 ## Sharing on social media
 
-- The shared message invites people to the address the game is opened from. To share a different address (for example a page on the Excelist website), add `<script>window.FX_SHARE_URL = "https://your-address";</script>` just before the last `<script>` in `src/player.html` and rebuild.
-- WhatsApp, X and Telegram open with the message filled in. Facebook, Instagram and LinkedIn do not accept a ready-made message, so the message is copied for the player to paste. Instagram has no share link for websites: the player shares or saves the result picture and posts it.
-- The result picture carries the distributor's name and ARN. The message itself carries no personal details.
+- Only the score picture is shared; no text or link goes with it. The picture's footer names the address the game is opened from. To print a different address, add `<script>window.FX_SHARE_URL = "https://your-address";</script>` just before the last `<script>` in `src/player.html` and rebuild.
+- Websites cannot hand a picture straight to WhatsApp, Facebook or Instagram through a link, so the picture goes through the phone's share list, or is saved and posted by the player.
+- The score picture carries the distributor's name and ARN.
 
 ## Changing the 100 words
 
