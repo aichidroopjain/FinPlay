@@ -131,7 +131,7 @@ label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
 .cell.wrong{background:var(--bad-bg);color:var(--bad)}
 .grid.ws{touch-action:none;border:1.5px solid var(--ink);border-radius:6px;overflow:hidden;background:#fff}
 .grid.ws .cell{border:0;margin:0;cursor:pointer;box-shadow:inset 0 0 0 .5px #D6E0EF}
-.cell.found{background:#CFE6FB;color:var(--navy-d)}
+.cell.found{background:var(--wf,#CFE6FB);color:var(--ink)}
 .cell.sel{background:var(--cur)}
 .cell.badsel{background:var(--bad-bg);color:var(--bad)}
 .wshelp{margin:0 0 10px;font-size:13.5px;color:var(--muted)}
@@ -780,10 +780,22 @@ function wsPaint(){
   if(wsSel){ var L = wsLine(wsSel.a, wsSel.b); if(L) wsEach(L, function(el){ el.classList.add('sel'); }); }
   else if(wsAnchor) wsCells[wsAnchor.r][wsAnchor.c].classList.add('sel');
 }
+// every found word gets its own colour (by clue number), so one word can be told from the next;
+// a square shared by two found words shows both colours
+var WS_COLORS = ['#BFDFFF','#C9F0C1','#FFD9A8','#E2CCFF','#AEEBE3','#F6C4EF','#DCE78F','#C3C9FF','#E9D8B4','#9FE3C0','#FFC6AE','#C7D3DF','#9FDDF6','#D6BC9E','#B6D989'];
+function wsColor(i){ return WS_COLORS[i % WS_COLORS.length]; }
+function wsTint(el, color){
+  var t = (el.dataset.tint || '').split('|').filter(Boolean);
+  if(t.indexOf(color) < 0) t.push(color);
+  el.dataset.tint = t.join('|');
+  el.style.setProperty('--wf', t.length > 1 ? 'linear-gradient(135deg,' + t[0] + ' 50%,' + t[1] + ' 50%)' : t[0]);
+  el.classList.add('found');
+}
 function wsShowFound(f){
-  wsEach(f, function(el){ el.classList.add('found'); });
+  var color = wsColor(f.i);
+  wsEach(f, function(el){ wsTint(el, color); });
   var li = $('w-clues').children[f.i]; if(!li || li.classList.contains('ok')) return;
-  li.classList.add('ok');
+  li.classList.add('ok'); li.style.background = color;
   var a = document.createElement('span'); a.className = 'ans'; a.textContent = wsWord(f); li.querySelector('.t').appendChild(a);
   li.querySelector('.mark').textContent = '\u2713';
 }
@@ -870,17 +882,17 @@ function showResultWS(res, p, playedAt){
   $('r-time').textContent = mmss(res.timeSec);
   $('r-cells-l').textContent = 'Words missed'; $('r-cells').textContent = total - res.correctWords;
   $('r-best').textContent = res.bestCorrect + '/' + total;
-  $('r-note').textContent = res.correctWords === total ? 'All words found. Well done!' : 'Blue words were found, red words were missed. The right answer is shown under every clue.';
+  $('r-note').textContent = res.correctWords === total ? 'All words found. Well done!' : 'Every found word has its own colour, matching its clue. Red words were missed. The right answer is shown under every clue.';
   $('b-again').textContent = 'Play a new word search'; $('b-other').textContent = 'Play another game: Crossword';
   msg('m-result','');
   var host = $('rgrid'); host.className = 'grid ws'; host.onclick = null;
   var cells = wsDraw(host, p.grid).cells;
   res.entries.forEach(function(e){ if(e.ok || e.r == null) return; for(var i=0;i<e.len;i++) cells[e.r + (e.d==='D'?i:0)][e.c + (e.d==='A'?i:0)].classList.add('wrong'); });
-  res.entries.forEach(function(e){ if(!e.ok || e.r == null) return; for(var i=0;i<e.len;i++){ var el = cells[e.r + (e.d==='D'?i:0)][e.c + (e.d==='A'?i:0)]; el.classList.remove('wrong'); el.classList.add('found'); } });
+  res.entries.forEach(function(e, k){ if(!e.ok || e.r == null) return; for(var i=0;i<e.len;i++){ var el = cells[e.r + (e.d==='D'?i:0)][e.c + (e.d==='A'?i:0)]; el.classList.remove('wrong'); wsTint(el, wsColor(k)); } });
   $('r-hA').textContent = 'Clues'; $('r-colD').hidden = true; $('r-clues').classList.add('one');
   var ol = $('rl-A'); ol.innerHTML = ''; ol.onclick = null;
-  res.entries.forEach(function(e){
-    var li = document.createElement('li'); li.className = e.ok ? 'ok' : 'no';
+  res.entries.forEach(function(e, k){
+    var li = document.createElement('li'); li.className = e.ok ? 'ok' : 'no'; if(e.ok) li.style.background = wsColor(k);
     var b = document.createElement('b'); b.textContent = e.n;
     var t = document.createElement('span'); t.className = 't'; t.textContent = e.clue + ' (' + e.len + ')';
     if(e.answer){ var a = document.createElement('span'); a.className = 'ans'; a.textContent = e.answer; t.appendChild(a); }
