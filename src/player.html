@@ -45,6 +45,8 @@ label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
 .btn:hover{background:var(--navy-d)}
 .btn:disabled{opacity:.55;cursor:default}
 .btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--navy);margin-top:10px}
+.linkbtn{display:block;margin:14px auto 0;padding:6px 10px;border:0;background:none;color:var(--navy);font-weight:600;font-size:15px;text-decoration:underline;cursor:pointer}
+.linkbtn:disabled{opacity:.55;cursor:default}
 .btn.small{display:inline-block;width:auto;padding:8px 14px;margin:0;font-size:14px}
 :focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .msg{margin-top:12px;padding:10px 12px;border-radius:10px;font-size:14px;background:var(--bad-bg);color:var(--bad)}
@@ -367,9 +369,10 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:18px 14px 26p
       </div>
       <p class="small muted" id="r-note" style="margin-top:10px"></p>
       <button class="btn" id="b-again">Play a new crossword</button>
+      <button class="btn" id="b-other" style="margin-top:10px">Play another game: Word Search</button>
       <button class="btn share" id="b-share">Share my result</button>
-      <button class="btn ghost" id="b-dash">Back to my games</button>
       <button class="btn ghost" id="b-exit">Log out</button>
+      <button class="linkbtn" id="b-dash">My games and history</button>
       <div class="msg" id="m-result" hidden role="alert"></div>
     </div>
     <div class="play" style="margin-bottom:10px">
@@ -548,6 +551,7 @@ var lastGame = 'crossword';
 $('b-start').addEventListener('click', function(){ startGame($('b-start'), 'm-confirm', 'crossword'); });
 $('b-startws').addEventListener('click', function(){ startGame($('b-startws'), 'm-confirm', 'wordsearch'); });
 $('b-again').addEventListener('click', function(){ startGame($('b-again'), 'm-result', lastGame); });
+$('b-other').addEventListener('click', function(){ startGame($('b-other'), 'm-result', lastGame === 'crossword' ? 'wordsearch' : 'crossword'); });
 $('b-exit').addEventListener('click', logout);
 
 function startGame(btn, msgId, game){
@@ -867,7 +871,7 @@ function showResultWS(res, p, playedAt){
   $('r-cells-l').textContent = 'Words missed'; $('r-cells').textContent = total - res.correctWords;
   $('r-best').textContent = res.bestCorrect + '/' + total;
   $('r-note').textContent = res.correctWords === total ? 'All words found. Well done!' : 'Blue words were found, red words were missed. The right answer is shown under every clue.';
-  $('b-again').textContent = 'Play a new word search';
+  $('b-again').textContent = 'Play a new word search'; $('b-other').textContent = 'Play another game: Crossword';
   msg('m-result','');
   var host = $('rgrid'); host.className = 'grid ws'; host.onclick = null;
   var cells = wsDraw(host, p.grid).cells;
@@ -925,7 +929,7 @@ function showResult(res, p, fills, playedAt){
   lastShare = {ws:false, correct:res.correctWords, total:res.totalWords, timeSec:res.timeSec};
   $('r-kicker').textContent = playedAt ? ('Crossword played on ' + fmtWhen(playedAt)) : 'Crossword submitted';
   $('r-cells-l').textContent = 'Squares correct'; $('r-hA').textContent = 'Across'; $('r-colD').hidden = false; $('r-clues').classList.remove('one');
-  $('rgrid').className = 'grid'; $('b-again').textContent = 'Play a new crossword';
+  $('rgrid').className = 'grid'; $('b-again').textContent = 'Play a new crossword'; $('b-other').textContent = 'Play another game: Word Search';
   showWho();
   $('r-score').textContent = res.correctWords;
   $('r-total').textContent = '/ ' + res.totalWords + ' words correct';
