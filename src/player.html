@@ -164,9 +164,6 @@ label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
 }
 
 /* ---------- result ---------- */
-.score{display:flex;align-items:baseline;gap:8px;justify-content:center;margin:6px 0 2px}
-.score b{font-size:64px;line-height:1;color:var(--navy);letter-spacing:-.02em}
-.score span{font-size:22px;color:var(--muted);font-weight:600}
 .center{text-align:center}
 .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px}
 .trio .stat{text-align:center}
@@ -192,6 +189,35 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:18px 14px 26p
 .gicon{width:78px;height:78px;flex:none;filter:drop-shadow(0 8px 14px rgba(0,74,173,.3));animation:gfloat 4s ease-in-out infinite}
 @keyframes gfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){.gicon{animation:none}}
+.rtop{max-width:560px;margin:14px auto}
+.rhero{text-align:center;padding:20px 16px 16px}
+.rhero > *{position:relative;z-index:1}
+.rhero h2{margin:8px 0 0;font-size:24px}
+.ring{position:relative;width:132px;height:132px;margin:10px auto 0}
+.ring svg{width:100%;height:100%;display:block}
+.ring circle{fill:none;stroke-width:10}
+.ring-bg{stroke:rgba(255,255,255,.18)}
+.ring-fg{stroke:var(--cur);stroke-linecap:round;stroke-dasharray:0 400;transition:stroke-dasharray .8s ease}
+.ring-in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.ring-in b{font-size:46px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ring-in span{font-size:13px;opacity:.9;margin-top:4px}
+.rhero .hero-stats svg{display:block;width:18px;height:18px;margin:0 auto 5px;opacity:.9}
+.rhero .hero-stats b{font-size:19px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.abtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:118px;padding:14px 10px;border-radius:16px;border:0;text-align:center;font:inherit;cursor:pointer;box-shadow:0 6px 16px rgba(0,50,120,.14);transition:transform .12s ease, box-shadow .12s ease}
+.abtn:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(0,50,120,.2)}
+.abtn:active{transform:translateY(0)}
+.abtn:disabled{opacity:.6;cursor:default;transform:none}
+.abtn .ai{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;margin-bottom:6px;background:rgba(255,255,255,.2)}
+.abtn .at{font-weight:800;font-size:15.5px;line-height:1.2}
+.abtn .as{font-size:12.5px;opacity:.9;line-height:1.25}
+.a-again{background:linear-gradient(135deg,#1B6FE0,#00337A);color:#fff}
+.a-other{background:linear-gradient(135deg,#FFE48A,#FFB61F);color:var(--ink)}
+.a-other .ai,.a-share .ai{background:rgba(255,255,255,.45)}
+.a-share{background:linear-gradient(135deg,#8FD0F7,#3C9BD6);color:var(--ink)}
+.a-dash{background:#fff;color:var(--navy);box-shadow:inset 0 0 0 1.5px var(--navy),0 6px 16px rgba(0,50,120,.1)}
+.a-dash .ai{background:var(--hl)}
+@media (prefers-reduced-motion:reduce){.ring-fg,.abtn{transition:none}}
 </style>
 </head>
 <body>
@@ -357,19 +383,28 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:18px 14px 26p
 
   <!-- 4. Result -->
   <section id="s-result" hidden>
-    <div class="card center">
-      <p class="kicker" id="r-kicker">Crossword submitted</p>
-      <div class="score"><b id="r-score">0</b><span id="r-total">/ 20 words correct</span></div>
-      <div class="trio">
-        <div class="stat">Time taken<b id="r-time"></b></div>
-        <div class="stat"><span id="r-cells-l">Squares correct</span><b id="r-cells"></b></div>
-        <div class="stat">Your best<b id="r-best"></b></div>
+    <div class="rtop">
+      <div class="hero rhero">
+        <p class="hero-hi" id="r-kicker">Crossword submitted</p>
+        <div class="ring">
+          <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false"><circle class="ring-bg" cx="60" cy="60" r="52"/><circle class="ring-fg" id="r-ring" cx="60" cy="60" r="52" transform="rotate(-90 60 60)"/></svg>
+          <div class="ring-in"><b id="r-score">0</b><span id="r-of">of 20</span></div>
+        </div>
+        <h2 id="r-title">Well played!</h2>
+        <p class="hero-sub" id="r-total">words correct</p>
+        <div class="hero-stats">
+          <div><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><b id="r-time"></b><span>Time taken</span></div>
+          <div><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.3l2.6 2.6 5-5.4"/></svg><b id="r-cells"></b><span id="r-cells-l">Squares correct</span></div>
+          <div><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.8l2.5 5.1 5.6.8-4 4 .9 5.6-5-2.7-5 2.7.9-5.6-4-4 5.6-.8z"/></svg><b id="r-best"></b><span>Your best</span></div>
+        </div>
       </div>
-      <p class="small muted" id="r-note" style="margin-top:10px"></p>
-      <button class="btn" id="b-again">Play a new crossword</button>
-      <button class="btn" id="b-other" style="margin-top:10px">Play another game: Word Search</button>
-      <button class="btn share" id="b-share">Share my result</button>
-      <button class="btn ghost" id="b-dash">Dashboard</button>
+      <p class="small muted center" id="r-note" style="margin:12px 4px 0"></p>
+      <div class="acts">
+        <button class="abtn a-again" id="b-again"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20.5 4v5h-5"/></svg></span><span class="at">Play again</span><span class="as" id="b-again-s">New crossword</span></button>
+        <button class="abtn a-other" id="b-other"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><circle cx="16.6" cy="16.6" r="3"/><path d="M18.9 18.9l2 2"/></svg></span><span class="at">Play another game</span><span class="as" id="b-other-s">Word Search</span></button>
+        <button class="abtn a-share" id="b-share"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5.5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="M8.3 10.8l7.4-4.1M8.3 13.2l7.4 4.1"/></svg></span><span class="at">Share my result</span><span class="as">WhatsApp and more</span></button>
+        <button class="abtn a-dash" id="b-dash"><span class="ai"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3.8 11.2L12 4l8.2 7.2"/><path d="M6 9.8V19.5h4.3v-5.2h3.4v5.2H18V9.8"/></svg></span><span class="at">Dashboard</span><span class="as">Scores and past games</span></button>
+      </div>
       <div class="msg" id="m-result" hidden role="alert"></div>
     </div>
     <div class="play" style="margin-bottom:10px">
@@ -447,8 +482,8 @@ function show(id){
 function msg(id, text, info){ var m = $(id); m.hidden = !text; m.textContent = text || ''; m.classList.toggle('info', !!info); }
 function setBusy(btn, on, label){
   busy = on; btn.disabled = on;
-  if(on){ btn.dataset.label = btn.textContent; btn.innerHTML = '<span class="spin"' + (label ? '' : ' style="margin-right:0"') + '></span>' + label; }
-  else if(btn.dataset.label){ btn.textContent = btn.dataset.label; }
+  if(on){ btn.dataset.label = btn.innerHTML; btn.innerHTML = '<span class="spin"' + (label ? '' : ' style="margin-right:0"') + '></span>' + label; }
+  else if(btn.dataset.label){ btn.innerHTML = btn.dataset.label; }
 }
 function mmss(sec){ sec = Math.max(0, Math.round(sec)); var m = Math.floor(sec/60), s = sec%60; return (m<10?'0':'')+m+':'+(s<10?'0':'')+s; }
 function fmtWhen(iso){ var d = new Date(Date.parse(iso) + 19800000).toISOString(); return d.slice(8,10)+'-'+d.slice(5,7)+'-'+d.slice(0,4)+' '+d.slice(11,16); }
@@ -795,6 +830,14 @@ function wsShowFound(f){
   var a = document.createElement('span'); a.className = 'ans'; a.textContent = wsWord(f); li.querySelector('.t').appendChild(a);
   li.querySelector('.mark').textContent = '\u2713';
 }
+// score ring and headline on the result screen
+function resultRing(correct, total){
+  var pct = total ? correct / total : 0, len = 2 * Math.PI * 52;
+  $('r-of').textContent = 'of ' + total;
+  $('r-ring').style.strokeDasharray = (len * pct).toFixed(1) + ' ' + len.toFixed(1);
+  $('r-ring').style.opacity = pct ? 1 : 0;
+  $('r-title').textContent = pct === 1 ? 'Perfect score!' : pct >= .75 ? 'Excellent!' : pct >= .5 ? 'Well played!' : pct > 0 ? 'Good try!' : 'Keep practising!';
+}
 function wsProgress(){ $('w-found').textContent = S.found.length + '/' + S.puzzle.clues.length; }
 function wsTry(a, b){
   var L = wsLine(a, b); if(!L || L.len < 2) return;
@@ -874,12 +917,12 @@ function showResultWS(res, p, playedAt){
   $('r-kicker').textContent = playedAt ? ('Word Search played on ' + fmtWhen(playedAt)) : 'Word Search submitted';
   showWho();
   $('r-score').textContent = res.correctWords;
-  $('r-total').textContent = '/ ' + total + ' words found';
+  $('r-total').textContent = 'words found'; resultRing(res.correctWords, total);
   $('r-time').textContent = mmss(res.timeSec);
   $('r-cells-l').textContent = 'Words missed'; $('r-cells').textContent = total - res.correctWords;
   $('r-best').textContent = res.bestCorrect + '/' + total;
   $('r-note').textContent = res.correctWords === total ? 'All words found. Well done!' : 'Every found word has its own colour, matching its clue. Red words were missed. The right answer is shown under every clue.';
-  $('b-again').textContent = 'Play a new word search'; $('b-other').textContent = 'Play another game: Crossword';
+  $('b-again-s').textContent = 'New word search'; $('b-other-s').textContent = 'Crossword';
   msg('m-result','');
   var host = $('rgrid'); host.className = 'grid ws'; host.onclick = null;
   var cells = wsDraw(host, p.grid).cells;
@@ -937,10 +980,10 @@ function showResult(res, p, fills, playedAt){
   lastShare = {ws:false, correct:res.correctWords, total:res.totalWords, timeSec:res.timeSec};
   $('r-kicker').textContent = playedAt ? ('Crossword played on ' + fmtWhen(playedAt)) : 'Crossword submitted';
   $('r-cells-l').textContent = 'Squares correct'; $('r-hA').textContent = 'Across'; $('r-colD').hidden = false; $('r-clues').classList.remove('one');
-  $('rgrid').className = 'grid'; $('b-again').textContent = 'Play a new crossword'; $('b-other').textContent = 'Play another game: Word Search';
+  $('rgrid').className = 'grid'; $('b-again-s').textContent = 'New crossword'; $('b-other-s').textContent = 'Word Search';
   showWho();
   $('r-score').textContent = res.correctWords;
-  $('r-total').textContent = '/ ' + res.totalWords + ' words correct';
+  $('r-total').textContent = 'words correct'; resultRing(res.correctWords, res.totalWords);
   $('r-time').textContent = mmss(res.timeSec);
   $('r-cells').textContent = res.correctCells + '/' + res.totalCells;
   $('r-best').textContent = res.bestCorrect + '/' + res.totalWords;
