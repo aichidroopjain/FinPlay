@@ -45,8 +45,6 @@ label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
 .btn:hover{background:var(--navy-d)}
 .btn:disabled{opacity:.55;cursor:default}
 .btn.ghost{background:#fff;color:var(--navy);border:1.5px solid var(--navy);margin-top:10px}
-.linkbtn{display:block;margin:14px auto 0;padding:6px 10px;border:0;background:none;color:var(--navy);font-weight:600;font-size:15px;text-decoration:underline;cursor:pointer}
-.linkbtn:disabled{opacity:.55;cursor:default}
 .btn.small{display:inline-block;width:auto;padding:8px 14px;margin:0;font-size:14px}
 :focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .msg{margin-top:12px;padding:10px 12px;border-radius:10px;font-size:14px;background:var(--bad-bg);color:var(--bad)}
@@ -371,8 +369,7 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:18px 14px 26p
       <button class="btn" id="b-again">Play a new crossword</button>
       <button class="btn" id="b-other" style="margin-top:10px">Play another game: Word Search</button>
       <button class="btn share" id="b-share">Share my result</button>
-      <button class="btn ghost" id="b-exit">Log out</button>
-      <button class="linkbtn" id="b-dash">My games and history</button>
+      <button class="btn ghost" id="b-dash">Dashboard</button>
       <div class="msg" id="m-result" hidden role="alert"></div>
     </div>
     <div class="play" style="margin-bottom:10px">
@@ -552,7 +549,6 @@ $('b-start').addEventListener('click', function(){ startGame($('b-start'), 'm-co
 $('b-startws').addEventListener('click', function(){ startGame($('b-startws'), 'm-confirm', 'wordsearch'); });
 $('b-again').addEventListener('click', function(){ startGame($('b-again'), 'm-result', lastGame); });
 $('b-other').addEventListener('click', function(){ startGame($('b-other'), 'm-result', lastGame === 'crossword' ? 'wordsearch' : 'crossword'); });
-$('b-exit').addEventListener('click', logout);
 
 function startGame(btn, msgId, game){
   if(busy || !D) return;
