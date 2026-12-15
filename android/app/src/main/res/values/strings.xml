@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appName" translatable="false">FinPlay</string>
+    <string name="launcherName" translatable="false">FinPlay</string>
+    <!-- The live site the app opens. Same hosting as the website. -->
+    <string name="hostName" translatable="false">finplay.theexcelist.com</string>
+    <string name="launchUrl" translatable="false">https://finplay.theexcelist.com/</string>
+    <string name="providerAuthority" translatable="false">com.theexcelist.finplay.fileprovider</string>
+    <string name="fallbackType" translatable="false">customtabs</string>
+    <string name="assetStatements" translatable="false">[{ \"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": { \"namespace\": \"web\", \"site\": \"https://finplay.theexcelist.com\" } }]</string>
+</resources>

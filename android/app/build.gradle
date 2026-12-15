@@ -1,0 +1,57 @@
+// FinPlay for Android: a Trusted Web Activity that opens the live site full screen.
+// To move the app to another address, change launchUrl / hostName in res/values/strings.xml.
+plugins {
+    id 'com.android.application'
+}
+
+// The signing key lives OUTSIDE this repository. Point FINPLAY_KEYSTORE_PROPERTIES at a file with
+// storeFile, storePassword, keyAlias and keyPassword. Without it, an unsigned release is built.
+def keystorePropsFile = file(System.getenv('FINPLAY_KEYSTORE_PROPERTIES') ?: rootProject.file('keystore.properties').path)
+def keystoreProps = new Properties()
+if (keystorePropsFile.exists()) keystorePropsFile.withInputStream { keystoreProps.load(it) }
+
+android {
+    namespace 'com.theexcelist.finplay'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+
+    defaultConfig {
+        applicationId 'com.theexcelist.finplay'
+        minSdk 24
+        targetSdk 36
+        versionCode 1          // raise by 1 for every upload to Play Store
+        versionName '1.0.0'
+    }
+
+    signingConfigs {
+        release {
+            if (keystorePropsFile.exists()) {
+                storeFile file(keystoreProps['storeFile'])
+                storePassword keystoreProps['storePassword']
+                keyAlias keystoreProps['keyAlias']
+                keyPassword keystoreProps['keyPassword']
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            if (keystorePropsFile.exists()) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError true
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+}

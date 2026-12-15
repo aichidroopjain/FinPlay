@@ -149,3 +149,9 @@ Cloudflare free plan limits (as published by Cloudflare, December 2026): 100,000
 - All attempts are saved. A game that was opened but never submitted shows as "Not submitted".
 - If the page is refreshed or the phone locks mid-game, the same crossword reopens with the answers typed so far.
 - A login stays valid for 24 hours on that phone; after that the distributor logs in again.
+
+## Android app
+
+The `android/` folder holds a small Android app that opens this same live site full screen.
+See [android/README.md](android/README.md). The site tells Android the app is genuine through
+`public/.well-known/assetlinks.json`.

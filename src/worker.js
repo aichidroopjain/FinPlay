@@ -5,7 +5,7 @@
 //   /api/...     player API             /api/admin/.. admin API (password protected)
 import { generate, encode, decode, finish, letterGrid } from './crossword.js';
 import { generateWS, encodeWS, decodeWS, wsMark, WS_SIZE } from './wordsearch.js';
-import { WORDS, POOL, PLAYER_HTML, ADMIN_HTML, ICON_PNG } from './generated.js';
+import { WORDS, POOL, PLAYER_HTML, ADMIN_HTML, ICON_PNG, ASSET_LINKS } from './generated.js';
 
 // AMFI's distributor search: ...?strOpt=ALL&search=[ARN]&page=1&pageSize=10
 const AMFI_URL = 'https://www.amfiindia.com/api/distributor-agent?strOpt=ALL&search=';
@@ -41,6 +41,8 @@ export default {
       if (request.method === 'GET' && path === '/') return html(PLAYER_HTML);
       if (request.method === 'GET' && path === '/admin') return html(ADMIN_HTML);
       if (request.method === 'GET' && ICON_PATHS.includes(path)) return icon();
+      // tells Android that the FinPlay app (android/ folder) belongs to this site, so it opens full screen
+      if (request.method === 'GET' && path === '/.well-known/assetlinks.json') return new Response(ASSET_LINKS, { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=3600' } });
       if (!path.startsWith('/api/')) return new Response('Not found', { status: 404 });
       if (!env.DB) {
         if (path.startsWith('/api/admin/')) return fail('SETUP', NO_STORE, 500);

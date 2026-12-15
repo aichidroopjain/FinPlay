@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.theexcelist.finplay",
+      "sha256_cert_fingerprints": [
+        "D0:C0:9B:4B:48:04:06:BB:DE:74:EF:9E:1C:3D:7D:AD:54:65:F0:D2:A1:E1:C6:1B:98:03:AD:68:8D:94:9D:D7"
+      ]
+    }
+  }
+]
