@@ -229,6 +229,14 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:18px 14px 26p
 <main class="wrap">
 
   <!-- 1. ARN login -->
+  <!-- shown for a moment when a logged-in player refreshes the page -->
+  <section class="card center" id="s-load" hidden>
+    <p class="muted" id="ld-text" style="margin:6px 0"><span class="spin"></span>Opening your games</p>
+    <div class="msg" id="m-load" hidden role="alert"></div>
+    <button class="btn" id="b-retry" hidden>Try again</button>
+    <button class="btn ghost" id="b-relogin" hidden>Log in again</button>
+  </section>
+
   <section class="card" id="s-login">
     <div class="lhead">
       <svg class="gicon" viewBox="0 0 96 96" aria-hidden="true" focusable="false">
@@ -467,6 +475,12 @@ var cur = {r:0,c:0}, dir = 'A', cells = [], entries = [], timer = null, busy = f
 
 function store(v){ try{ if(v) localStorage.setItem(SAVE_KEY, JSON.stringify(v)); else localStorage.removeItem(SAVE_KEY); }catch(e){} }
 function load(){ try{ return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); }catch(e){ return null; } }
+// The login is remembered on this device, so a refresh keeps the player on the same page.
+// It is cleared by "Log out" and stops working when the server's login (24 hours) runs out.
+var LOGIN_KEY = 'fx_login_v1';
+function keep(view, id){ try{ if(D && SESSION) localStorage.setItem(LOGIN_KEY, JSON.stringify({d:D, session:SESSION, view:view, id:id || null, at:Date.now()})); }catch(e){} }
+function forget(){ try{ localStorage.removeItem(LOGIN_KEY); }catch(e){} }
+function kept(){ try{ return JSON.parse(localStorage.getItem(LOGIN_KEY) || 'null'); }catch(e){ return null; } }
 
 function post(path, data){
   return fetch(API + path, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify(data)})
@@ -474,7 +488,7 @@ function post(path, data){
     .catch(function(){ return {ok:false, code:'NET', message:'No internet connection. Please check and try again.'}; });
 }
 function show(id){
-  ['s-login','s-confirm','s-game','s-ws','s-result'].forEach(function(s){ $(s).hidden = s !== id; });
+  ['s-load','s-login','s-confirm','s-game','s-ws','s-result'].forEach(function(s){ $(s).hidden = s !== id; });
   document.body.classList.toggle('playing', id === 's-game' || id === 's-ws');
   $('dock').hidden = id !== 's-game';
   window.scrollTo(0,0);
@@ -516,7 +530,7 @@ $('f-manual').addEventListener('submit', function(ev){
   });
 });
 function dashboard(d, games, saving){
-  D = d;
+  D = d; keep('dash');
   $('c-nosave').hidden = saving !== false;
   var name = d.name || ('ARN-' + d.arn);
   $('c-name').textContent = name;
@@ -556,7 +570,7 @@ function dashboard(d, games, saving){
   show('s-confirm');
 }
 function showWho(){ if(!D) return; $('who').hidden = false; $('who').innerHTML = ''; var nb = document.createElement('b'); nb.textContent = D.name || ''; $('who').appendChild(nb); $('who').appendChild(document.createTextNode('ARN-' + D.arn)); }
-function logout(){ D = null; S = null; SESSION = null; $('who').hidden = true; $('arn').value = ''; $('em').value = ''; msg('m-login',''); show('s-login'); }
+function logout(){ D = null; S = null; SESSION = null; forget(); store(null); $('who').hidden = true; $('arn').value = ''; $('em').value = ''; msg('m-login',''); show('s-login'); }
 // reopen the dashboard with fresh history
 function openDashboard(btn, msgId){
   if(busy || !D) return;
@@ -573,10 +587,13 @@ $('hist').addEventListener('click', function(ev){
   post('/api/review', {arn:D.arn, session:SESSION, attemptId:+b.dataset.id}).then(function(res){
     setBusy(b, false); b.removeAttribute('aria-busy');
     if(!res.ok) msg('m-confirm', res.message || 'Could not open this game.');
-    else if(res.game === 'wordsearch') showResultWS(res, res.puzzle, res.playedAt);
-    else showResult(res, res.puzzle, res.fills, res.playedAt);
+    else openReview(res, +b.dataset.id);
   });
 });
+function openReview(res, id){
+  keep('result', id);
+  if(res.game === 'wordsearch') showResultWS(res, res.puzzle, res.playedAt); else showResult(res, res.puzzle, res.fills, res.playedAt);
+}
 $('b-dash').addEventListener('click', function(){ openDashboard($('b-dash'), 'm-result'); });
 $('b-notme').addEventListener('click', logout);
 var lastGame = 'crossword';
@@ -969,7 +986,7 @@ $('mo-yes').addEventListener('click', function(){
     setBusy($('mo-yes'), false);
     if(!res.ok){ msg('m-modal', (res.message || 'Could not submit.') + ' Your answers are safe on this device - please try again.'); return; }
     $('modal').hidden = true; clearInterval(timer); store(null);
-    var done = S; S = null;
+    var done = S; S = null; keep('result', done.attemptId);
     if(done.game === 'ws') showResultWS(res, done.puzzle, null); else showResult(res, done.puzzle, done.fills, null);
   });
 });
@@ -1092,9 +1109,30 @@ $('sh-save').addEventListener('click', function(){
 });
 
 /* ---------------- resume an unfinished game after a refresh ---------------- */
-var saved = load();
+var saved = load(), login = kept();
 if(saved && saved.puzzle && saved.token && Date.now() - saved.t0 < 6*3600*1000){ S = saved; if(S.game === 'ws') openWS(); else { S.game = 'cw'; openGame(); } }
-else { store(null); show('s-login'); }
+else if(login && login.d && login.session && Date.now() - login.at < 24*3600*1000){ store(null); D = login.d; SESSION = login.session; showWho(); reopen(login); }
+else { store(null); forget(); show('s-login'); }
+
+/* ---------------- stay on the same page after a refresh (dashboard or a result) ---------------- */
+function reopen(L){
+  $('ld-text').hidden = false; msg('m-load', ''); $('b-retry').hidden = true; $('b-relogin').hidden = true; show('s-load');
+  var stuck = function(res){            // no internet or a server hiccup: stay logged in and offer to try again
+    $('ld-text').hidden = true; msg('m-load', res.message || 'Could not load. Please try again.'); $('b-retry').hidden = false; $('b-relogin').hidden = false;
+  };
+  var toDash = function(){
+    post('/api/history', {arn:D.arn, session:SESSION}).then(function(res){
+      if(res.ok) dashboard(res.d, res.games, res.saving); else if(res.code === 'LOGIN') logout(); else stuck(res);
+    });
+  };
+  if(L.view === 'result' && L.id){
+    post('/api/review', {arn:D.arn, session:SESSION, attemptId:L.id}).then(function(res){
+      if(res.ok) openReview(res, L.id); else if(res.code === 'LOGIN') logout(); else if(res.code === 'NET') stuck(res); else toDash();
+    });
+  } else toDash();
+  $('b-retry').onclick = function(){ reopen(L); };
+  $('b-relogin').onclick = logout;
+}
 })();
 </script>
 </body>
