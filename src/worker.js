@@ -94,7 +94,7 @@ const validEmail = e => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
 // The player's own past games, newest first.
 async function gamesOf(env, arn) {
   const r = await env.DB.prepare(
-    `SELECT id, game, started_at, status, correct_words, total_words, time_sec FROM attempts WHERE arn = ? ORDER BY id DESC LIMIT 40`
+    `SELECT id, game, started_at, status, correct_words, total_words, time_sec FROM attempts WHERE arn = ? ORDER BY id DESC LIMIT 1000`
   ).bind(arn).all();
   return (r.results || []).map(a => ({ id: a.id, game: a.game, at: a.started_at, submitted: a.status === 'submitted',
     correct: a.correct_words, total: a.total_words, timeSec: a.time_sec }));
