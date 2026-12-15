@@ -9,7 +9,7 @@ How it works:
 
 - The distributor types the ARN number and the email ID registered with it. Both are checked against AMFI data (fetched live from the AMFI API). If they match, Continue opens the distributor's dashboard; no verification code is used.
 - The dashboard shows the details from AMFI, the best score in each game, the distributor's own game history for both games (game, date, score, time, with a View button for each past game) and a Play button for each game.
-- Every game is a brand-new puzzle, built on the spot from the 100-word directory. Words used in the player's last two games are kept for last, so consecutive games look different.
+- Every game is a brand-new puzzle, built on the spot from the 200-word directory. Words used in the player's last two games are kept for last, so consecutive games look different.
 - No puzzle is ever given twice, to the same distributor or to anyone else: the database refuses a repeat and a new one is made. The possible puzzles run far beyond 10,000 (a test run of 10,000 word searches produced 10,000 different ones).
 - Answers never reach the player's phone while a game is open. Checking and timing happen on the server. After submitting, the right answer is shown under every clue, along with what was typed for wrong ones.
 - Admin portal: today's numbers for each game, a leaderboard per game (best score per ARN, then fastest time), all games with a Game filter, every answer typed or word found, distributors onboarded with their best in both games, "Rewarded" tick, and Excel (CSV) download.
@@ -38,7 +38,7 @@ The same server code (`src/worker.js`) runs on both.
 | `src/db-libsql.js` | Connects the server to a Turso database on Vercel and creates the tables on first use. |
 | `dist/worker.js` | The complete program as one file, for pasting into Cloudflare (option B). |
 | `schema.sql` | The two database tables. On Vercel they are created automatically; on Cloudflare run it once. |
-| `data/words.json` | The 100 words and clues. Edit this to change the directory. |
+| `data/words.json` | The 200 words and clues. Edit this to change the directory. |
 | `src/` | Source code (server, crossword engine, word search engine, player page, admin page). |
 | `tools/generate.mjs`, `build.mjs` | Rebuild after you change words or pages (Vercel does this by itself on every push). |
 | `tools/local-server.mjs` | Runs the game on your own computer for testing: `npm install`, then `npm run local`. |
@@ -110,9 +110,9 @@ Keep the repository private: `data/words.json` holds every answer. Passwords are
 - Websites cannot hand a picture straight to WhatsApp, Facebook or Instagram through a link, so the picture goes through the phone's share list, or is saved and posted by the player.
 - The score picture carries the distributor's name and ARN.
 
-## Changing the 100 words
+## Changing the words
 
-1. Edit `data/words.json`. Both games use this one list. Each line is `["WORD", "Clue"]`. Words: capital letters A-Z only, no spaces, 3 to 13 letters (the word search uses words of up to 12 letters). Keep a mix of short and long words; at least about 60 words are needed for good variety.
+1. Edit `data/words.json`. Both games use this one list. **Add new words at the end and never delete or reorder existing lines**: saved games remember each word by its position in the list, so past games would show wrong answers otherwise (a clue can be reworded freely). Each line is `["WORD", "Clue"]`. Words: capital letters A-Z only, no spaces, 3 to 13 letters (the word search uses words of up to 12 letters). Keep a mix of short and long words; at least about 60 words are needed for good variety.
 2. On a computer with Node.js: `npm install`, then `npm run build`.
 3. On Vercel: commit the change to GitHub and it goes live by itself. On Cloudflare: paste the new `dist/worker.js` into the Worker and deploy.
 
@@ -137,7 +137,7 @@ Cloudflare free plan limits (as published by Cloudflare, December 2026): 100,000
 - **Trial run.** Do a small trial with 20 to 30 people before the main event.
 - **Identity.** Login needs the ARN and the email ID exactly as in AMFI data. AMFI's public ARN search also shows that email ID, so this stops casual misuse but not a determined person. If rewards are valuable, verify the winner (for example ARN card or the registered mobile) before handing over the reward.
 - **ARNs without an email ID in AMFI data** cannot log in; they see a message asking them to contact the organiser.
-- **Right answers are shown after each game** and the same 100 words are reused, so scores will rise with repeated play. Time taken is the tie-breaker; consider rewarding on the first few games or on a fixed day's leaderboard.
+- **Right answers are shown after each game** and the same 200 words are reused, so scores will rise with repeated play. Time taken is the tie-breaker; consider rewarding on the first few games or on a fixed day's leaderboard.
 
 ## How scoring works
 
