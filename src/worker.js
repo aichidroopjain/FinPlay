@@ -5,7 +5,13 @@
 //   /api/...     player API             /api/admin/.. admin API (password protected)
 import { generate, encode, decode, finish, letterGrid } from './crossword.js';
 import { generateWS, encodeWS, decodeWS, wsMark, WS_SIZE } from './wordsearch.js';
-import { WORDS, POOL, PLAYER_HTML, ADMIN_HTML, ICON_PNG, ASSET_LINKS } from './generated.js';
+import { generateSC, encodeSC, decodeSC, scForPlayer, scoreSC, isSC, generateSP, encodeSP, decodeSP, spForPlayer, scoreSP, isSP, spClean, spRight, spReveal, SP_COUNT } from './newgames.js';
+import { WORDS, POOL, PLAYER_HTML, ADMIN_HTML, ICON_PNG, ASSET_LINKS, SPOT } from './generated.js';
+
+// The four games. total = the best possible score.
+const GAMES = { crossword: { name: 'Crossword', total: 20 }, wordsearch: { name: 'Word Search', total: 15 },
+  scramble: { name: 'Word Scramble', total: 10 }, spot: { name: 'Spot the Violation', total: 8 } };
+const gameOf = g => (GAMES[g] ? g : 'crossword');
 
 // AMFI's distributor search: ...?strOpt=ALL&search=[ARN]&page=1&pageSize=10
 const AMFI_URL = 'https://www.amfiindia.com/api/distributor-agent?strOpt=ALL&search=';
@@ -60,6 +66,7 @@ export default {
       if (path === '/api/history') return await apiHistory(env, body);
       if (path === '/api/review') return await apiReview(env, body);
       if (path === '/api/submit') return await apiSubmit(env, body);
+      if (path === '/api/spot') return await apiSpot(env, body);
       return fail('NOT_FOUND', 'Unknown request.', 404);
     } catch (err) {
       console.error(err && err.stack || err);
@@ -271,17 +278,26 @@ async function apiStart(env, body) {
   const row = await env.DB.prepare('SELECT arn FROM distributors WHERE arn = ?').bind(digits).first();
   if (!row) return fail('LOGIN', 'Please log in again with your ARN and email ID.', 401);
 
-  const game = body.game === 'wordsearch' ? 'wordsearch' : 'crossword';
+  const game = gameOf(body.game);
+  const wordGame = game === 'crossword' || game === 'wordsearch';
 
-  // A brand-new puzzle on every start. Words from the player's last two games are used last.
-  const recent = await env.DB.prepare('SELECT layout FROM attempts WHERE arn = ? ORDER BY id DESC LIMIT 2').bind(digits).all();
+  // A brand-new puzzle on every start. Words (or posts) from the player's last two games are used last.
+  const recent = wordGame
+    ? await env.DB.prepare(`SELECT layout FROM attempts WHERE arn = ? AND game IN ('crossword', 'wordsearch') ORDER BY id DESC LIMIT 2`).bind(digits).all()
+    : await env.DB.prepare('SELECT layout FROM attempts WHERE arn = ? AND game = ? ORDER BY id DESC LIMIT 2').bind(digits, game).all();
   const avoid = new Set();
-  for (const a of recent.results || []) for (const e of entriesOf(a.layout)) avoid.add(e.w);
+  for (const a of recent.results || []) {
+    if (game === 'spot') { if (isSP(a.layout)) for (const i of decodeSP(a.layout).items) avoid.add(i); }
+    else if (game === 'scramble') { if (isSC(a.layout)) for (const e of decodeSC(a.layout).entries) avoid.add(e.w); }
+    else if (!isSC(a.layout) && !isSP(a.layout)) for (const e of entriesOf(a.layout)) avoid.add(e.w);
+  }
 
   // The database refuses a puzzle that was ever given before (to anyone), so no two games can match.
   for (let attempt = 0; attempt < 4; attempt++) {
     let layoutStr;
-    if (game === 'wordsearch') {
+    if (game === 'scramble') layoutStr = encodeSC(generateSC(WORDS, avoid));
+    else if (game === 'spot') layoutStr = encodeSP(generateSP(SPOT, avoid));
+    else if (game === 'wordsearch') {
       const ws = generateWS(WORDS, avoid, 40);
       if (!ws) continue;
       layoutStr = encodeWS(ws);
@@ -302,10 +318,45 @@ async function apiStart(env, body) {
     }
     const id = res[0].meta.last_row_id;
     const token = await attemptToken(env, id, digits);
-    return json({ ok: true, attemptId: id, token, game,
-      puzzle: game === 'wordsearch' ? wordSearchForPlayer(layoutStr, token) : puzzleForPlayer(layoutStr) });
+    return json({ ok: true, attemptId: id, token, game, puzzle: forPlayer(game, layoutStr, token) });
   }
   return fail('BUSY', 'Could not prepare a new puzzle. Please try again.', 503);
+}
+
+// The puzzle as it is sent to the player (never with the answers).
+function forPlayer(game, layoutStr, token) {
+  return game === 'scramble' ? scForPlayer(WORDS, layoutStr, token) : game === 'spot' ? spForPlayer(SPOT, layoutStr)
+    : game === 'wordsearch' ? wordSearchForPlayer(layoutStr, token) : puzzleForPlayer(layoutStr);
+}
+// Scores any game from what the player sent (or what is stored).
+function scoreOf(game, layoutStr, answers) {
+  return game === 'scramble' ? scoreSC(WORDS, layoutStr, answers) : game === 'spot' ? scoreSP(SPOT, layoutStr, answers)
+    : game === 'wordsearch' ? scoreWS(layoutStr, answers) : score(layoutStr, answers);
+}
+// Tidies what the player sent, per game, before it is scored and stored.
+function cleanAnswers(game, body) {
+  if (game === 'scramble') return (Array.isArray(body.answers) ? body.answers : []).slice(0, 12).map(x => String(x == null ? '' : x).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 20));
+  if (game === 'spot') return (Array.isArray(body.answers) ? body.answers : []).slice(0, SP_COUNT).map(spClean);
+  if (game === 'wordsearch') return (Array.isArray(body.found) ? body.found : []).slice(0, 80).map(f => ({ r: Number(f && f.r) | 0, c: Number(f && f.c) | 0, d: f && f.d === 'D' ? 'D' : 'A', len: Number(f && f.len) | 0 }));
+  return Array.isArray(body.fills) ? body.fills.slice(0, 40).map(x => String(x).slice(0, 40)) : [];
+}
+
+// Spot the Violation: one post is answered at a time. The first answer to a post is final; it is
+// stored at once, and only then is the right answer shown, so the score cannot be improved afterwards.
+async function apiSpot(env, body) {
+  const id = parseInt(body.attemptId, 10), i = Number(body.i) | 0, ans = spClean(body.a);
+  const a = id ? await env.DB.prepare('SELECT * FROM attempts WHERE id = ?').bind(id).first() : null;
+  if (!a || a.game !== 'spot' || body.token !== await attemptToken(env, a.id, a.arn)) return fail('BAD', 'This game could not be verified. Please start a new one.', 403);
+  const items = decodeSP(a.layout).items;
+  if (i < 0 || i >= items.length || !ans) return fail('BAD', 'That answer could not be read. Please try again.');
+  const saved = JSON.parse(a.answers || '[]');
+  while (saved.length < items.length) saved.push(null);
+  if (!saved[i] && a.status === 'open') {
+    saved[i] = ans;
+    await env.DB.prepare(`UPDATE attempts SET answers = ? WHERE id = ? AND status = 'open'`).bind(JSON.stringify(saved), id).run();
+  }
+  if (!saved[i]) return fail('BAD', 'This game is already finished.', 409);
+  return json({ ok: true, i, right: spRight(SPOT, items[i], saved[i]), yours: saved[i], reveal: spReveal(SPOT, items[i]) });
 }
 
 const entriesOf = layout => (String(layout).includes('|') ? decodeWS(layout) : decode(layout)).entries;
@@ -368,20 +419,24 @@ async function apiSubmit(env, body) {
   const a = await env.DB.prepare('SELECT * FROM attempts WHERE id = ?').bind(id).first();
   if (!a || body.token !== await attemptToken(env, a.id, a.arn)) return fail('BAD', 'This crossword could not be verified. Please start a new one.', 403);
 
-  const ws = a.game === 'wordsearch';
+  const ws = a.game === 'wordsearch', old = ws || a.game === 'crossword';
   let fills, timeSec, submittedAt;
   if (a.status === 'open') {
-    fills = ws
-      ? (Array.isArray(body.found) ? body.found : []).slice(0, 80).map(f => ({ r: Number(f && f.r) | 0, c: Number(f && f.c) | 0, d: f && f.d === 'D' ? 'D' : 'A', len: Number(f && f.len) | 0 }))
-      : (Array.isArray(body.fills) ? body.fills.slice(0, 40).map(s => String(s).slice(0, 40)) : []);
+    // Spot the Violation is scored from the answers stored one by one, never from what is sent now
+    fills = a.game === 'spot' ? JSON.parse(a.answers || '[]') : cleanAnswers(a.game, body);
     submittedAt = nowIso();
     timeSec = Math.max(1, Math.round((Date.parse(submittedAt) - Date.parse(a.started_at)) / 1000));
   } else {                                   // already submitted: show the saved result again
     fills = JSON.parse(a.answers || '[]'); timeSec = a.time_sec; submittedAt = a.submitted_at;
   }
-  const s = ws ? scoreWS(a.layout, fills) : score(a.layout, fills);
+  const s = scoreOf(a.game, a.layout, fills);
 
-  if (a.status === 'open') {
+  if (a.status === 'open' && !old) {
+    // the two newer games keep their best scores in the games table itself
+    await env.DB.prepare(
+      `UPDATE attempts SET status='submitted', submitted_at=?, time_sec=?, correct_words=?, total_words=?, answers=? WHERE id=? AND status='open'`
+    ).bind(submittedAt, timeSec, s.correctWords, s.totalWords, JSON.stringify(fills), id).run();
+  } else if (a.status === 'open') {
     // each game keeps its own best score per distributor
     const k = ws ? { plays: 'ws_plays', best: 'ws_best', time: 'ws_time', at: 'ws_at' } : { plays: 'plays', best: 'best_correct', time: 'best_time', at: 'best_at' };
     const better = `(?1 > ${k.best} OR (?1 = ${k.best} AND (${k.time} IS NULL OR ?2 < ${k.time})))`;
@@ -406,6 +461,19 @@ async function apiSubmit(env, body) {
 async function resultBody(env, a, timeSec, s) {
   const d = env.DB ? (await env.DB.prepare('SELECT plays, best_correct, best_time, ws_plays, ws_best, ws_time FROM distributors WHERE arn = ?').bind(a.arn).first() || {}) : {};
   const reveal = flag(env, 'REVEAL_ANSWERS', '1');
+  if (a.game === 'scramble' || a.game === 'spot') {
+    // best score for these games comes straight from the player's submitted games
+    const b = env.DB ? await env.DB.prepare(
+      `SELECT correct_words, time_sec, COUNT(*) OVER () AS plays FROM attempts WHERE arn = ? AND game = ? AND status = 'submitted'
+       ORDER BY correct_words DESC, time_sec ASC LIMIT 1`).bind(a.arn, a.game).first() : null;
+    return {
+      ok: true, game: a.game, timeSec, correctWords: s.correctWords, totalWords: s.totalWords,
+      entries: a.game === 'spot'
+        ? s.entries.map(e => ({ n: e.n, ok: e.ok, clue: e.clue, answer: e.answer, typed: e.typed, ref: e.ref, why: e.why }))
+        : s.entries.map(e => ({ n: e.n, ok: e.ok, clue: e.clue, len: e.len, typed: e.ok ? undefined : e.typed, answer: reveal || e.ok ? e.answer : undefined })),
+      plays: (b && b.plays) || 1, bestCorrect: b ? b.correct_words : s.correctWords, bestTime: b ? b.time_sec : timeSec,
+    };
+  }
   if (a.game === 'wordsearch') {
     return {
       ok: true, game: 'wordsearch', timeSec, correctWords: s.correctWords, totalWords: s.totalWords,
@@ -460,9 +528,11 @@ async function playOnlyApi(env, path, body) {
 
   if (path === '/api/start') {
     if (!(await hasSession(env, digits, body.session))) return relogin();
-    const game = body.game === 'wordsearch' ? 'wordsearch' : 'crossword';
+    const game = gameOf(body.game);
     let layoutStr;
-    if (game === 'wordsearch') {
+    if (game === 'scramble') layoutStr = encodeSC(generateSC(WORDS, null));
+    else if (game === 'spot') layoutStr = encodeSP(generateSP(SPOT, null));
+    else if (game === 'wordsearch') {
       const ws = generateWS(WORDS, null, 60);
       if (!ws) return fail('BUSY', 'Could not prepare a new puzzle. Please try again.', 503);
       layoutStr = encodeWS(ws);
@@ -473,20 +543,25 @@ async function playOnlyApi(env, path, body) {
     // nothing is stored, so the puzzle and its start time travel inside a sealed token
     const pack = b64(JSON.stringify({ a: digits, g: game, l: layoutStr, t: Date.now() }));
     const token = pack + '.' + (await hmac(env, 'play.' + pack)).slice(0, 32);
-    return json({ ok: true, attemptId: 0, token, game, saving: false,
-      puzzle: game === 'wordsearch' ? wordSearchForPlayer(layoutStr, token) : puzzleForPlayer(layoutStr) });
+    return json({ ok: true, attemptId: 0, token, game, saving: false, puzzle: forPlayer(game, layoutStr, token) });
+  }
+
+  if (path === '/api/spot') {     // nothing is stored here, so the answer is only checked
+    const [pack, sig] = String(body.token || '').split('.');
+    if (!pack || !sig || sig !== (await hmac(env, 'play.' + pack)).slice(0, 32)) return fail('BAD', 'This game could not be verified. Please start a new one.', 403);
+    let p; try { p = JSON.parse(unb64(pack)); } catch (e) { return fail('BAD', 'This game could not be verified. Please start a new one.', 403); }
+    const items = p.g === 'spot' ? decodeSP(p.l).items : [], i = Number(body.i) | 0, ans = spClean(body.a);
+    if (i < 0 || i >= items.length || !ans) return fail('BAD', 'That answer could not be read. Please try again.');
+    return json({ ok: true, i, right: spRight(SPOT, items[i], ans), yours: ans, reveal: spReveal(SPOT, items[i]) });
   }
 
   if (path === '/api/submit') {
     const [pack, sig] = String(body.token || '').split('.');
     if (!pack || !sig || sig !== (await hmac(env, 'play.' + pack)).slice(0, 32)) return fail('BAD', 'This game could not be verified. Please start a new one.', 403);
     let p; try { p = JSON.parse(unb64(pack)); } catch (e) { return fail('BAD', 'This game could not be verified. Please start a new one.', 403); }
-    const ws = p.g === 'wordsearch';
-    const answers = ws
-      ? (Array.isArray(body.found) ? body.found : []).slice(0, 80).map(f => ({ r: Number(f && f.r) | 0, c: Number(f && f.c) | 0, d: f && f.d === 'D' ? 'D' : 'A', len: Number(f && f.len) | 0 }))
-      : (Array.isArray(body.fills) ? body.fills.slice(0, 40).map(x => String(x).slice(0, 40)) : []);
+    const g = gameOf(p.g), answers = cleanAnswers(g, body);
     const timeSec = Math.max(1, Math.round((Date.now() - Number(p.t)) / 1000));
-    const out = await resultBody(env, { arn: p.a, game: p.g }, timeSec, ws ? scoreWS(p.l, answers) : score(p.l, answers));
+    const out = await resultBody(env, { arn: p.a, game: g }, timeSec, scoreOf(g, p.l, answers));
     return json({ ...out, saving: false });
   }
 
@@ -510,6 +585,10 @@ async function apiReview(env, body) {
   const a = await env.DB.prepare('SELECT * FROM attempts WHERE id = ? AND arn = ?').bind(parseInt(body.attemptId, 10) || 0, digits).first();
   if (!a || a.status !== 'submitted') return fail('NOT_FOUND', 'This game is not available.', 404);
   const fills = JSON.parse(a.answers || '[]');
+  if (a.game === 'scramble' || a.game === 'spot') {
+    const out = await resultBody(env, a, a.time_sec, scoreOf(a.game, a.layout, fills));
+    return json({ ...out, playedAt: a.started_at });
+  }
   if (a.game === 'wordsearch') {
     const out = await resultBody(env, a, a.time_sec, scoreWS(a.layout, fills));
     return json({ ...out, puzzle: wordSearchForPlayer(a.layout, ''), playedAt: a.started_at });
@@ -559,8 +638,8 @@ async function adminApi(request, env, url, action) {
   const csv = url.searchParams.get('format') === 'csv';
   const DB = env.DB;
   const gameParam = url.searchParams.get('game') || '';
-  const game = gameParam === 'wordsearch' || gameParam === 'crossword' ? gameParam : '';
-  const gameName = g => (g === 'wordsearch' ? 'Word Search' : 'Crossword');
+  const game = GAMES[gameParam] ? gameParam : '';
+  const gameName = g => (GAMES[g] || GAMES.crossword).name;
 
   if (action === 'overview') {
     const t = istDay(todayIst());
@@ -568,14 +647,15 @@ async function adminApi(request, env, url, action) {
         ROUND(AVG(CASE WHEN status = 'submitted' THEN correct_words END), 1) AS avg_score,
         COALESCE(SUM(status = 'submitted' AND correct_words = total_words), 0) AS perfect`;
     const [all, total, today, players] = await DB.batch([
-      DB.prepare(`SELECT COUNT(*) AS registered, COALESCE(SUM(plays > 0 OR ws_plays > 0), 0) AS played,
+      DB.prepare(`SELECT COUNT(*) AS registered, (SELECT COUNT(DISTINCT arn) FROM attempts WHERE status = 'submitted') AS played,
                     COALESCE(SUM(rewarded), 0) AS rewarded, COALESCE(SUM(source = 'manual'), 0) AS manual FROM distributors`),
       DB.prepare(`SELECT ${perGame} FROM attempts GROUP BY game`),
       DB.prepare(`SELECT ${perGame} FROM attempts WHERE started_at >= ? AND started_at < ? GROUP BY game`).bind(t[0], t[1]),
       DB.prepare(`SELECT COUNT(DISTINCT arn) AS players FROM attempts WHERE started_at >= ? AND started_at < ?`).bind(t[0], t[1]),
     ]);
     const split = rows => {
-      const out = { crossword: { started: 0, submitted: 0, avg_score: null, perfect: 0 }, wordsearch: { started: 0, submitted: 0, avg_score: null, perfect: 0 } };
+      const out = {};
+      for (const g of Object.keys(GAMES)) out[g] = { started: 0, submitted: 0, avg_score: null, perfect: 0 };
       for (const r of rows || []) if (out[r.game]) out[r.game] = r;
       return out;
     };
@@ -583,44 +663,36 @@ async function adminApi(request, env, url, action) {
   }
 
   if (action === 'leaderboard' && !game) {
-    // Overall leaderboard (both games): each ARN's best crossword plus best word search.
-    // Ranked on the combined score (out of 35), then on the combined time of those two games.
-    const best = day
-      ? `SELECT arn,
-           MAX(CASE WHEN game = 'crossword' THEN correct_words END) AS cw, MAX(CASE WHEN game = 'crossword' THEN time_sec END) AS cw_time,
-           MAX(CASE WHEN game = 'wordsearch' THEN correct_words END) AS ws, MAX(CASE WHEN game = 'wordsearch' THEN time_sec END) AS ws_time,
+    // Overall leaderboard: each ARN's best game of every kind, added up (out of 53).
+    // Ranked on the combined score, then on the combined time of those best games.
+    const col = (g, k) => `MAX(CASE WHEN game = '${g}' THEN correct_words END) AS ${k}, MAX(CASE WHEN game = '${g}' THEN time_sec END) AS ${k}_time`;
+    const best = `SELECT arn, ${col('crossword', 'cw')}, ${col('wordsearch', 'ws')}, ${col('scramble', 'sc')}, ${col('spot', 'sp')},
            SUM(correct_words) AS correct, SUM(time_sec) AS time_sec, MAX(submitted_at) AS at, SUM(plays) AS plays
          FROM (SELECT arn, game, correct_words, time_sec, submitted_at,
                  ROW_NUMBER() OVER (PARTITION BY arn, game ORDER BY correct_words DESC, time_sec ASC) AS rn,
                  COUNT(*) OVER (PARTITION BY arn, game) AS plays
                FROM attempts WHERE status = 'submitted' AND started_at >= ?1 AND started_at < ?2)
-         WHERE rn = 1 GROUP BY arn`
-      : `SELECT arn,
-           CASE WHEN plays > 0 THEN best_correct END AS cw, CASE WHEN plays > 0 THEN best_time END AS cw_time,
-           CASE WHEN ws_plays > 0 THEN ws_best END AS ws, CASE WHEN ws_plays > 0 THEN ws_time END AS ws_time,
-           (CASE WHEN plays > 0 THEN best_correct ELSE 0 END) + (CASE WHEN ws_plays > 0 THEN ws_best ELSE 0 END) AS correct,
-           (CASE WHEN plays > 0 THEN COALESCE(best_time, 0) ELSE 0 END) + (CASE WHEN ws_plays > 0 THEN COALESCE(ws_time, 0) ELSE 0 END) AS time_sec,
-           MAX(COALESCE(best_at, ''), COALESCE(ws_at, '')) AS at, plays + ws_plays AS plays
-         FROM distributors WHERE (plays > 0 OR ws_plays > 0) AND ?1 = ?1 AND ?2 = ?2`;
+         WHERE rn = 1 GROUP BY arn`;
     const sql = `SELECT * FROM (
-        SELECT b.arn, b.cw, b.cw_time, b.ws, b.ws_time, b.correct, b.time_sec, b.at, b.plays,
+        SELECT b.arn, b.cw, b.cw_time, b.ws, b.ws_time, b.sc, b.sc_time, b.sp, b.sp_time, b.correct, b.time_sec, b.at, b.plays,
           d.name, d.city, d.mobile, d.email, d.source, d.rewarded, d.reward_note,
           ROW_NUMBER() OVER (ORDER BY b.correct DESC, b.time_sec ASC, b.at ASC) AS rank
         FROM (${best}) b JOIN distributors d ON d.arn = b.arn)
       WHERE (?3 = '' OR name LIKE ?4 OR arn LIKE ?4 OR city LIKE ?4) ORDER BY rank LIMIT ?5 OFFSET ?6`;
-    const b = day || ['', ''];
+    const b = day || ['', '9999'];
     const rows = (await DB.prepare(sql).bind(b[0], b[1], q, like, size, off).all()).results;
-    if (csv) return csvOut('overall-leaderboard' + (day ? '-' + date : ''), ['Rank', 'ARN', 'Name', 'City', 'Mobile', 'Email', 'Crossword best (of 20)', 'Crossword time (sec)', 'Word Search best (of 15)', 'Word Search time (sec)', 'Total (of 35)', 'Total time (sec)', 'Games played', 'Last best at (IST)', 'ARN source', 'Rewarded', 'Reward note'],
-      rows.map(r => [r.rank, 'ARN-' + r.arn, r.name, r.city, r.mobile, r.email, r.cw, r.cw_time, r.ws, r.ws_time, r.correct, r.time_sec, r.plays, ist(r.at), r.source, r.rewarded ? 'Yes' : 'No', r.reward_note]));
-    return json({ ok: true, rows, page, size, game: '', total: 35 });
+    const all = Object.values(GAMES).reduce((n, g) => n + g.total, 0);
+    if (csv) return csvOut('overall-leaderboard' + (day ? '-' + date : ''), ['Rank', 'ARN', 'Name', 'City', 'Mobile', 'Email', 'Crossword best (of 20)', 'Crossword time (sec)', 'Word Search best (of 15)', 'Word Search time (sec)', 'Word Scramble best (of 10)', 'Word Scramble time (sec)', 'Spot the Violation best (of 8)', 'Spot the Violation time (sec)', `Total (of ${all})`, 'Total time (sec)', 'Games played', 'Last best at (IST)', 'ARN source', 'Rewarded', 'Reward note'],
+      rows.map(r => [r.rank, 'ARN-' + r.arn, r.name, r.city, r.mobile, r.email, r.cw, r.cw_time, r.ws, r.ws_time, r.sc, r.sc_time, r.sp, r.sp_time, r.correct, r.time_sec, r.plays, ist(r.at), r.source, r.rewarded ? 'Yes' : 'No', r.reward_note]));
+    return json({ ok: true, rows, page, size, game: '', total: all });
   }
 
   if (action === 'leaderboard') {
     // one game only. Best attempt per ARN: most correct words first, then the fastest time
     const lbGame = game;
-    const total = lbGame === 'wordsearch' ? 15 : 20;
+    const total = GAMES[lbGame].total, fromGames = !!day || lbGame === 'scramble' || lbGame === 'spot';
     const k = lbGame === 'wordsearch' ? { plays: 'ws_plays', best: 'ws_best', time: 'ws_time', at: 'ws_at' } : { plays: 'plays', best: 'best_correct', time: 'best_time', at: 'best_at' };
-    const best = day
+    const best = fromGames
       ? `SELECT arn, correct_words AS correct, time_sec, submitted_at AS at, plays FROM (
            SELECT arn, correct_words, time_sec, submitted_at,
              ROW_NUMBER() OVER (PARTITION BY arn ORDER BY correct_words DESC, time_sec ASC) AS rn,
@@ -632,7 +704,7 @@ async function adminApi(request, env, url, action) {
           ROW_NUMBER() OVER (ORDER BY b.correct DESC, b.time_sec ASC, b.at ASC) AS rank
         FROM (${best}) b JOIN distributors d ON d.arn = b.arn)
       WHERE (?3 = '' OR name LIKE ?4 OR arn LIKE ?4 OR city LIKE ?4) ORDER BY rank LIMIT ?5 OFFSET ?6`;
-    const b = day || ['', ''];
+    const b = day || ['', '9999'];
     const rows = (await DB.prepare(sql).bind(b[0], b[1], q, like, size, off, lbGame).all()).results;
     if (csv) return csvOut(lbGame + '-leaderboard' + (day ? '-' + date : ''), ['Game', 'Rank', 'ARN', 'Name', 'City', 'Mobile', 'Email', `Best score (of ${total})`, 'Time (sec)', 'Games played', 'Achieved at (IST)', 'ARN source', 'Rewarded', 'Reward note'],
       rows.map(r => [gameName(lbGame), r.rank, 'ARN-' + r.arn, r.name, r.city, r.mobile, r.email, r.correct, r.time_sec, r.plays, ist(r.at), r.source, r.rewarded ? 'Yes' : 'No', r.reward_note]));
@@ -658,24 +730,28 @@ async function adminApi(request, env, url, action) {
   if (action === 'attempt') {
     const a = await DB.prepare('SELECT a.*, d.name FROM attempts a JOIN distributors d ON d.arn = a.arn WHERE a.id = ?').bind(parseInt(url.searchParams.get('id') || '0', 10)).first();
     if (!a) return fail('NOT_FOUND', 'Attempt not found.', 404);
-    const s = a.game === 'wordsearch' ? scoreWS(a.layout, JSON.parse(a.answers || '[]')) : score(a.layout, JSON.parse(a.answers || '[]'));
+    const s = scoreOf(a.game, a.layout, JSON.parse(a.answers || '[]'));
     return json({ ok: true, id: a.id, game: a.game, arn: a.arn, name: a.name, status: a.status, started_at: a.started_at, submitted_at: a.submitted_at,
       time_sec: a.time_sec, correctWords: s.correctWords, totalWords: s.totalWords, correctCells: s.correctCells, totalCells: s.totalCells,
-      entries: s.entries.map(e => ({ n: e.n, d: e.d, ok: e.ok, typed: e.typed, answer: e.answer, clue: e.clue })) });
+      entries: s.entries.map(e => ({ n: e.n, d: e.d || '', ok: e.ok, typed: e.typed, answer: e.answer, clue: e.clue, ref: e.ref })) });
   }
 
   if (action === 'players') {
     const b = day || ['', '9999'];
     const rows = (await DB.prepare(
-      `SELECT arn, name, city, pin, mobile, mobile_alt, email, address, valid_till, kyd, source, first_login, last_login, logins, plays,
-         best_correct, best_time, ws_plays, ws_best, ws_time, rewarded, reward_note
-       FROM distributors
-       WHERE COALESCE(last_login, fetched_at) >= ?1 AND COALESCE(last_login, fetched_at) < ?2
-         AND (?3 = '' OR name LIKE ?4 OR arn LIKE ?4 OR city LIKE ?4)
-       ORDER BY COALESCE(last_login, fetched_at) DESC LIMIT ?5 OFFSET ?6`
+      `SELECT d.arn, d.name, d.city, d.pin, d.mobile, d.mobile_alt, d.email, d.address, d.valid_till, d.kyd, d.source, d.first_login, d.last_login, d.logins, d.plays,
+         d.best_correct, d.best_time, d.ws_plays, d.ws_best, d.ws_time, d.rewarded, d.reward_note,
+         COALESCE(n.sc_plays, 0) AS sc_plays, n.sc_best, COALESCE(n.sp_plays, 0) AS sp_plays, n.sp_best
+       FROM distributors d
+       LEFT JOIN (SELECT arn, SUM(game = 'scramble') AS sc_plays, MAX(CASE WHEN game = 'scramble' THEN correct_words END) AS sc_best,
+                    SUM(game = 'spot') AS sp_plays, MAX(CASE WHEN game = 'spot' THEN correct_words END) AS sp_best
+                  FROM attempts WHERE status = 'submitted' AND game IN ('scramble', 'spot') GROUP BY arn) n ON n.arn = d.arn
+       WHERE COALESCE(d.last_login, d.fetched_at) >= ?1 AND COALESCE(d.last_login, d.fetched_at) < ?2
+         AND (?3 = '' OR d.name LIKE ?4 OR d.arn LIKE ?4 OR d.city LIKE ?4)
+       ORDER BY COALESCE(d.last_login, d.fetched_at) DESC LIMIT ?5 OFFSET ?6`
     ).bind(b[0], b[1], q, like, size, off).all()).results;
-    if (csv) return csvOut('distributors' + (day ? '-' + date : ''), ['ARN', 'Name', 'City', 'PIN', 'Mobile', 'Mobile (alt)', 'Email', 'Address', 'ARN valid till', 'KYD', 'ARN source', 'First game (IST)', 'Last game (IST)', 'Games started', 'Crosswords submitted', 'Crossword best (of 20)', 'Crossword best time (sec)', 'Word searches submitted', 'Word search best (of 15)', 'Word search best time (sec)', 'Rewarded', 'Reward note'],
-      rows.map(r => ['ARN-' + r.arn, r.name, r.city, r.pin, r.mobile, r.mobile_alt, r.email, r.address, (r.valid_till || '').slice(0, 10), r.kyd, r.source, ist(r.first_login), ist(r.last_login), r.logins, r.plays, r.plays ? r.best_correct : '', r.best_time, r.ws_plays, r.ws_plays ? r.ws_best : '', r.ws_time, r.rewarded ? 'Yes' : 'No', r.reward_note]));
+    if (csv) return csvOut('distributors' + (day ? '-' + date : ''), ['ARN', 'Name', 'City', 'PIN', 'Mobile', 'Mobile (alt)', 'Email', 'Address', 'ARN valid till', 'KYD', 'ARN source', 'First game (IST)', 'Last game (IST)', 'Games started', 'Crosswords submitted', 'Crossword best (of 20)', 'Crossword best time (sec)', 'Word searches submitted', 'Word search best (of 15)', 'Word search best time (sec)', 'Word scrambles submitted', 'Word scramble best (of 10)', 'Spot the Violation submitted', 'Spot the Violation best (of 8)', 'Rewarded', 'Reward note'],
+      rows.map(r => ['ARN-' + r.arn, r.name, r.city, r.pin, r.mobile, r.mobile_alt, r.email, r.address, (r.valid_till || '').slice(0, 10), r.kyd, r.source, ist(r.first_login), ist(r.last_login), r.logins, r.plays, r.plays ? r.best_correct : '', r.best_time, r.ws_plays, r.ws_plays ? r.ws_best : '', r.ws_time, r.sc_plays, r.sc_plays ? r.sc_best : '', r.sp_plays, r.sp_plays ? r.sp_best : '', r.rewarded ? 'Yes' : 'No', r.reward_note]));
     return json({ ok: true, rows, page, size });
   }
 

@@ -1,15 +1,17 @@
 # FinPlay
 
-Financial Crossword and Word Search for Mutual Fund Distributors, organised by The Excelist. Two online games on mutual fund distribution, sharing one login, one word directory and one admin portal:
+Learning games for Mutual Fund Distributors, organised by The Excelist. Four online games on mutual fund distribution, sharing one login and one admin portal:
 
 - **Financial Crossword:** 10 Across + 10 Down clues.
 - **Financial Word Search:** a 12 x 12 letter grid hiding 15 words, written across or down only, with 15 clues below the grid. The player reads a clue, works out the word and drags over it in the grid (or taps its first and last letter).
+- **Word Scramble:** 10 jumbled words of five letters or more, each with a clue. One letter is given in its right place; the other letters are jumbled so that none starts in its own place. A skipped word can be solved later.
+- **Spot the Violation:** 8 sample advertisements, social media posts, client conversations and office practices of a distributor, drawn from a bank of 247. The player taps the part that breaks the rules, or chooses "Something required is missing" or "Nothing wrong here". The first answer is final; the right answer, the reason and the rule (AMFI Code of Conduct, AMFI FAQs, SEBI circular) are then shown.
 
 How it works:
 
 - The distributor types the ARN number and the email ID registered with it. Both are checked against AMFI data (fetched live from the AMFI API). If they match, Continue opens the distributor's dashboard; no verification code is used.
 - The dashboard shows the details from AMFI, the best score in each game, the distributor's own game history for both games (game, date, score, time, with a View button for each past game) and a Play button for each game.
-- Every game is a brand-new puzzle, built on the spot from the 200-word directory. Words used in the player's last two games are kept for last, so consecutive games look different.
+- Every game is a brand-new puzzle, built on the spot from the 200-word directory (or, for Spot the Violation, from the bank of posts). Words used in the player's last two games are kept for last, so consecutive games look different.
 - No puzzle is ever given twice, to the same distributor or to anyone else: the database refuses a repeat and a new one is made. The possible puzzles run far beyond 10,000 (a test run of 10,000 word searches produced 10,000 different ones).
 - Answers never reach the player's phone while a game is open. Checking and timing happen on the server. After submitting, the right answer is shown under every clue, along with what was typed for wrong ones.
 - Admin portal: today's numbers for each game, a leaderboard per game (best score per ARN, then fastest time), all games with a Game filter, every answer typed or word found, distributors onboarded with their best in both games, "Rewarded" tick, and Excel (CSV) download.
@@ -38,7 +40,9 @@ The same server code (`src/worker.js`) runs on both.
 | `src/db-libsql.js` | Connects the server to a Turso database on Vercel and creates the tables on first use. |
 | `dist/worker.js` | The complete program as one file, for pasting into Cloudflare (option B). |
 | `schema.sql` | The two database tables. On Vercel they are created automatically; on Cloudflare run it once. |
-| `data/words.json` | The 200 words and clues. Edit this to change the directory. |
+| `data/words.json` | The 200 words and clues, used by the Crossword, Word Search and Word Scramble. Edit this to change the directory. |
+| `data/spot.json` | The bank of posts for Spot the Violation: the media, the rules (reference, reason, better way) and the posts. |
+| `src/newgames.js` | Makes, stores and scores Word Scramble and Spot the Violation. |
 | `src/` | Source code (server, crossword engine, word search engine, player page, admin page). |
 | `tools/generate.mjs`, `build.mjs` | Rebuild after you change words or pages (Vercel does this by itself on every push). |
 | `tools/local-server.mjs` | Runs the game on your own computer for testing: `npm install`, then `npm run local`. |
@@ -112,11 +116,20 @@ Keep the repository private: `data/words.json` holds every answer. Passwords are
 
 ## Changing the words
 
-1. Edit `data/words.json`. Both games use this one list. **Add new words at the end and never delete or reorder existing lines**: saved games remember each word by its position in the list, so past games would show wrong answers otherwise (a clue can be reworded freely). Each line is `["WORD", "Clue"]`. Words: capital letters A-Z only, no spaces, 3 to 13 letters (the word search uses words of up to 12 letters). Keep a mix of short and long words; at least about 60 words are needed for good variety.
+1. Edit `data/words.json`. The Crossword, Word Search and Word Scramble use this one list. **Add new words at the end and never delete or reorder existing lines**: saved games remember each word by its position in the list, so past games would show wrong answers otherwise (a clue can be reworded freely). Each line is `["WORD", "Clue"]`. Words: capital letters A-Z only, no spaces, 3 to 13 letters (the word search uses words of up to 12 letters). Keep a mix of short and long words; at least about 60 words are needed for good variety.
 2. On a computer with Node.js: `npm install`, then `npm run build`.
 3. On Vercel: commit the change to GitHub and it goes live by itself. On Cloudflare: paste the new `dist/worker.js` into the Worker and deploy.
 
 The number of letters, e.g. "(7)", is added to each clue automatically.
+
+## Changing the Spot the Violation posts
+
+Edit `data/spot.json`, then build as above.
+
+- `rules`: each rule has `ref` (where the rule is written), `why` (shown to the player) and `fix` (the better way).
+- `items`: each post names its rule `r`, its medium `m`, its type `t` and its lines `segs`. Type `part` means one line is the violation (`v` is that line's number, counting from 0); `missing` means something required is absent (`miss` says what); `ok` means the post is compliant and uses a rule whose name starts with `ok_`.
+- **Add new posts at the end and never delete or reorder existing ones**, for the same reason as the words: saved games remember each post by its position. A post's wording, or a rule's text, can be corrected freely.
+- Every firm and scheme in the posts is made up. Please keep it that way.
 
 ## Capacity and cost
 
@@ -143,8 +156,10 @@ Cloudflare free plan limits (as published by Cloudflare, December 2026): 100,000
 
 - Crossword score = number of fully correct words out of 20. Squares correct is also recorded.
 - Word Search score = number of hidden words found out of 15. The server checks every found word again at submission.
+- Word Scramble score = number of words solved out of 10. The server checks every word again at submission.
+- Spot the Violation score = number of right answers out of 8. Each answer is checked and stored by the server the moment it is given, and cannot be changed afterwards. A post left unanswered counts as wrong.
 - Time = from the moment the crossword opens to the moment of submission, measured on the server.
-- The admin leaderboard opens on "All games" and "All time": an overall leaderboard that adds each ARN's best crossword (of 20) and best word search (of 15) into a total out of 35, ranked on that total and then on the combined time. Choosing one game in the Game filter shows that game's own leaderboard.
+- The admin leaderboard opens on "All games" and "All time": an overall leaderboard that adds each ARN's best score in each of the four games (20 + 15 + 10 + 8) into a total out of 53, ranked on that total and then on the combined time of those best games. Choosing one game in the Game filter shows that game's own leaderboard.
 - Each game has its own leaderboard = each ARN's best game in that game: more correct words first; if equal, less time; if still equal, whoever achieved it earlier.
 - All attempts are saved. A game that was opened but never submitted shows as "Not submitted".
 - If the page is refreshed or the phone locks mid-game, the same crossword reopens with the answers typed so far.

@@ -40,7 +40,7 @@ h2{font-size:17px;margin:0 0 10px}
 .ahero span{font-size:13.5px;opacity:.92}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:12px 0 0}
 .tile{background:#fff;border:1px solid var(--line);border-top:4px solid var(--navy);border-radius:12px;padding:12px 14px;box-shadow:0 4px 14px rgba(0,50,120,.05)}
-.tile:nth-child(2){border-top-color:#0A2A5E}.tile:nth-child(3){border-top-color:var(--sky)}.tile:nth-child(4){border-top-color:#157F47}.tile:nth-child(5){border-top-color:#6B7C93}.tile:nth-child(6){border-top-color:#E0A800}
+.tile:nth-child(2){border-top-color:#0A2A5E}.tile:nth-child(3){border-top-color:var(--sky)}.tile:nth-child(4){border-top-color:#157F47}.tile:nth-child(5){border-top-color:#6B7C93}.tile:nth-child(6){border-top-color:#E0A800}.tile:nth-child(7){border-top-color:#BF2F25}.tile:nth-child(8){border-top-color:#7A4FD0}
 .medal{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 6px;border-radius:99px;font-weight:800;font-variant-numeric:tabular-nums;background:#EEF2F7;color:var(--ink)}
 .medal.m1{background:#FFD452;color:#4D3900}.medal.m2{background:#D5DBE3;color:#2B3545}.medal.m3{background:#E8B98A;color:#4A2A0C}
 .sc{display:inline-block;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;padding:2px 9px;border-radius:99px;background:var(--hl);color:var(--navy-d)}
@@ -102,7 +102,7 @@ tr.click{cursor:pointer} tr.click:hover{background:#F7FAFE}
     </div>
     <div class="tools">
       <label id="game-l">Game
-        <select class="field" id="game"><option value="">All games</option><option value="crossword">Crossword</option><option value="wordsearch">Word Search</option></select>
+        <select class="field" id="game"><option value="">All games</option><option value="crossword">Crossword</option><option value="wordsearch">Word Search</option><option value="scramble">Word Scramble</option><option value="spot">Spot the Violation</option></select>
       </label>
       <label>Period
         <select class="field" id="period"><option value="all">All time</option><option value="day">One day</option></select>
@@ -141,7 +141,8 @@ function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(
 function mmss(sec){ if(sec == null) return '-'; var m = Math.floor(sec/60), s = sec%60; return (m<10?'0':'')+m+':'+(s<10?'0':'')+s; }
 function ist(iso){ if(!iso) return '-'; var d = new Date(Date.parse(iso) + 19800000).toISOString(); return d.slice(8,10)+'-'+d.slice(5,7)+'-'+d.slice(0,4)+' '+d.slice(11,16); }
 function todayIst(){ return new Date(Date.now() + 19800000).toISOString().slice(0,10); }
-function gname(g){ return g === 'wordsearch' ? 'Word Search' : 'Crossword'; }
+var GAMES = {crossword:['Crossword', 20], wordsearch:['Word Search', 15], scramble:['Word Scramble', 10], spot:['Spot the Violation', 8]};
+function gname(g){ return (GAMES[g] || GAMES.crossword)[0]; }
 // "All games" on the leaderboard means the overall leaderboard across both games
 function syncGame(){ $('game-l').hidden = tab === 'players'; }
 function medal(n){ return '<span class="medal' + (n <= 3 ? ' m' + n : '') + '">' + n + '</span>'; }
@@ -174,16 +175,15 @@ function refresh(){ overview(); loadTable(); }
 function overview(){
   api('overview').then(function(o){
     if(!o.ok) return;
-    var c = o.day.crossword, w = o.day.wordsearch, tc = o.total.crossword, tw = o.total.wordsearch;
+    var keys = Object.keys(GAMES), zero = {started:0, submitted:0, avg_score:null, perfect:0};
     var avg = function(x){ return x.avg_score == null ? '-' : x.avg_score; };
-    var t = [
-      ['Playing today', o.players, (c.started + w.started) + ' games started'],
-      ['Crossword today', c.submitted, 'submitted, average ' + avg(c) + ' of 20, ' + c.perfect + ' perfect'],
-      ['Word Search today', w.submitted, 'submitted, average ' + avg(w) + ' of 15, ' + w.perfect + ' perfect'],
-      ['Distributors onboarded', o.all.registered, o.all.played + ' have submitted a game'],
-      ['Games in total', tc.started + tw.started, tc.submitted + ' crosswords and ' + tw.submitted + ' word searches submitted'],
-      ['Rewarded', o.all.rewarded, 'marked by admin'],
-    ];
+    var startedToday = 0, startedAll = 0, submittedAll = 0;
+    keys.forEach(function(k){ startedToday += (o.day[k] || zero).started; startedAll += (o.total[k] || zero).started; submittedAll += (o.total[k] || zero).submitted; });
+    var t = [['Playing today', o.players, startedToday + ' games started']];
+    keys.forEach(function(k){ var d = o.day[k] || zero; t.push([GAMES[k][0] + ' today', d.submitted, 'submitted, average ' + avg(d) + ' of ' + GAMES[k][1] + ', ' + d.perfect + ' perfect']); });
+    t.push(['Distributors onboarded', o.all.registered, o.all.played + ' have submitted a game']);
+    t.push(['Games in total', startedAll, submittedAll + ' submitted: ' + keys.map(function(k){ return (o.total[k] || zero).submitted + ' ' + GAMES[k][0]; }).join(', ')]);
+    t.push(['Rewarded', o.all.rewarded, 'marked by admin']);
     $('tiles').innerHTML = t.map(function(x){ return '<div class="tile"><span>' + x[0] + '</span><b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + '</small></div>'; }).join('');
   }).catch(function(){});
 }
@@ -193,18 +193,19 @@ function loadTable(){
     var rows = res.rows, h = '';
     lastCount = rows.length;
     if(tab === 'leaderboard' && !res.game){
-      // overall: both games side by side, ranked on the total out of 35
-      h = '<tr><th>Rank</th><th>Distributor</th><th>Contact</th><th class="num">Crossword best</th><th class="num">Word Search best</th><th class="num">Total</th><th class="num">Total time</th><th class="num">Games</th><th>Reward</th></tr>' +
-        rows.map(function(r){ return '<tr><td>' + medal(r.rank) + '</td><td>' + who(r) + '</td><td>' + contact(r) + '</td><td class="num">' + sc(r.cw, 20) + (r.cw == null ? '' : '<span class="sub">' + mmss(r.cw_time) + '</span>') + '</td><td class="num">' + sc(r.ws, 15) + (r.ws == null ? '' : '<span class="sub">' + mmss(r.ws_time) + '</span>') + '</td><td class="num"><span class="sc tot">' + r.correct + '/35</span></td><td class="num">' + mmss(r.time_sec) + '</td><td class="num">' + r.plays + '</td><td><label style="white-space:nowrap"><input type="checkbox" data-reward="' + esc(r.arn) + '"' + (r.rewarded ? ' checked' : '') + '> Rewarded</label></td></tr>'; }).join('');
+      // overall: the four games side by side, ranked on the total of the best scores
+      var cell = function(v, t, of){ return '<td class="num">' + sc(v, of) + (v == null ? '' : '<span class="sub">' + mmss(t) + '</span>') + '</td>'; };
+      h = '<tr><th>Rank</th><th>Distributor</th><th>Contact</th><th class="num">Crossword</th><th class="num">Word Search</th><th class="num">Word Scramble</th><th class="num">Spot the Violation</th><th class="num">Total</th><th class="num">Total time</th><th class="num">Games</th><th>Reward</th></tr>' +
+        rows.map(function(r){ return '<tr><td>' + medal(r.rank) + '</td><td>' + who(r) + '</td><td>' + contact(r) + '</td>' + cell(r.cw, r.cw_time, 20) + cell(r.ws, r.ws_time, 15) + cell(r.sc, r.sc_time, 10) + cell(r.sp, r.sp_time, 8) + '<td class="num"><span class="sc tot">' + r.correct + '/' + res.total + '</span></td><td class="num">' + mmss(r.time_sec) + '</td><td class="num">' + r.plays + '</td><td><label style="white-space:nowrap"><input type="checkbox" data-reward="' + esc(r.arn) + '"' + (r.rewarded ? ' checked' : '') + '> Rewarded</label></td></tr>'; }).join('');
     } else if(tab === 'leaderboard'){
-      h = '<tr><th>Rank</th><th>Distributor</th><th>Contact</th><th class="num">' + (res.game === 'wordsearch' ? 'Word Search' : 'Crossword') + ' best</th><th class="num">Time</th><th class="num">Games</th><th>Achieved (IST)</th><th>Reward</th></tr>' +
+      h = '<tr><th>Rank</th><th>Distributor</th><th>Contact</th><th class="num">' + gname(res.game) + ' best</th><th class="num">Time</th><th class="num">Games</th><th>Achieved (IST)</th><th>Reward</th></tr>' +
         rows.map(function(r){ return '<tr><td>' + medal(r.rank) + '</td><td>' + who(r) + '</td><td>' + contact(r) + '</td><td class="num">' + sc(r.correct, res.total) + '</td><td class="num">' + mmss(r.time_sec) + '</td><td class="num">' + r.plays + '</td><td>' + ist(r.at) + '</td><td><label style="white-space:nowrap"><input type="checkbox" data-reward="' + esc(r.arn) + '"' + (r.rewarded ? ' checked' : '') + '> Rewarded</label></td></tr>'; }).join('');
     } else if(tab === 'attempts'){
-      h = '<tr><th>Distributor</th><th>Game</th><th>Started (IST)</th><th>Status</th><th class="num">Correct words</th><th class="num">Squares filled</th><th class="num">Squares correct</th><th class="num">Time</th></tr>' +
+      h = '<tr><th>Distributor</th><th>Game</th><th>Started (IST)</th><th>Status</th><th class="num">Score</th><th class="num">Squares filled</th><th class="num">Squares correct</th><th class="num">Time</th></tr>' +
         rows.map(function(r){ var s = r.status === 'submitted'; return '<tr class="click" data-attempt="' + r.id + '"><td>' + who(r) + '</td><td>' + gname(r.game) + '</td><td>' + ist(r.started_at) + '</td><td>' + (s ? '<span class="pill ok">Submitted</span>' : '<span class="pill na">Not submitted</span>') + '</td><td class="num">' + (s ? '<b>' + r.correct_words + '</b> / ' + r.total_words : '-') + '</td><td class="num">' + (s && r.total_cells ? r.filled_cells + ' / ' + r.total_cells : '-') + '</td><td class="num">' + (s && r.total_cells ? r.correct_cells + ' / ' + r.total_cells : '-') + '</td><td class="num">' + (s ? mmss(r.time_sec) : '-') + '</td></tr>'; }).join('');
     } else {
-      h = '<tr><th>Distributor</th><th>Contact</th><th>ARN valid till</th><th>Last game (IST)</th><th class="num">Started</th><th class="num">Submitted</th><th class="num">Crossword best</th><th class="num">Word Search best</th></tr>' +
-        rows.map(function(r){ return '<tr><td>' + who(r) + '</td><td>' + contact(r) + '</td><td>' + esc((r.valid_till || '-').slice(0,10)) + '</td><td>' + ist(r.last_login) + '</td><td class="num">' + r.logins + '</td><td class="num">' + (r.plays + r.ws_plays) + '</td><td class="num">' + (r.plays ? r.best_correct + ' / 20 in ' + mmss(r.best_time) : '-') + '</td><td class="num">' + (r.ws_plays ? r.ws_best + ' / 15 in ' + mmss(r.ws_time) : '-') + '</td></tr>'; }).join('');
+      h = '<tr><th>Distributor</th><th>Contact</th><th>ARN valid till</th><th>Last game (IST)</th><th class="num">Started</th><th class="num">Submitted</th><th class="num">Crossword best</th><th class="num">Word Search best</th><th class="num">Word Scramble best</th><th class="num">Spot the Violation best</th></tr>' +
+        rows.map(function(r){ return '<tr><td>' + who(r) + '</td><td>' + contact(r) + '</td><td>' + esc((r.valid_till || '-').slice(0,10)) + '</td><td>' + ist(r.last_login) + '</td><td class="num">' + r.logins + '</td><td class="num">' + (r.plays + r.ws_plays + (r.sc_plays || 0) + (r.sp_plays || 0)) + '</td><td class="num">' + (r.plays ? r.best_correct + ' / 20 in ' + mmss(r.best_time) : '-') + '</td><td class="num">' + (r.ws_plays ? r.ws_best + ' / 15 in ' + mmss(r.ws_time) : '-') + '</td><td class="num">' + (r.sc_plays ? r.sc_best + ' / 10' : '-') + '</td><td class="num">' + (r.sp_plays ? r.sp_best + ' / 8' : '-') + '</td></tr>'; }).join('');
     }
     $('table').innerHTML = h; $('table').hidden = !rows.length; $('empty').hidden = !!rows.length;
     $('pageinfo').textContent = 'Page ' + page + (rows.length ? ' - showing ' + rows.length + ' rows' : '');
@@ -242,11 +243,14 @@ $('table').onclick = function(ev){
   api('attempt?id=' + tr.dataset.attempt).then(function(a){
     if(!a.ok) return;
     var s = a.status === 'submitted';
-    var ws = a.game === 'wordsearch';
-    $('detail').innerHTML = '<h2>' + esc(a.name) + ' <span class="muted">ARN-' + esc(a.arn) + ' &middot; ' + gname(a.game) + '</span></h2>' +
-      '<p class="muted small">Started ' + ist(a.started_at) + (s ? ' &middot; submitted ' + ist(a.submitted_at) + ' &middot; time ' + mmss(a.time_sec) + ' &middot; <b>' + a.correctWords + ' of ' + a.totalWords + '</b> words ' + (ws ? 'found' : 'correct') : ' &middot; not submitted') + '</p>' +
-      '<div class="tablebox"><table><tr><th>No.</th><th>Clue</th><th>Correct answer</th><th>' + (ws ? 'Found by distributor' : 'Typed by distributor') + '</th><th></th></tr>' +
-      a.entries.map(function(e){ return '<tr><td><b>' + e.n + (ws ? '' : (e.d === 'A' ? ' Across' : ' Down')) + '</b></td><td>' + esc(e.clue) + '</td><td><b>' + esc(e.answer) + '</b></td><td>' + (s ? esc(e.typed || '-') : '-') + '</td><td>' + (s ? (e.ok ? '<span class="pill ok">' + (ws ? 'Found' : 'Correct') + '</span>' : '<span class="pill no">' + (ws ? 'Missed' : 'Wrong') + '</span>') : '') + '</td></tr>'; }).join('') + '</table></div>';
+    var g = a.game, cw = g === 'crossword', spot = g === 'spot';
+    var unit = g === 'wordsearch' ? 'words found' : spot ? 'right answers' : g === 'scramble' ? 'words solved' : 'words correct';
+    var good = g === 'wordsearch' ? 'Found' : g === 'scramble' ? 'Solved' : spot ? 'Right' : 'Correct', bad = g === 'wordsearch' ? 'Missed' : g === 'scramble' ? 'Not solved' : 'Wrong';
+    var c2 = spot ? 'Post' : 'Clue', c3 = spot ? 'Right answer' : 'Correct answer', c4 = g === 'wordsearch' ? 'Found by distributor' : spot ? 'Chosen by distributor' : g === 'scramble' ? 'Built by distributor' : 'Typed by distributor';
+    $('detail').innerHTML = '<h2>' + esc(a.name) + ' <span class="muted">ARN-' + esc(a.arn) + ' &middot; ' + gname(g) + '</span></h2>' +
+      '<p class="muted small">Started ' + ist(a.started_at) + (s ? ' &middot; submitted ' + ist(a.submitted_at) + ' &middot; time ' + mmss(a.time_sec) + ' &middot; <b>' + a.correctWords + ' of ' + a.totalWords + '</b> ' + unit : ' &middot; not submitted') + '</p>' +
+      '<div class="tablebox"><table><tr><th>No.</th><th>' + c2 + '</th><th>' + c3 + '</th><th>' + c4 + '</th><th></th></tr>' +
+      a.entries.map(function(e){ return '<tr><td><b>' + e.n + (cw ? (e.d === 'A' ? ' Across' : ' Down') : '') + '</b></td><td>' + esc(e.clue) + (spot && e.ref ? '<span class="sub">' + esc(e.ref) + '</span>' : '') + '</td><td><b>' + esc(e.answer) + '</b></td><td>' + (s ? esc(e.typed || '-') : '-') + '</td><td>' + (s ? (e.ok ? '<span class="pill ok">' + good + '</span>' : '<span class="pill no">' + bad + '</span>') : '') + '</td></tr>'; }).join('') + '</table></div>';
     $('modal').hidden = false;
   }).catch(function(){});
 };

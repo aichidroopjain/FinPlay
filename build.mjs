@@ -25,6 +25,7 @@ fs.writeFileSync(path.join(ROOT, 'src/generated.js'),
   `export const POOL = ${JSON.stringify(pool)};\n` +
   `export const SCHEMA_SQL = ${JSON.stringify(read('schema.sql'))};\n` +
   `export const ICON_PNG = ${JSON.stringify(b64('assets/icon-180.png'))};\n` +
+  `export const SPOT = ${JSON.stringify(JSON.parse(read('data/spot.json')))};\n` +
   `export const ASSET_LINKS = ${JSON.stringify(JSON.stringify(JSON.parse(read('public/.well-known/assetlinks.json'))))};\n` +
   `export const PLAYER_HTML = ${JSON.stringify(page('src/player.html'))};\n` +
   `export const ADMIN_HTML = ${JSON.stringify(page('src/admin.html'))};\n`);

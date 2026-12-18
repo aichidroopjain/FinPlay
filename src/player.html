@@ -220,6 +220,98 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:18px 14px 26p
 @media (prefers-reduced-motion:reduce){.ring-fg,.abtn{transition:none}}
 .ibtn{display:flex;align-items:center;justify-content:center;gap:8px}
 .ibtn[hidden]{display:none}
+
+/* ---- dashboard: one tile for games played, one best score per game ---- */
+.hero-stats.five{grid-template-columns:repeat(2,1fr)}
+.hero-stats.five .tot{grid-column:1/-1;display:flex;align-items:baseline;justify-content:center;gap:10px;padding:8px 6px}
+.hero-stats.five .tot b{font-size:26px}.hero-stats.five .tot span{margin:0;font-size:13px}
+@media (min-width:640px){.hero-stats.five{grid-template-columns:repeat(5,1fr)}.hero-stats.five .tot{grid-column:auto;display:block;padding:10px 6px}.hero-stats.five .tot span{margin-top:4px;font-size:11.5px}}
+.gcard.sc .gart{background:linear-gradient(135deg,#FFF3C9,#FFE08A)}
+.gcard.sp .gart{background:linear-gradient(135deg,#FBE3E0,#FFD0C9)}
+.hist .gi.sc{background:var(--cur);color:var(--ink)}
+.hist .gi.sp{background:var(--bad);color:#fff}
+/* ---- shared by Word Scramble and Spot the Violation ---- */
+.narrow{max-width:640px;margin:0 auto}
+.gdots{display:flex;gap:5px;margin:2px 0 12px}
+.gdots button{flex:1;height:8px;min-width:0;border:0;border-radius:4px;background:var(--line);padding:0;cursor:pointer}
+.gdots button.ok{background:var(--ok)}.gdots button.no{background:var(--bad)}.gdots button.now{background:var(--navy)}
+.gdots.still button{cursor:default}
+.gpanel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 6px 22px rgba(0,50,120,.07)}
+/* ---- Word Scramble ---- */
+.xclue{margin:0;font-size:18px;font-weight:600;line-height:1.35}
+.xclue small{display:block;color:var(--muted);font-weight:700;font-size:12px;letter-spacing:.08em;margin-bottom:4px}
+.xrow{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:16px}
+.xtile{width:42px;height:48px;border-radius:10px;border:0;font:inherit;font-weight:800;font-size:21px;display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none;-webkit-user-select:none;color:var(--ink);padding:0}
+.xslot{background:#fff;border:2px dashed #A9BBD6}
+.xslot.full{border:2px solid var(--navy);background:var(--hl)}
+.xslot.given{border:2px solid #C99400;background:linear-gradient(180deg,#FFF1BF,#FFD86B);cursor:default}
+.xpool .xtile{background:linear-gradient(180deg,#FFE48A,#FFC83D);box-shadow:0 3px 0 #C99400}
+.xpool .xtile.used{visibility:hidden}
+.xrow.good .xslot{border:2px solid var(--ok);background:var(--ok-bg);color:var(--ok);cursor:default}
+.xrow.wrong .xslot:not(.given){border-color:var(--bad);background:var(--bad-bg);color:var(--bad);animation:xshake .35s}
+@keyframes xshake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.xmsg{min-height:24px;margin:12px 0 0;text-align:center;font-weight:700}
+.xmsg.ok{color:var(--ok)}.xmsg.no{color:var(--bad)}
+.xacts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.xbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;border-radius:14px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;padding:8px 6px}
+.xbtn:hover{background:var(--hl)}.xbtn:disabled{opacity:.45;cursor:default;background:#fff}
+@media (max-width:400px){.xtile{width:34px;height:42px;font-size:18px}.xrow{gap:5px}}
+@media (prefers-reduced-motion:reduce){.xrow.wrong .xslot{animation:none}}
+/* ---- Spot the Violation ---- */
+.vsit{font-size:14px;color:var(--muted);margin:0 0 10px}
+.vsit b{color:var(--ink)}
+.vpost{border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#fff;box-shadow:0 6px 20px rgba(0,50,120,.08)}
+.vpost.wait{opacity:.6}
+.vhead{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13.5px}
+.vav{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#51ADE5,#004AAD);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+.vpn{min-width:0}.vpn b{display:block;line-height:1.2}.vpn small{color:var(--muted);font-size:12px}
+.vsample{margin-left:auto;font-size:10.5px;font-weight:800;letter-spacing:.05em;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:3px 6px;white-space:nowrap}
+.vbody{padding:14px 12px;display:grid;gap:8px}
+.vseg{display:block;width:100%;text-align:left;border:2px solid transparent;border-radius:10px;padding:8px 10px;background:rgba(0,74,173,.05);cursor:pointer;font:inherit;font-size:15px;line-height:1.35;color:inherit;position:relative}
+.vseg:hover{border-color:var(--sky)}
+.vseg.big{font-size:19px;font-weight:800}
+.vseg.id{font-size:12.5px;font-weight:700}
+.vpost.done .vseg{cursor:default}.vpost.done .vseg:hover{border-color:transparent}
+.vseg.hit{border-color:var(--bad)!important;background:var(--bad-bg)!important;color:#7E1B14!important}
+.vseg.hit::after,.vmiss::after{content:"VIOLATION";position:absolute;right:8px;top:-9px;background:var(--bad);color:#fff;font-size:10px;font-weight:800;letter-spacing:.06em;padding:2px 6px;border-radius:5px}
+.vseg.pick{outline:3px solid var(--cur);outline-offset:1px}
+.vmiss{position:relative;border:2px dashed var(--bad);border-radius:10px;padding:8px 10px;color:#7E1B14;background:var(--bad-bg);font-size:14px;font-weight:600}
+.vmiss::after{content:"MISSING"}
+.vpost.fine{border-color:var(--ok);box-shadow:0 0 0 3px var(--ok-bg)}
+.vlogos{display:flex;gap:8px;flex-wrap:wrap}
+.vlogos i{font-style:normal;font-size:11.5px;font-weight:800;border:1.5px solid #9AA9BF;border-radius:6px;padding:6px 8px;background:#fff;color:#44546C}
+.vpost.status .vbody{background:#0F3D33;color:#fff}.vpost.status .vseg{background:rgba(255,255,255,.1)}
+.vpost.print{background:#FFFBEF;border:1.5px solid #D8C69A}.vpost.print .vhead{border-color:#E6D9B6}.vpost.print .vseg{background:rgba(120,90,0,.06)}
+.vpost.board .vbody{background:#12284A;color:#fff;text-align:center}.vpost.board .vseg{background:rgba(255,255,255,.08);text-align:center}.vpost.board .vlogos{justify-content:center}
+.vpost.video .vbody{background:linear-gradient(135deg,#1B2B45,#33466B);color:#fff}.vpost.video .vseg{background:rgba(255,255,255,.1)}
+.vplay{width:46px;height:32px;border-radius:9px;background:#fff;margin:2px auto 4px;display:flex;align-items:center;justify-content:center}
+.vplay::before{content:"";border-left:13px solid #1B2B45;border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:3px}
+.vpost.talk .vbody{background:#F4F7FB}
+.vpost.talk .vseg{width:auto;max-width:90%;border-radius:14px;background:#fff;box-shadow:0 1px 2px rgba(0,50,120,.12)}
+.vpost.talk .vseg.me{justify-self:end;background:var(--hl)}
+.vpost.talk .vseg.them{justify-self:start}
+.vask{font-weight:800;font-size:17px;margin:14px 0 4px}
+.vchoices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.vcbtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:14px;border:1.5px solid var(--navy);background:#fff;color:var(--navy);font:inherit;font-weight:700;font-size:14px;cursor:pointer;padding:8px 10px;text-align:left;line-height:1.2}
+.vcbtn:hover{background:var(--hl)}.vcbtn.pick{outline:3px solid var(--cur)}
+.vverdict{margin-top:12px;border-radius:14px;padding:14px;border:1.5px solid}
+.vverdict.ok{border-color:var(--ok);background:var(--ok-bg)}.vverdict.no{border-color:var(--bad);background:var(--bad-bg)}
+.vverdict h3{margin:0;font-size:17px}
+.vverdict.ok h3{color:var(--ok)}.vverdict.no h3{color:var(--bad)}
+.vverdict p{margin:8px 0 0;font-size:14.5px}
+.vverdict .vrule{font-size:13px;font-weight:700}
+.vnext{display:flex;align-items:center;justify-content:center;gap:8px}
+/* ---- answers list on the score screen of the two newer games ---- */
+.rlist{max-width:640px;margin:0 auto 14px}
+.rlist h3{margin:0 0 6px;font-size:16px}
+.rlist ol{list-style:none;margin:0;padding:0}
+.rlist li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.rlist li:last-child{border-bottom:0}
+.rlist .m{flex:none;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff}
+.rlist .m.ok{background:var(--ok)}.rlist .m.no{background:var(--bad)}
+.rlist b{display:block}
+.rlist span{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+.rlist .y{color:var(--bad)}.rlist .rf{font-weight:700;color:var(--ink);font-size:12.5px}
 </style>
 </head>
 <body>
@@ -296,10 +388,12 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:18px 14px 26p
         </div>
         <button class="hero-out" id="b-notme" type="button">Log out</button>
       </div>
-      <div class="hero-stats">
-        <div><b id="c-total">0</b><span>Games played</span><i>&nbsp;</i></div>
+      <div class="hero-stats five">
+        <div class="tot"><b id="c-total">0</b><span>Games played</span></div>
         <div><b id="c-best">-</b><span>Crossword best</span><i id="c-besttime">Not played yet</i></div>
         <div><b id="c-wsbest">-</b><span>Word Search best</span><i id="c-wstime">Not played yet</i></div>
+        <div><b id="c-scbest">-</b><span>Word Scramble best</span><i id="c-sctime">Not played yet</i></div>
+        <div><b id="c-spbest">-</b><span>Spot the Violation best</span><i id="c-sptime">Not played yet</i></div>
       </div>
     </div>
 
@@ -326,6 +420,24 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:18px 14px 26p
           <button class="btn" id="b-startws">Play Word Search</button>
         </div>
       </article>
+      <article class="gcard sc">
+        <div class="gart" aria-hidden="true"><svg viewBox="0 0 64 64"><g font-family="inherit" font-weight="800" font-size="15" text-anchor="middle" fill="#00337A"><rect x="5" y="22" width="17" height="20" rx="4" fill="#fff" transform="rotate(-9 13 32)"/><text x="13" y="37" transform="rotate(-9 13 32)">S</text><rect x="24" y="19" width="17" height="20" rx="4" fill="#fff" transform="rotate(6 32 29)"/><text x="32.5" y="34.5" transform="rotate(6 32 29)">I</text><rect x="43" y="23" width="17" height="20" rx="4" fill="#004AAD" transform="rotate(-5 51 33)"/><text x="51.5" y="38" fill="#fff" transform="rotate(-5 51 33)">P</text></g><path d="M18 52c8 5 20 5 28 0" fill="none" stroke="#00337A" stroke-width="2.6" stroke-linecap="round"/><path d="M43 48.5l4 3.5-5 2" fill="none" stroke="#00337A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="gbody">
+          <h4>Word Scramble</h4>
+          <p>10 jumbled words with clues. One letter is already in place; put the others in the right order.</p>
+          <div class="gmeta"><span>10 words</span><span>New set every time</span></div>
+          <button class="btn" id="b-startsc">Play Word Scramble</button>
+        </div>
+      </article>
+      <article class="gcard sp">
+        <div class="gart" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="9" y="8" width="38" height="46" rx="6" fill="#fff" stroke="#BF2F25" stroke-width="2.4"/><path d="M16 20h24M16 28h17" stroke="#C9D3E0" stroke-width="3" stroke-linecap="round"/><rect x="15" y="34" width="26" height="9" rx="3" fill="#FBE3E0" stroke="#BF2F25" stroke-width="1.8"/><circle cx="46" cy="44" r="11" fill="#fff" fill-opacity=".9" stroke="#00337A" stroke-width="3.4"/><path d="M54 52l7 7" stroke="#00337A" stroke-width="4.6" stroke-linecap="round"/><path d="M46 39v6M46 49v.5" stroke="#BF2F25" stroke-width="3" stroke-linecap="round"/></svg></div>
+        <div class="gbody">
+          <h4>Spot the Violation</h4>
+          <p>8 advertisements, posts and client talks of a distributor. Tap the part that breaks the rules.</p>
+          <div class="gmeta"><span>8 posts</span><span>New set every time</span></div>
+          <button class="btn" id="b-startsp">Play Spot the Violation</button>
+        </div>
+      </article>
     </div>
 
     <div id="hist-box" hidden>
@@ -339,6 +451,8 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:18px 14px 26p
       <ul class="rules">
         <li>Crossword: tap a square and type. Tap the same square again to switch between Across and Down.</li>
         <li>Word Search: read the clue, then drag over the word in the grid. Words run across or down.</li>
+        <li>Word Scramble: one letter of each word is given. Tap the other letters in the right order. You can skip a word and come back to it.</li>
+        <li>Spot the Violation: tap the part of the post that breaks the rules, or choose "Something required is missing" or "Nothing wrong here". Your first answer is final.</li>
         <li>The timer starts as soon as the puzzle opens. You are ranked on correct words first, then on time taken.</li>
         <li>After you submit, the right answers are shown. Every game is saved under "Your games".</li>
       </ul>
@@ -391,6 +505,62 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:18px 14px 26p
     </div>
   </section>
 
+  <!-- 3c. Word Scramble -->
+  <section id="s-sc" hidden>
+    <div class="narrow">
+      <div class="bar">
+        <div class="stat">Time<b id="x-time">00:00</b></div>
+        <div class="stat">Word<b id="x-count">1/10</b></div>
+        <div class="stat">Solved<b id="x-solved">0/10</b></div>
+        <button class="btn" id="b-xsubmit">Submit</button>
+      </div>
+      <div class="gdots" id="x-dots" aria-label="Words in this game"></div>
+      <div class="gpanel">
+        <p class="xclue"><small>CLUE</small><span id="x-clue"></span></p>
+        <div class="xrow" id="x-slots" aria-label="Your answer"></div>
+        <div class="xrow xpool" id="x-pool" aria-label="Letters to use"></div>
+        <p class="xmsg" id="x-msg" role="status"></p>
+        <div class="xacts">
+          <button class="xbtn" id="x-shuffle" type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h3.5c5 0 5 10 10 10H20M4 17h3.5c1.4 0 2.4-.8 3.3-1.9M13.4 9c.9-1.2 2-2 3.6-2H20"/><path d="M17.5 4.5L20 7l-2.5 2.5M17.5 14.5L20 17l-2.5 2.5"/></svg>Shuffle</button>
+          <button class="xbtn" id="x-clear" type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg>Clear</button>
+          <button class="xbtn" id="x-skip" type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 5.5v13l9-6.5zM18.5 5.5v13"/></svg><span id="x-skip-t">Skip word</span></button>
+        </div>
+        <p class="small muted center" style="margin:10px 0 0">The gold-edged letter is already in its place. Tap a letter to place it; tap a placed letter to take it back. On a keyboard, just type.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3d. Spot the Violation -->
+  <section id="s-sp" hidden>
+    <div class="narrow">
+      <div class="bar">
+        <div class="stat">Time<b id="v-time">00:00</b></div>
+        <div class="stat">Post<b id="v-count">1/8</b></div>
+        <div class="stat">Right<b id="v-right">0</b></div>
+        <button class="btn" id="b-vsubmit">Submit</button>
+      </div>
+      <div class="gdots still" id="v-dots" aria-hidden="true"></div>
+      <p class="vsit" id="v-sit"></p>
+      <div class="vpost" id="v-post"></div>
+      <div id="v-q">
+        <p class="vask">Tap the part that breaks the rules</p>
+        <p class="small muted" style="margin:0">If no part is wrong, choose one of these:</p>
+        <div class="vchoices">
+          <button class="vcbtn" id="v-missing" type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3" stroke-dasharray="3.5 3"/><path d="M12 8.5v7M8.5 12h7"/></svg>Something required is missing</button>
+          <button class="vcbtn" id="v-fine" type="button"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.3l2.6 2.6 5-5.4"/></svg>Nothing wrong here</button>
+        </div>
+      </div>
+      <div class="vverdict" id="v-verdict" hidden>
+        <h3 id="v-vh"></h3>
+        <p id="v-why"></p>
+        <p id="v-fix"></p>
+        <p class="vrule" id="v-rule"></p>
+      </div>
+      <div class="msg" id="m-sp" hidden role="alert"></div>
+      <button class="btn vnext" id="v-next" hidden><span id="v-next-t">Next post</span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </section>
+
   <!-- 4. Result -->
   <section id="s-result" hidden>
     <div class="rtop">
@@ -417,7 +587,8 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:18px 14px 26p
       </div>
       <div class="msg" id="m-result" hidden role="alert"></div>
     </div>
-    <div class="play" style="margin-bottom:10px">
+    <div class="gpanel rlist" id="r-list-box" hidden><h3 id="r-list-h">Answers</h3><ol id="r-list"></ol></div>
+    <div class="play" id="r-play" style="margin-bottom:10px">
       <div class="gridbox"><div class="grid" id="rgrid"></div></div>
       <div class="clues" id="r-clues">
         <div><h3 id="r-hA">Across</h3><ol id="rl-A"></ol></div>
@@ -460,7 +631,16 @@ footer{text-align:center;font-size:12px;color:var(--muted);padding:18px 14px 26p
 var API = (window.FX_API_BASE || '').replace(/\/+$/, '');
 var $ = function(id){ return document.getElementById(id); };
 var SAVE_KEY = 'fx_game_v1';
-var S = null;          // current game: {game:'cw'|'ws', arn, d, session, attemptId, token, puzzle, fills | found, t0}
+var S = null;          // current game: {game:'cw'|'ws'|'sc'|'sp', arn, d, session, attemptId, token, puzzle, fills | found | answers | ans, t0}
+// the four games, in the order they are offered
+var GAME = {
+  crossword:  {code:'cw', name:'Crossword', tag:'CW', total:20, label:'FINANCIAL CROSSWORD', unit:'words correct', again:'New crossword', busy:'Preparing a new crossword'},
+  wordsearch: {code:'ws', name:'Word Search', tag:'WS', total:15, label:'FINANCIAL WORD SEARCH', unit:'words found', again:'New word search', busy:'Preparing a new word search'},
+  scramble:   {code:'sc', name:'Word Scramble', tag:'SC', total:10, label:'WORD SCRAMBLE', unit:'words solved', again:'New set of words', busy:'Preparing new words'},
+  spot:       {code:'sp', name:'Spot the Violation', tag:'SV', total:8, label:'SPOT THE VIOLATION', unit:'right answers', again:'New set of posts', busy:'Preparing new posts'}
+};
+var GAME_ORDER = ['crossword','wordsearch','scramble','spot'];
+function nextGame(g){ return GAME_ORDER[(GAME_ORDER.indexOf(g) + 1) % GAME_ORDER.length]; }
 var D = null;          // logged-in distributor profile
 var SESSION = null;    // proof of login, given by the server once ARN + email ID match AMFI data
 var cur = {r:0,c:0}, dir = 'A', cells = [], entries = [], timer = null, busy = false;
@@ -480,8 +660,8 @@ function post(path, data){
     .catch(function(){ return {ok:false, code:'NET', message:'No internet connection. Please check and try again.'}; });
 }
 function show(id){
-  ['s-load','s-login','s-confirm','s-game','s-ws','s-result'].forEach(function(s){ $(s).hidden = s !== id; });
-  document.body.classList.toggle('playing', id === 's-game' || id === 's-ws');
+  ['s-load','s-login','s-confirm','s-game','s-ws','s-sc','s-sp','s-result'].forEach(function(s){ $(s).hidden = s !== id; });
+  document.body.classList.toggle('playing', id === 's-game' || id === 's-ws' || id === 's-sc' || id === 's-sp');
   $('dock').hidden = id !== 's-game';
   window.scrollTo(0,0);
 }
@@ -532,19 +712,25 @@ function dashboard(d, games, saving){
   $('c-email').textContent = d.email || '-';
   $('c-valid').textContent = fmtDate(d.validTill);
   if(d.expired){ var t = document.createElement('span'); t.className = 'tag'; t.textContent = 'Expired'; $('c-valid').appendChild(t); }
-  // the three numbers in the welcome panel
-  var plays = d.plays || 0, wsPlays = d.wsPlays || 0;
-  $('c-total').textContent = plays + wsPlays;
-  $('c-best').textContent = plays ? d.bestCorrect + '/20' : '-';
-  $('c-besttime').textContent = plays ? 'in ' + mmss(d.bestTime) : 'Not played yet';
-  $('c-wsbest').textContent = wsPlays ? d.wsBest + '/15' : '-';
-  $('c-wstime').textContent = wsPlays ? 'in ' + mmss(d.wsTime) : 'Not played yet';
+  // the numbers in the welcome panel: games played, and the best score in each game
+  var best = {}, played = 0;
+  (games || []).forEach(function(g){
+    if(!g.submitted || !GAME[g.game]) return;
+    var b = best[g.game] || (best[g.game] = {c:-1, t:0}); played++;
+    if(g.correct > b.c || (g.correct === b.c && g.timeSec < b.t)){ b.c = g.correct; b.t = g.timeSec; }
+  });
+  $('c-total').textContent = played;
+  [['crossword','c-best','c-besttime'],['wordsearch','c-wsbest','c-wstime'],['scramble','c-scbest','c-sctime'],['spot','c-spbest','c-sptime']].forEach(function(x){
+    var b = best[x[0]];
+    $(x[1]).textContent = b ? b.c + '/' + GAME[x[0]].total : '-';
+    $(x[2]).textContent = b ? 'in ' + mmss(b.t) : 'Not played yet';
+  });
   // past games, newest first
   var list = $('hist'); list.innerHTML = '';
   (games || []).forEach(function(g, k){
-    var ws = g.game === 'wordsearch', li = document.createElement('li'); if(k >= HIST_SHORT) li.className = 'more';
-    var ic = document.createElement('span'); ic.className = 'gi' + (ws ? ' ws' : ''); ic.textContent = ws ? 'WS' : 'CW'; ic.setAttribute('aria-hidden', 'true'); li.appendChild(ic);
-    var w = document.createElement('span'); w.className = 'when'; var gm = document.createElement('em'); gm.textContent = ws ? 'Word Search' : 'Crossword'; w.appendChild(gm); w.appendChild(document.createTextNode(fmtShort(g.at))); li.appendChild(w);
+    var meta = GAME[g.game] || GAME.crossword, li = document.createElement('li'); if(k >= HIST_SHORT) li.className = 'more';
+    var ic = document.createElement('span'); ic.className = 'gi' + (meta.code === 'cw' ? '' : ' ' + meta.code); ic.textContent = meta.tag; ic.setAttribute('aria-hidden', 'true'); li.appendChild(ic);
+    var w = document.createElement('span'); w.className = 'when'; var gm = document.createElement('em'); gm.textContent = meta.name; w.appendChild(gm); w.appendChild(document.createTextNode(fmtShort(g.at))); li.appendChild(w);
     if(g.submitted){
       var b = document.createElement('b'); b.className = 'sc' + (g.correct === g.total ? ' full' : ''); b.textContent = g.correct + '/' + g.total; li.appendChild(b);
       var tm = document.createElement('span'); tm.className = 't'; tm.textContent = mmss(g.timeSec); li.appendChild(tm);
@@ -593,7 +779,8 @@ $('hist').addEventListener('click', function(ev){
 });
 function openReview(res, id){
   keep('result', id);
-  if(res.game === 'wordsearch') showResultWS(res, res.puzzle, res.playedAt); else showResult(res, res.puzzle, res.fills, res.playedAt);
+  if(res.game === 'scramble' || res.game === 'spot') showResultList(res, res.playedAt);
+  else if(res.game === 'wordsearch') showResultWS(res, res.puzzle, res.playedAt); else showResult(res, res.puzzle, res.fills, res.playedAt);
 }
 $('b-dash').addEventListener('click', function(){ openDashboard($('b-dash'), 'm-result'); });
 $('b-notme').addEventListener('click', logout);
@@ -601,17 +788,21 @@ var lastGame = 'crossword';
 $('b-start').addEventListener('click', function(){ startGame($('b-start'), 'm-confirm', 'crossword'); });
 $('b-startws').addEventListener('click', function(){ startGame($('b-startws'), 'm-confirm', 'wordsearch'); });
 $('b-again').addEventListener('click', function(){ startGame($('b-again'), 'm-result', lastGame); });
-$('b-other').addEventListener('click', function(){ startGame($('b-other'), 'm-result', lastGame === 'crossword' ? 'wordsearch' : 'crossword'); });
+$('b-other').addEventListener('click', function(){ startGame($('b-other'), 'm-result', nextGame(lastGame)); });
+$('b-startsc').addEventListener('click', function(){ startGame($('b-startsc'), 'm-confirm', 'scramble'); });
+$('b-startsp').addEventListener('click', function(){ startGame($('b-startsp'), 'm-confirm', 'spot'); });
 
 function startGame(btn, msgId, game){
   if(busy || !D) return;
-  setBusy(btn, true, game === 'wordsearch' ? 'Preparing a new word search' : 'Preparing a new crossword');
+  setBusy(btn, true, GAME[game].busy);
   post('/api/start', {arn:D.arn, session:SESSION, game:game}).then(function(res){
     setBusy(btn, false);
     if(!res.ok){ if(res.code === 'LOGIN'){ logout(); msg('m-login', res.message); } else msg(msgId, res.message || 'Could not start. Please try again.'); return; }
     var p = res.puzzle;
-    S = {game: res.game === 'wordsearch' ? 'ws' : 'cw', arn:D.arn, d:D, session:SESSION, attemptId:res.attemptId, token:res.token, puzzle:p, t0:Date.now()};
+    S = {game: (GAME[res.game] || GAME.crossword).code, arn:D.arn, d:D, session:SESSION, attemptId:res.attemptId, token:res.token, puzzle:p, t0:Date.now()};
     if(S.game === 'ws'){ S.found = []; store(S); openWS(); return; }
+    if(S.game === 'sc'){ S.answers = p.words.map(function(){ return ''; }); S.i = 0; store(S); openSC(); return; }
+    if(S.game === 'sp'){ S.ans = p.posts.map(function(){ return null; }); S.i = 0; store(S); openSP(); return; }
     S.fills = [];
     for(var r=0;r<p.rows;r++){ S.fills.push([]); for(var c=0;c<p.cols;c++) S.fills[r].push(''); }
     store(S); openGame();
@@ -685,7 +876,7 @@ function openGame(){
   tick(); clearInterval(timer); timer = setInterval(tick, 1000);
   fitDock(); refreshProgress();
 }
-function tick(){ if(S){ var t = mmss((Date.now() - S.t0)/1000); $('g-time').textContent = t; $('w-time').textContent = t; } }
+function tick(){ if(S){ var t = mmss((Date.now() - S.t0)/1000); $('g-time').textContent = t; $('w-time').textContent = t; $('x-time').textContent = t; $('v-time').textContent = t; } }
 function fitDock(){ $('s-game').style.paddingBottom = ($('dock').offsetHeight + 16) + 'px'; }
 window.addEventListener('resize', function(){
   if(!S || $('s-game').hidden) return;
@@ -932,7 +1123,8 @@ window.addEventListener('resize', function(){
 function showResultWS(res, p, playedAt){
   lastGame = 'wordsearch';
   var total = res.totalWords;
-  lastShare = {ws:true, correct:res.correctWords, total:total, timeSec:res.timeSec};
+  lastShare = {label:GAME.wordsearch.label, unit:GAME.wordsearch.unit, correct:res.correctWords, total:total, timeSec:res.timeSec};
+  $('r-play').hidden = false; $('r-list-box').hidden = true;
   $('r-kicker').textContent = playedAt ? ('Word Search played on ' + fmtWhen(playedAt)) : 'Word Search submitted';
   showWho();
   $('r-score').textContent = res.correctWords;
@@ -941,7 +1133,7 @@ function showResultWS(res, p, playedAt){
   $('r-cells-l').textContent = 'Words missed'; $('r-cells').textContent = total - res.correctWords;
   $('r-best').textContent = res.bestCorrect + '/' + total;
   $('r-note').textContent = res.correctWords === total ? 'All words found. Well done!' : 'Every found word has its own colour, matching its clue. Red words were missed. The right answer is shown under every clue.';
-  $('b-again-s').textContent = 'New word search'; $('b-other-s').textContent = 'Crossword';
+  $('b-again-s').textContent = 'New word search'; $('b-other-s').textContent = GAME[nextGame('wordsearch')].name;
   msg('m-result','');
   var host = $('rgrid'); host.className = 'grid ws'; host.onclick = null;
   var cells = wsDraw(host, p.grid).cells;
@@ -963,7 +1155,15 @@ function showResultWS(res, p, playedAt){
 /* ---------------- submit ---------------- */
 function askSubmit(){
   var text;
-  if(S.game === 'ws'){
+  if(S.game === 'sc'){
+    var open = S.answers.length - scSolved();
+    $('mo-title').textContent = 'Submit your word scramble?';
+    text = open ? ('You still have ' + open + (open===1?' word':' words') + ' to solve. Once submitted, this game cannot be changed.') : 'You have solved all the words. Submit now to stop the timer.';
+  } else if(S.game === 'sp'){
+    var todo = S.ans.filter(function(a){ return !a; }).length;
+    $('mo-title').textContent = 'Submit this game?';
+    text = todo ? ('You have not answered ' + todo + (todo===1?' post':' posts') + '. They will count as wrong. Once submitted, this game cannot be changed.') : 'You have answered every post. Submit now to see your score.';
+  } else if(S.game === 'ws'){
     var left = S.puzzle.clues.length - S.found.length;
     $('mo-title').textContent = 'Submit your word search?';
     text = left ? ('You still have ' + left + (left===1?' word':' words') + ' to find. Once submitted, this game cannot be changed.') : 'You have found all the words. Submit now to stop the timer.';
@@ -981,22 +1181,33 @@ $('mo-no').addEventListener('click', function(){ if(!busy) $('modal').hidden = t
 $('mo-yes').addEventListener('click', function(){
   if(busy || !S) return;
   setBusy($('mo-yes'), true, 'Submitting');
-  var data = {attemptId:S.attemptId, token:S.token};
-  if(S.game === 'ws') data.found = S.found.map(function(f){ return {r:f.r, c:f.c, d:f.d, len:f.len}; });
-  else data.fills = S.fills.map(function(row){ return row.map(function(ch){ return ch || '-'; }).join(''); });
-  post('/api/submit', data).then(function(res){
+  post('/api/submit', submitData()).then(function(res){
     setBusy($('mo-yes'), false);
     if(!res.ok){ msg('m-modal', (res.message || 'Could not submit.') + ' Your answers are safe on this device - please try again.'); return; }
-    $('modal').hidden = true; clearInterval(timer); store(null);
-    var done = S; S = null; keep('result', done.attemptId);
-    if(done.game === 'ws') showResultWS(res, done.puzzle, null); else showResult(res, done.puzzle, done.fills, null);
+    finishGame(res);
   });
 });
+// what is sent on submit, for whichever game is open
+function submitData(){
+  var data = {attemptId:S.attemptId, token:S.token};
+  if(S.game === 'ws') data.found = S.found.map(function(f){ return {r:f.r, c:f.c, d:f.d, len:f.len}; });
+  else if(S.game === 'sc') data.answers = S.answers.slice();
+  else if(S.game === 'sp') data.answers = S.ans.map(function(a){ return a ? a.yours : null; });
+  else data.fills = S.fills.map(function(row){ return row.map(function(ch){ return ch || '-'; }).join(''); });
+  return data;
+}
+function finishGame(res){
+  $('modal').hidden = true; clearInterval(timer); store(null);
+  var done = S; S = null; keep('result', done.attemptId);
+  if(done.game === 'sc' || done.game === 'sp') showResultList(res, null);
+  else if(done.game === 'ws') showResultWS(res, done.puzzle, null); else showResult(res, done.puzzle, done.fills, null);
+}
 // fills: what was typed, as rows (arrays or strings). playedAt is set when an old game is reopened.
 function showResult(res, p, fills, playedAt){
   var typed = function(r, c){ var ch = (typeof fills[r] === 'string' ? fills[r].charAt(c) : (fills[r] || [])[c]) || ''; return /[A-Za-z]/.test(ch) ? ch.toUpperCase() : ''; };
   lastGame = 'crossword';
-  lastShare = {ws:false, correct:res.correctWords, total:res.totalWords, timeSec:res.timeSec};
+  lastShare = {label:GAME.crossword.label, unit:GAME.crossword.unit, correct:res.correctWords, total:res.totalWords, timeSec:res.timeSec};
+  $('r-play').hidden = false; $('r-list-box').hidden = true;
   $('r-kicker').textContent = playedAt ? ('Crossword played on ' + fmtWhen(playedAt)) : 'Crossword submitted';
   $('r-cells-l').textContent = 'Squares correct'; $('r-hA').textContent = 'Across'; $('r-colD').hidden = false; $('r-clues').classList.remove('one');
   $('rgrid').className = 'grid'; $('b-again-s').textContent = 'New crossword'; $('b-other-s').textContent = 'Word Search';
@@ -1041,7 +1252,7 @@ function shareCard(){
   try{ if(logo && logo.naturalWidth){ var lh = 84, lw = lh * logo.naturalWidth / logo.naturalHeight; if(lw > 460){ lw = 460; lh = lw * logo.naturalHeight / logo.naturalWidth; } x.drawImage(logo, 540 - lw/2, 116 - lh/2, lw, lh); } }catch(e){}
   x.textAlign = 'center';
   x.fillStyle = '#fff'; font(70); x.fillText('FinPlay', 540, 270);
-  x.fillStyle = '#FFD452'; font(34, 700); x.fillText(s.ws ? 'FINANCIAL WORD SEARCH' : 'FINANCIAL CROSSWORD', 540, 322);
+  x.fillStyle = '#FFD452'; font(34, 700); x.fillText(s.label, 540, 322);
   // score ring
   x.lineWidth = 34; x.lineCap = 'round';
   x.strokeStyle = 'rgba(255,255,255,.18)'; x.beginPath(); x.arc(540, 545, 172, 0, 2 * Math.PI); x.stroke();
@@ -1049,7 +1260,7 @@ function shareCard(){
   x.fillStyle = '#fff'; font(150); x.fillText(String(s.correct), 540, 585);
   font(40, 500); x.fillText('of ' + s.total, 540, 645);
   font(66); x.fillText(scoreTitle(pct), 540, 815);
-  font(36, 500); x.fillStyle = 'rgba(255,255,255,.92)'; x.fillText((s.ws ? 'words found' : 'words correct') + '  |  Time taken ' + mmss(s.timeSec), 540, 868);
+  font(36, 500); x.fillStyle = 'rgba(255,255,255,.92)'; x.fillText(s.unit + '  |  Time taken ' + mmss(s.timeSec), 540, 868);
   if(D){
     var name = D.name || ''; x.fillStyle = '#fff'; font(40, 700);
     while(name.length > 4 && x.measureText(name).width > 900) name = name.slice(0, -2);
@@ -1100,8 +1311,203 @@ $('sh-copyimg').addEventListener('click', function(){
 });
 
 /* ---------------- resume an unfinished game after a refresh ---------------- */
+
+/* ---------------- Word Scramble ---------------- */
+var X = null;      // the word on screen: {pool:[{ch, used}], slots:[pool index | 'g' | null], done, busy}
+function scSolved(){ return S.answers.filter(function(a){ return a; }).length; }
+function openSC(){ D = S.d; SESSION = S.session; showWho(); show('s-sc'); tick(); clearInterval(timer); timer = setInterval(tick, 1000); scLoad(); }
+function scLoad(){
+  var w = S.puzzle.words[S.i], n = S.puzzle.words.length;
+  X = {busy:false, done:S.answers[S.i] || '', pool:w.jumble.split('').map(function(ch){ return {ch:ch, used:false}; }), slots:[]};
+  for(var k=0;k<w.len;k++) X.slots.push(k === w.g ? 'g' : null);
+  $('x-count').textContent = (S.i + 1) + '/' + n;
+  $('x-solved').textContent = scSolved() + '/' + n;
+  $('x-clue').textContent = w.clue + ' (' + w.len + ')';
+  $('x-msg').textContent = X.done ? 'Solved' : ''; $('x-msg').className = 'xmsg' + (X.done ? ' ok' : '');
+  $('x-skip-t').textContent = X.done ? 'Next word' : 'Skip word';
+  $('x-shuffle').disabled = !!X.done; $('x-clear').disabled = !!X.done;
+  var dots = $('x-dots'); dots.innerHTML = '';
+  S.answers.forEach(function(a, k){
+    var b = document.createElement('button'); b.type = 'button'; b.className = a ? 'ok' : k === S.i ? 'now' : '';
+    b.setAttribute('aria-label', 'Word ' + (k + 1) + (a ? ', solved' : '')); b.onclick = function(){ if(X.busy) return; S.i = k; store(S); scLoad(); };
+    dots.appendChild(b);
+  });
+  scDraw();
+}
+function scDraw(){
+  var w = S.puzzle.words[S.i], s = $('x-slots'), p = $('x-pool'); s.innerHTML = ''; p.innerHTML = ''; s.className = 'xrow' + (X.done ? ' good' : '');
+  X.slots.forEach(function(v, k){
+    var b = document.createElement('button'); b.type = 'button';
+    var ch = X.done ? X.done.charAt(k) : v === 'g' ? w.gch : v !== null ? X.pool[v].ch : '';
+    b.className = 'xtile xslot' + (v === 'g' ? ' given' : ch ? ' full' : ''); b.textContent = ch;
+    b.setAttribute('aria-label', v === 'g' ? 'Letter ' + ch + ', given' : ch ? 'Letter ' + ch + ', tap to take back' : 'Empty place');
+    b.onclick = function(){ scTake(k); }; s.appendChild(b);
+  });
+  X.pool.forEach(function(t, k){
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'xtile' + (t.used || X.done ? ' used' : ''); b.textContent = t.ch;
+    b.onclick = function(){ scPlace(k); }; p.appendChild(b);
+  });
+}
+function scPlace(k){
+  if(X.busy || X.done || X.pool[k].used) return;
+  var at = X.slots.indexOf(null); if(at < 0) return;
+  X.pool[k].used = true; X.slots[at] = k; scDraw();
+  if(X.slots.indexOf(null) < 0) scCheck();
+}
+function scTake(k){
+  if(X.busy || X.done || X.slots[k] === null || X.slots[k] === 'g') return;
+  X.pool[X.slots[k]].used = false; X.slots[k] = null; $('x-msg').textContent = ''; $('x-msg').className = 'xmsg'; scDraw();
+}
+function scCheck(){
+  var w = S.puzzle.words[S.i];
+  var typed = X.slots.map(function(v){ return v === 'g' ? w.gch : X.pool[v].ch; }).join('');
+  if(wsMark(S.token, 'sc', S.i, typed, typed.length) === w.mark){
+    X.busy = true; S.answers[S.i] = typed; store(S);
+    $('x-slots').className = 'xrow good'; $('x-msg').textContent = 'Correct!'; $('x-msg').className = 'xmsg ok';
+    $('x-solved').textContent = scSolved() + '/' + S.answers.length;
+    setTimeout(function(){ if(S && S.game === 'sc') scNext(true); }, 750);
+  } else {
+    $('x-slots').className = 'xrow wrong'; $('x-msg').textContent = 'Not yet. Take a letter back and try again.'; $('x-msg').className = 'xmsg no';
+  }
+}
+// the next word that is still unsolved; when none is left, the game is ready to submit
+function scNext(auto){
+  var n = S.answers.length, at = -1;
+  for(var k=1;k<=n;k++){ var j = (S.i + k) % n; if(!S.answers[j]){ at = j; break; } }
+  if(at < 0){ X.busy = false; scLoad(); askSubmit(); return; }
+  if(at === S.i && !auto){ $('x-msg').textContent = 'This is the last word left. Solve it, or press Submit.'; $('x-msg').className = 'xmsg'; return; }
+  S.i = at; store(S); scLoad();
+}
+$('x-shuffle').addEventListener('click', function(){
+  if(X.busy || X.done) return;
+  var free = []; X.pool.forEach(function(t, k){ if(!t.used) free.push(k); });
+  var chars = free.map(function(k){ return X.pool[k].ch; });
+  for(var i=chars.length-1;i>0;i--){ var j = Math.floor(Math.random() * (i + 1)), t = chars[i]; chars[i] = chars[j]; chars[j] = t; }
+  free.forEach(function(k, j){ X.pool[k].ch = chars[j]; }); scDraw();
+});
+$('x-clear').addEventListener('click', function(){
+  if(X.busy || X.done) return;
+  X.slots.forEach(function(v, k){ if(v !== null && v !== 'g'){ X.pool[v].used = false; X.slots[k] = null; } });
+  $('x-msg').textContent = ''; $('x-msg').className = 'xmsg'; scDraw();
+});
+$('x-skip').addEventListener('click', function(){ if(!X.busy) scNext(false); });
+$('b-xsubmit').addEventListener('click', askSubmit);
+document.addEventListener('keydown', function(e){
+  if(!S || S.game !== 'sc' || $('s-sc').hidden || !$('modal').hidden || !X || X.busy || X.done || e.ctrlKey || e.metaKey || e.altKey) return;
+  if(e.key === 'Backspace'){ for(var k=X.slots.length-1;k>=0;k--){ if(X.slots[k] !== null && X.slots[k] !== 'g'){ scTake(k); break; } } e.preventDefault(); return; }
+  var ch = (e.key || '').toUpperCase(); if(!/^[A-Z]$/.test(ch)) return;
+  for(var j=0;j<X.pool.length;j++){ if(!X.pool[j].used && X.pool[j].ch === ch){ scPlace(j); break; } }
+});
+
+/* ---------------- Spot the Violation ---------------- */
+var spBusy = false;
+function openSP(){ D = S.d; SESSION = S.session; showWho(); show('s-sp'); tick(); clearInterval(timer); timer = setInterval(tick, 1000); spLoad(); }
+function spBar(){
+  var n = S.puzzle.posts.length;
+  $('v-count').textContent = (S.i + 1) + '/' + n;
+  $('v-right').textContent = S.ans.filter(function(a){ return a && a.right; }).length;
+  var dots = $('v-dots'); dots.innerHTML = '';
+  S.ans.forEach(function(a, k){ var b = document.createElement('button'); b.type = 'button'; b.tabIndex = -1; b.className = a ? (a.right ? 'ok' : 'no') : k === S.i ? 'now' : ''; dots.appendChild(b); });
+}
+function spLoad(){
+  var p = S.puzzle.posts[S.i]; spBusy = false; msg('m-sp','');
+  var sit = $('v-sit'); sit.innerHTML = ''; var wb = document.createElement('b'); wb.textContent = p.where + '. '; sit.appendChild(wb); sit.appendChild(document.createTextNode(p.sit));
+  var box = $('v-post'); box.className = 'vpost ' + p.skin; box.innerHTML = '';
+  var head = document.createElement('div'); head.className = 'vhead';
+  var av = document.createElement('span'); av.className = 'vav'; av.textContent = (p.name.replace(/[^A-Za-z]/g, '').charAt(0) || 'S').toUpperCase(); head.appendChild(av);
+  var pn = document.createElement('div'); pn.className = 'vpn'; var nb = document.createElement('b'); nb.textContent = p.name; var ns = document.createElement('small'); ns.textContent = p.where; pn.appendChild(nb); pn.appendChild(ns); head.appendChild(pn);
+  var sm = document.createElement('span'); sm.className = 'vsample'; sm.textContent = 'SAMPLE'; head.appendChild(sm); box.appendChild(head);
+  var body = document.createElement('div'); body.className = 'vbody';
+  if(p.skin === 'video'){ var pl = document.createElement('div'); pl.className = 'vplay'; body.appendChild(pl); }
+  p.segs.forEach(function(sg, k){
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'vseg' + (sg[1] && sg[1] !== 'logos' ? ' ' + sg[1] : '');
+    if(sg[1] === 'logos'){ var l = document.createElement('span'); l.className = 'vlogos'; sg[0].split('|').forEach(function(nm){ var i = document.createElement('i'); i.textContent = nm + ' logo'; l.appendChild(i); }); b.appendChild(l); }
+    else { b.textContent = sg[0]; if(/^(Distributor|Owner):/.test(sg[0])) b.className += ' me'; else if(/^Client:/.test(sg[0])) b.className += ' them'; }
+    b.onclick = function(){ spAnswer({k:'part', i:k}); }; body.appendChild(b);
+  });
+  box.appendChild(body);
+  $('v-missing').className = 'vcbtn'; $('v-fine').className = 'vcbtn';
+  spBar();
+  if(S.ans[S.i]) spShow(S.ans[S.i]); else { $('v-q').hidden = false; $('v-verdict').hidden = true; $('v-next').hidden = true; }
+}
+// the first answer to a post is final: it is checked and recorded by the server
+function spAnswer(a){
+  if(spBusy || busy || S.ans[S.i]) return;
+  spBusy = true; msg('m-sp',''); $('v-post').classList.add('wait');
+  var at = S.i;
+  post('/api/spot', {attemptId:S.attemptId, token:S.token, i:at, a:a}).then(function(res){
+    spBusy = false; $('v-post').classList.remove('wait');
+    if(!S || S.game !== 'sp' || S.i !== at) return;
+    if(!res.ok){ msg('m-sp', (res.message || 'Could not check your answer.') + ' Please tap again.'); return; }
+    S.ans[at] = {right:res.right, yours:res.yours, reveal:res.reveal}; store(S); spBar(); spShow(S.ans[at]);
+    $('v-verdict').scrollIntoView({block:'nearest', behavior:'smooth'});
+  });
+}
+function spShow(a){
+  var box = $('v-post'), segs = box.querySelectorAll('.vseg'), rv = a.reveal; box.classList.add('done');
+  if(a.yours && a.yours.k === 'part' && segs[a.yours.i]) segs[a.yours.i].classList.add('pick');
+  if(a.yours && a.yours.k === 'missing') $('v-missing').classList.add('pick');
+  if(a.yours && a.yours.k === 'ok') $('v-fine').classList.add('pick');
+  if(rv.t === 'part' && segs[rv.v]) segs[rv.v].classList.add('hit');
+  if(rv.t === 'missing' && !box.querySelector('.vmiss')){ var m = document.createElement('div'); m.className = 'vmiss'; m.textContent = rv.miss; var body = box.querySelector('.vbody'); body.insertBefore(m, body.querySelector('.vseg')); }
+  if(rv.t === 'ok') box.classList.add('fine');
+  var v = $('v-verdict'); v.className = 'vverdict ' + (a.right ? 'ok' : 'no'); v.hidden = false;
+  $('v-vh').textContent = (a.right ? 'Correct. ' : 'Not quite. ') + (rv.t === 'ok' ? 'This one is compliant.' : rv.t === 'missing' ? 'Something required is missing.' : 'The marked part breaks the rules.');
+  $('v-why').textContent = rv.why; $('v-fix').textContent = rv.fix ? 'Better: ' + rv.fix : ''; $('v-fix').hidden = !rv.fix; $('v-rule').textContent = 'Rule: ' + rv.ref;
+  $('v-q').hidden = true; $('v-next').hidden = false;
+  $('v-next-t').textContent = S.i + 1 >= S.puzzle.posts.length ? 'See my score' : 'Next post';
+}
+$('v-missing').addEventListener('click', function(){ spAnswer({k:'missing'}); });
+$('v-fine').addEventListener('click', function(){ spAnswer({k:'ok'}); });
+$('v-next').addEventListener('click', function(){
+  if(busy || spBusy || !S) return;
+  if(S.i + 1 < S.puzzle.posts.length){ S.i++; store(S); spLoad(); window.scrollTo(0,0); return; }
+  setBusy($('v-next'), true, 'Checking your score');
+  post('/api/submit', submitData()).then(function(res){
+    setBusy($('v-next'), false);
+    if(!res.ok){ msg('m-sp', (res.message || 'Could not submit.') + ' Please try again.'); return; }
+    finishGame(res);
+  });
+});
+$('b-vsubmit').addEventListener('click', function(){ if(!spBusy) askSubmit(); });
+
+/* ---------------- score screen of Word Scramble and Spot the Violation ---------------- */
+function showResultList(res, playedAt){
+  var g = res.game, m = GAME[g], total = res.totalWords, spot = g === 'spot';
+  lastGame = g;
+  lastShare = {label:m.label, unit:m.unit, correct:res.correctWords, total:total, timeSec:res.timeSec};
+  $('r-kicker').textContent = m.name + (playedAt ? ' played on ' + fmtWhen(playedAt) : ' submitted');
+  showWho();
+  $('r-score').textContent = res.correctWords;
+  $('r-total').textContent = m.unit; resultRing(res.correctWords, total);
+  $('r-time').textContent = mmss(res.timeSec);
+  $('r-cells-l').textContent = spot ? 'Wrong answers' : 'Words missed'; $('r-cells').textContent = total - res.correctWords;
+  $('r-best').textContent = res.bestCorrect + '/' + total;
+  $('r-note').textContent = spot ? 'Every post is listed below with the right answer and the rule behind it.' : 'Every word is listed below with its clue and the right answer.';
+  $('b-again-s').textContent = m.again; $('b-other-s').textContent = GAME[nextGame(g)].name;
+  msg('m-result','');
+  $('r-play').hidden = true; $('r-list-box').hidden = false;
+  $('r-list-h').textContent = spot ? 'The ' + total + ' posts' : 'The ' + total + ' words';
+  var ol = $('r-list'); ol.innerHTML = '';
+  var line = function(host, cls, text){ var x = document.createElement('span'); if(cls) x.className = cls; x.textContent = text; host.appendChild(x); };
+  res.entries.forEach(function(e){
+    var li = document.createElement('li'), mk = document.createElement('span'), d = document.createElement('div'), b = document.createElement('b');
+    mk.className = 'm ' + (e.ok ? 'ok' : 'no'); mk.textContent = e.ok ? '\u2713' : '\u2717'; li.appendChild(mk);
+    if(spot){
+      b.textContent = e.clue; d.appendChild(b); line(d, '', e.answer);
+      if(!e.ok) line(d, 'y', e.typed ? 'You chose: ' + e.typed : 'Not answered');
+      line(d, '', e.why); line(d, 'rf', 'Rule: ' + e.ref);
+    } else {
+      b.textContent = e.answer || ('(' + e.len + ' letters)'); d.appendChild(b); line(d, '', e.clue);
+      if(!e.ok) line(d, 'y', e.typed ? 'Your answer: ' + e.typed : 'Not solved');
+    }
+    li.appendChild(d); ol.appendChild(li);
+  });
+  show('s-result');
+}
+
 var saved = load(), login = kept();
-if(saved && saved.puzzle && saved.token && Date.now() - saved.t0 < 6*3600*1000){ S = saved; if(S.game === 'ws') openWS(); else { S.game = 'cw'; openGame(); } }
+if(saved && saved.puzzle && saved.token && Date.now() - saved.t0 < 6*3600*1000){ S = saved; if(S.game === 'ws') openWS(); else if(S.game === 'sc') openSC(); else if(S.game === 'sp') openSP(); else { S.game = 'cw'; openGame(); } }
 else if(login && login.d && login.session && Date.now() - login.at < 24*3600*1000){ store(null); D = login.d; SESSION = login.session; showWho(); reopen(login); }
 else { store(null); forget(); show('s-login'); }
 
